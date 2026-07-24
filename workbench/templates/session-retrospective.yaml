@@ -1,0 +1,31 @@
+schema_version: "0.1"
+session_id: ""
+topic_id: ""
+skill_version: ""
+mode_history: []
+event_state_snapshot: null
+interaction_experience:
+  accurate_mirroring: []
+  pressure_or_shame: []
+  newly_visible_variables: []
+  agency_changes: []
+system_diagnosis:
+  successes: []
+  failures: []
+  routing_issues: []
+  state_issues: []
+candidates:
+  insights: []
+  rules: []
+  references: []
+  assets: []
+  tests: []
+privacy_and_retention:
+  retain_raw_transcript: null
+  deidentification_required: true
+  safety_sensitive_present: null
+  safety_trace_access: "explicit_only"
+  retention_decision: "review_required"
+  export_policy: "exclude_safety_by_default"
+unresolved_questions: []
+review_status: "draft"

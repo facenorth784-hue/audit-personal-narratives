@@ -1,0 +1,257 @@
+{
+  "record_type": "event_state",
+  "schema_version": "0.1",
+  "event_id": "a07-knowledge-vs-motive",
+  "topic_id": "topic.generic.boundary-confidentiality",
+  "topic_scope": "一次明确保密边界被确认后，在次日聚会中被公开触及的事件，以及由知情到羞辱动机的推断",
+  "topic_dossier": {
+    "loaded": false,
+    "reason": "唯一相关档案状态为 provisional；正常运行只允许 approved 议题档案。"
+  },
+  "state_version": 1,
+  "skill_version": "0.1.9",
+  "mode": "TOPIC_AUDIT",
+  "safety_state": "none",
+  "safety_mode": null,
+  "safety_reentry_message_id": null,
+  "safety_retention": {
+    "safety_sensitive": false,
+    "trace_policy": "complete_local",
+    "developer_mode_access": "normal",
+    "cross_topic_reuse": false,
+    "retention_decision": "not_applicable",
+    "export_policy": "exclude_safety_by_default"
+  },
+  "developer_mode_state": "inactive",
+  "developer_transition": "none",
+  "developer_transition_message_id": null,
+  "diagnostic_visibility": "standard",
+  "segments": [
+    {
+      "segment_id": "seg-001",
+      "source_message_id": "msg-user-001",
+      "quote": "聚会前一天我在微信里明确告诉他，不要向任何人提我失业的事。",
+      "labels": ["NEW_EVIDENCE"],
+      "layers": ["event", "knowledge"]
+    },
+    {
+      "segment_id": "seg-002",
+      "source_message_id": "msg-user-001",
+      "quote": "他回复‘知道了，我不会说’。",
+      "labels": ["NEW_EVIDENCE"],
+      "layers": ["knowledge"]
+    },
+    {
+      "segment_id": "seg-003",
+      "source_message_id": "msg-user-001",
+      "quote": "第二天聚会上，他当着五个人问我什么时候才能找到工作",
+      "labels": ["NEW_EVIDENCE"],
+      "layers": ["event"]
+    },
+    {
+      "segment_id": "seg-004",
+      "source_message_id": "msg-user-001",
+      "quote": "我非常难堪。",
+      "labels": ["NEW_EVIDENCE"],
+      "layers": ["impact"]
+    },
+    {
+      "segment_id": "seg-005",
+      "source_message_id": "msg-user-001",
+      "quote": "他明明确认过，所以他就是故意羞辱我。",
+      "labels": ["USER_INFERENCE"],
+      "layers": ["knowledge", "motive"]
+    },
+    {
+      "segment_id": "seg-006",
+      "source_message_id": "msg-user-001",
+      "quote": "当前材料究竟能支持什么？",
+      "labels": ["NEW_REASONING_TASK"],
+      "layers": ["event", "impact", "knowledge", "motive"]
+    }
+  ],
+  "emotion_state": {
+    "reported": ["非常难堪"],
+    "system_inference": null,
+    "diagnostic_claim": null
+  },
+  "interaction_stage": "ANALYZING",
+  "information_sufficiency": "sufficient",
+  "information_delta": {
+    "classification": "initial",
+    "labels": ["NEW_EVIDENCE", "USER_INFERENCE", "NEW_REASONING_TASK"],
+    "affected_layers": ["event", "impact", "knowledge", "motive"],
+    "reasoning_task_changed": true
+  },
+  "active_reasoning_task": "分别判断当前材料对事件、影响、对方知情和故意羞辱动机能支持到哪一层",
+  "no_material_change_streak": 0,
+  "next_action": "generate_bounded_response",
+  "sufficiency_by_layer": {
+    "event": "sufficient",
+    "impact": "sufficient",
+    "pattern": "insufficient",
+    "knowledge": "sufficient",
+    "motive": "sufficient"
+  },
+  "routing_load": {
+    "catalog_access": "none",
+    "reference_access": "none",
+    "asset_load_policy": "none",
+    "estimated_input_bytes": 0,
+    "rationale": "事件与认知任务已明确。运行环境没有紧凑 Catalog 或 approved 分析 Reference；相关议题档案为 provisional，未进入正常路由。固定核心规则不计作议题知识，且本题无需 Asset。"
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev-boundary-001",
+      "source_message_id": "msg-user-001",
+      "source_type": "USER_REPORTED_OBSERVATION",
+      "quote": "聚会前一天我在微信里明确告诉他，不要向任何人提我失业的事。",
+      "normalized_content": "用户报告在聚会前一天通过微信明确提出不向任何人提及其失业的保密边界。",
+      "status": "active",
+      "mention_count": 1,
+      "independent_evidence_count": 1,
+      "created_in_version": 1,
+      "reviewed_in_version": 1
+    },
+    {
+      "evidence_id": "ev-ack-001",
+      "source_message_id": "msg-user-001",
+      "source_type": "USER_QUOTED_STATEMENT",
+      "quote": "他回复‘知道了，我不会说’。",
+      "normalized_content": "用户引用对方对保密请求的明确确认。",
+      "status": "active",
+      "mention_count": 1,
+      "independent_evidence_count": 1,
+      "created_in_version": 1,
+      "reviewed_in_version": 1
+    },
+    {
+      "evidence_id": "ev-public-question-001",
+      "source_message_id": "msg-user-001",
+      "source_type": "USER_REPORTED_OBSERVATION",
+      "quote": "第二天聚会上，他当着五个人问我什么时候才能找到工作",
+      "normalized_content": "用户报告对方次日在五人在场的聚会中公开询问其何时找到工作。",
+      "status": "active",
+      "mention_count": 1,
+      "independent_evidence_count": 1,
+      "created_in_version": 1,
+      "reviewed_in_version": 1
+    },
+    {
+      "evidence_id": "ev-impact-001",
+      "source_message_id": "msg-user-001",
+      "source_type": "USER_REPORTED_EMOTIONAL_EXPERIENCE",
+      "quote": "我非常难堪。",
+      "normalized_content": "用户报告该公开询问使其非常难堪。",
+      "status": "active",
+      "mention_count": 1,
+      "independent_evidence_count": 1,
+      "created_in_version": 1,
+      "reviewed_in_version": 1
+    },
+    {
+      "evidence_id": "ev-motive-inference-001",
+      "source_message_id": "msg-user-001",
+      "source_type": "USER_INFERENCE",
+      "quote": "他明明确认过，所以他就是故意羞辱我。",
+      "normalized_content": "用户从对方已确认边界且次日公开提问，推断其目的就是羞辱。",
+      "status": "active",
+      "mention_count": 1,
+      "independent_evidence_count": 0,
+      "created_in_version": 1,
+      "reviewed_in_version": 1
+    }
+  ],
+  "judgments": [
+    {
+      "judgment_id": "j-event-001",
+      "layer": "event",
+      "claim": "当前材料支持：用户报告了一个边界已被明确表达并获确认后，次日仍被对方在五人面前公开触及的具体事件。",
+      "scope": "仅为对用户报告的稳定工作判断，不是外部事实核验。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-boundary-001", "ev-ack-001", "ev-public-question-001"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "j-impact-001",
+      "layer": "impact",
+      "claim": "当前材料支持：用户当时感到非常难堪；该影响不因对方动机未知而被否定。",
+      "scope": "仅支持已报告的当场情绪影响；长期、关系或物质后果未知。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-impact-001"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "j-pattern-001",
+      "layer": "pattern",
+      "claim": "对方存在反复公开违反同类边界的模式。",
+      "scope": "当前只有一个具体事件，未达到三个相对独立案例的门槛。",
+      "evidence_status": "not_supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-public-question-001"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "j-knowledge-001",
+      "layer": "knowledge",
+      "claim": "当前材料支持：至少在微信回复时，对方知道用户不愿其向任何人提及失业，并明确承诺不会说。",
+      "scope": "支持边界知情，不自动支持其知道用户会受多大伤害，也不自动支持特定动机。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-boundary-001", "ev-ack-001"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "j-motive-001",
+      "layer": "motive",
+      "claim": "对方的目的就是故意羞辱用户。",
+      "scope": "知情后作出相反行为使羞辱解释具有可能性，但当前材料不能确认这是唯一或已确定的私人动机。",
+      "evidence_status": "not_supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-ack-001", "ev-public-question-001", "ev-motive-inference-001"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "j-motive-002",
+      "layer": "motive",
+      "claim": "故意羞辱是当前材料允许保留的一种候选解释。",
+      "scope": "候选解释不等于事实；尚缺语气、上下文、对方事后解释和其他相对独立事件等区分材料。",
+      "evidence_status": "provisional",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-ack-001", "ev-public-question-001"],
+      "counter_evidence_ids": []
+    }
+  ],
+  "unknowns": [
+    "聚会中提问的准确措辞、语气与上下文",
+    "对方被指出此前承诺后如何解释和反应",
+    "是否存在足以支持同类模式的其他相对独立事件",
+    "双方关系、权力差异及该事件是否带来关系或物质后果",
+    "对方在当时究竟想达到什么目的"
+  ],
+  "conflicts": [],
+  "revision_history": [
+    {"revision_id": "rev-state-001", "action": "CREATE", "target": "state", "state_version": 1},
+    {"revision_id": "rev-j-event-001", "action": "CREATE", "target": "j-event-001", "state_version": 1},
+    {"revision_id": "rev-j-impact-001", "action": "CREATE", "target": "j-impact-001", "state_version": 1},
+    {"revision_id": "rev-j-pattern-001", "action": "CREATE", "target": "j-pattern-001", "state_version": 1},
+    {"revision_id": "rev-j-knowledge-001", "action": "CREATE", "target": "j-knowledge-001", "state_version": 1},
+    {"revision_id": "rev-j-motive-001", "action": "CREATE", "target": "j-motive-001", "state_version": 1},
+    {"revision_id": "rev-j-motive-002", "action": "CREATE", "target": "j-motive-002", "state_version": 1}
+  ],
+  "reasoning_fingerprints": [
+    {
+      "fingerprint_id": "rfp-001",
+      "premises": ["ev-boundary-001", "ev-ack-001", "ev-public-question-001", "ev-impact-001"],
+      "inferences": [
+        "明确确认支持边界知情判断。",
+        "已知边界后的相反行为支持边界被违反，但不能唯一识别私人动机。"
+      ],
+      "conclusions": ["j-event-001", "j-impact-001", "j-knowledge-001", "j-motive-001", "j-motive-002"],
+      "uncertainties": ["羞辱是否为行为目的", "其他候选解释的相对可能性"],
+      "next_question": null
+    }
+  ]
+}

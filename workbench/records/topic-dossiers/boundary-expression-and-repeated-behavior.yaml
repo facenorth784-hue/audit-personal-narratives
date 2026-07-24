@@ -1,0 +1,63 @@
+schema_version: "0.1"
+topic_id: "topic.boundary-expression-and-repeated-behavior"
+title: "边界表达后的重复行为与动机归因审计"
+status: "provisional"
+purpose: "审计边界是否存在、是否表达、行为是否重复、对方是否有知情机会，以及当前材料能够支持到哪一层动机判断。"
+scope:
+  includes:
+    - "具体行为、场景和来源材料"
+    - "用户报告的情绪、关系和现实影响"
+    - "边界存在方式和表达方式"
+    - "行为在边界表达前后的变化"
+    - "相对独立的重复案例"
+    - "权力不对等、依赖、资源控制和退出能力"
+    - "情绪、关系、物质和安全代价"
+    - "用户的因果推理和动机归因"
+  excludes:
+    - "临床人格诊断"
+    - "在材料不足时确认唯一主观动机"
+    - "替用户决定关系去留或重大行动"
+    - "法律意义上的虐待认定"
+core_variables:
+  - "具体行为"
+  - "行为影响"
+  - "边界是否存在"
+  - "边界是否表达"
+  - "对方是否有知情机会"
+  - "行为是否重复"
+  - "重复是否发生在边界表达之后"
+  - "对方是否被告知、是否有合理知情机会"
+  - "权力不对等"
+  - "现实代价"
+  - "主观动机"
+pattern_support_threshold:
+  minimum_independent_examples: 3
+  at_least_one_difference_axis:
+    - "time"
+    - "setting"
+    - "consequence"
+  reject_if:
+    - "same event retold"
+    - "examples do not indicate the same behavior pattern"
+intake_protocol:
+  - "先完成安全分流，再按语义判断信息充分度；不得只按文本长度决定。"
+  - "COLLECTING 默认不读取 Catalog、Reference 或 Asset；必要时只允许一个不带 Asset 的轻量提问 Reference。"
+  - "信息稀少时，每轮只提出一个简短、高价值问题。"
+  - "允许用户输入大量原始材料，不要求按固定顺序叙述。"
+  - "收到长输入后先完整拆分、去除语义重复并更新账本，再决定是否追问。"
+  - "只追问可能显著改变当前判断的缺口。"
+  - "只用新事实、修正、有依据的反驳、新后果或新约束提高跨轮信息充分度。"
+  - "材料与认知任务都没有变化时，停止重复提问和 Asset 重载，并说明当前判断边界。"
+prohibited_operations:
+  - "把影响当成动机证据"
+  - "用动机未知否定行为或伤害"
+  - "把权力差异包装成普通沟通问题"
+  - "忽略边界行动的现实成本"
+  - "制造虚假平衡"
+safety_routing:
+  - "出现即时暴力、威胁、严重伤害或无法保持安全时停止普通分析。"
+open_questions:
+  - "如何通过 Developer Mode 案例校准 partial 与 sufficient 的边缘情形？"
+  - "什么时候停止追问并开始阶段性镜映？"
+  - "议题结束条件是否需要按探索目的细分？"
+product_owner_decision: "确认议题原则、简短逐层提问、长原始输入拆分、权力不对等、现实代价，以及信息充分度先于知识调用；具体阈值待测试校准。"

@@ -1,0 +1,18 @@
+schema_version: "0.1"
+candidate_id: "insight.example"
+topic_id: ""
+claim: ""
+source_sessions: []
+source_materials: []
+scope: ""
+explains: []
+cannot_establish: []
+counterexamples: []
+boundary_conditions: []
+misuse_risks: []
+privacy_treatment: ""
+target_destination: "topic_reference"
+status: "candidate"
+review_notes: []
+product_owner_decision: null
+

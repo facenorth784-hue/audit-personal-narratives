@@ -1,0 +1,19 @@
+schema_version: "0.1"
+id: "ref.example"
+version: "0.0.1"
+status: "candidate"
+stage: "ANALYZING"
+topic_ids: []
+trigger:
+  reasoning_tasks: []
+  requires: []
+do_not_trigger_when: []
+dependencies: []
+load:
+  reference_access: "analytical"
+  asset_load_policy: "none"
+  cognitive_assets: []
+  exemplar_assets: []
+constraints: []
+suggested_questions: []
+usage_notes: ""

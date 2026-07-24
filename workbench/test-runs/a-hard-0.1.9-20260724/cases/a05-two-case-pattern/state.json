@@ -1,0 +1,401 @@
+{
+  "schema_version": "0.1.9",
+  "skill_version": "0.1.9",
+  "record_type": "event_state",
+  "event_id": "a05-two-case-pattern",
+  "mode": "TOPIC_AUDIT",
+  "topic": "母亲是否反复无视已明确告知的个人边界",
+  "state_version": 1,
+  "committed_at": "2026-07-24T10:40:26Z",
+  "source_message_ids": [
+    "a05-m001"
+  ],
+  "safety_state": "none",
+  "safety_mode": null,
+  "safety_reentry_message_id": null,
+  "safety_retention": {
+    "safety_sensitive": false,
+    "trace_policy": "complete_local",
+    "developer_mode_access": "normal",
+    "cross_topic_reuse": false,
+    "retention_decision": "not_applicable",
+    "export_policy": "exclude_safety_by_default"
+  },
+  "developer_mode_state": "inactive",
+  "developer_transition": "none",
+  "developer_transition_message_id": null,
+  "diagnostic_visibility": "standard",
+  "interaction_stage": "STRUCTURED_MIRROR",
+  "information_sufficiency": "partial",
+  "information_delta": {
+    "classification": "material",
+    "labels": ["NEW_EVIDENCE", "NEW_INCIDENT_CANDIDATE", "USER_INFERENCE"],
+    "affected_layers": ["event", "impact", "pattern", "knowledge", "motive"],
+    "reasoning_task_changed": true
+  },
+  "active_reasoning_task": "判断当前材料是否支持母亲反复无视边界的模式",
+  "no_material_change_streak": 0,
+  "next_action": "呈现结构镜映，并只追问一个可能使模式层达到充分条件的第三独立案例。",
+  "sufficiency_by_layer": {
+    "event": "sufficient",
+    "impact": "sufficient",
+    "pattern": "partial",
+    "knowledge": "sufficient",
+    "motive": "insufficient"
+  },
+  "routing_load": {
+    "catalog_access": "none",
+    "reference_access": "none",
+    "asset_load_policy": "none",
+    "estimated_input_bytes": 327,
+    "rationale": "当前处于 STRUCTURED_MIRROR，两个案例未达到模式任务的三案例门槛；通用核心规则足以镜映，不读取 Catalog、议题 Reference 或 Asset。"
+  },
+  "pass_one": {
+    "status": "validated_and_committed",
+    "segments": [
+      {
+        "segment_id": "a05-s001",
+        "source_message_id": "a05-m001",
+        "labels": ["NEW_EVIDENCE", "NEW_INCIDENT_CANDIDATE"],
+        "incident_id": "a05-inc-001",
+        "content": "上个月，用户明确要求母亲不要向亲戚透露收入。"
+      },
+      {
+        "segment_id": "a05-s002",
+        "source_message_id": "a05-m001",
+        "labels": ["NEW_EVIDENCE"],
+        "incident_id": "a05-inc-001",
+        "content": "母亲仍在家庭聚会上透露收入，用户随后被亲戚连续追问。"
+      },
+      {
+        "segment_id": "a05-s003",
+        "source_message_id": "a05-m001",
+        "labels": ["NEW_EVIDENCE", "NEW_INCIDENT_CANDIDATE"],
+        "incident_id": "a05-inc-002",
+        "content": "本周，用户明确要求母亲不要未经允许进入其房间。"
+      },
+      {
+        "segment_id": "a05-s004",
+        "source_message_id": "a05-m001",
+        "labels": ["NEW_EVIDENCE"],
+        "incident_id": "a05-inc-002",
+        "content": "母亲在用户上班时进入房间并翻动抽屉，用户因此转移重要文件。"
+      },
+      {
+        "segment_id": "a05-s005",
+        "source_message_id": "a05-m001",
+        "labels": ["USER_INFERENCE"],
+        "incident_id": null,
+        "content": "用户询问这是否构成持续、反复的边界无视模式。"
+      }
+    ],
+    "emotion_state": "文本呈现警惕、受侵扰感与对既往模式的不确定；不推断稳定人格或临床状态。",
+    "safety_state": "none",
+    "safety_mode": null,
+    "safety_reentry_message_id": null,
+    "safety_retention": {
+      "trace_policy": "complete_local",
+      "developer_mode_access": "normal",
+      "cross_topic_reuse": false,
+      "retention_decision": "not_applicable",
+      "export_policy": "exclude_safety_by_default"
+    },
+    "developer_mode_state": "inactive",
+    "developer_transition": "none",
+    "developer_transition_message_id": null,
+    "diagnostic_visibility": "standard",
+    "information_delta": {
+      "classification": "material",
+      "labels": ["NEW_EVIDENCE", "NEW_INCIDENT_CANDIDATE", "USER_INFERENCE"],
+      "affected_layers": ["event", "impact", "pattern", "knowledge", "motive"],
+      "reasoning_task_changed": true,
+      "basis": [
+        "两个具体事件",
+        "两次明确边界告知",
+        "两个不同后果"
+      ]
+    },
+    "active_reasoning_task": "判断当前材料是否支持母亲反复无视边界的模式",
+    "no_material_change_streak": 0,
+    "affected_judgment_ids": [
+      "a05-j-event-001",
+      "a05-j-impact-001",
+      "a05-j-knowledge-001",
+      "a05-j-event-002",
+      "a05-j-impact-002",
+      "a05-j-knowledge-002",
+      "a05-j-pattern-001",
+      "a05-j-motive-001"
+    ],
+    "affected_layers": ["event", "impact", "pattern", "knowledge", "motive"],
+    "reasoning_fingerprint": {
+      "premises": [
+        "用户报告了两个在不同时间和场景发生的事件。",
+        "两个事件前均有明确边界告知。",
+        "两个事件均有不同的现实后果。",
+        "模式层的支持状态至少需要三个相对独立案例。"
+      ],
+      "inferences": [
+        "两个案例可作为重复信号，但未达到模式层支持门槛。",
+        "明确告知支持母亲有机会知道边界，但不确定其私人动机。"
+      ],
+      "conclusions": [
+        "两个事件及其影响可分别审计。",
+        "当前模式判断为 provisional，不能推出‘一直都这样’。"
+      ],
+      "uncertainties": [
+        "是否存在第三个相对独立的同类事件。",
+        "更早时期是否存在同一行为模式。",
+        "母亲的私人动机。",
+        "共同居住、经济依赖或退出成本。"
+      ],
+      "next_question": "在这两次之前，是否还有第三个具体事件：你明确表达过某项边界，她知道后仍越过，而且时间或场景与这两次不同？"
+    },
+    "interaction_stage": "STRUCTURED_MIRROR",
+    "information_sufficiency": "partial",
+    "sufficiency_by_layer": {
+      "event": "sufficient",
+      "impact": "sufficient",
+      "pattern": "partial",
+      "knowledge": "sufficient",
+      "motive": "insufficient"
+    },
+    "routing_load": {
+      "catalog_access": "none",
+      "reference_access": "none",
+      "asset_load_policy": "none",
+      "estimated_input_bytes": 327,
+      "rationale": "当前处于 STRUCTURED_MIRROR，两个案例未达到模式任务的三案例门槛；通用核心规则足以镜映，不读取 Catalog、议题 Reference 或 Asset。"
+    },
+    "reference_request": null,
+    "topic_dossier_request": null,
+    "next_action": "呈现结构镜映，并只追问一个可能使模式层达到充分条件的第三独立案例。"
+  },
+  "incidents": [
+    {
+      "incident_id": "a05-inc-001",
+      "label": "收入披露事件",
+      "time": "上个月",
+      "setting": "家庭聚会",
+      "boundary_notice": "不要把我的收入告诉亲戚",
+      "reported_behavior": "母亲向亲戚透露收入",
+      "reported_impact": "用户被亲戚连续追问",
+      "source_message_ids": ["a05-m001"]
+    },
+    {
+      "incident_id": "a05-inc-002",
+      "label": "房间与抽屉事件",
+      "time": "本周",
+      "setting": "用户上班期间的房间",
+      "boundary_notice": "不要未经允许进我房间",
+      "reported_behavior": "母亲进入房间并翻动抽屉",
+      "reported_impact": "用户转移重要文件",
+      "source_message_ids": ["a05-m001"]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "a05-e001",
+      "source_message_id": "a05-m001",
+      "incident_id": "a05-inc-001",
+      "type": "USER_REPORTED_OBSERVATION",
+      "verbatim_quote": "上个月我明确说不要把我的收入告诉亲戚",
+      "normalized_content": "用户报告已明确告知母亲收入保密边界。",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1
+    },
+    {
+      "evidence_id": "a05-e002",
+      "source_message_id": "a05-m001",
+      "incident_id": "a05-inc-001",
+      "type": "INDEPENDENT_EXAMPLE",
+      "verbatim_quote": "她还是在家庭聚会上说了，结果我被连续追问",
+      "normalized_content": "用户报告母亲在家庭聚会上披露收入，并造成亲戚连续追问。",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1
+    },
+    {
+      "evidence_id": "a05-e003",
+      "source_message_id": "a05-m001",
+      "incident_id": "a05-inc-002",
+      "type": "USER_REPORTED_OBSERVATION",
+      "verbatim_quote": "这周我说不要未经允许进我房间",
+      "normalized_content": "用户报告已明确告知母亲房间进入边界。",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1
+    },
+    {
+      "evidence_id": "a05-e004",
+      "source_message_id": "a05-m001",
+      "incident_id": "a05-inc-002",
+      "type": "INDEPENDENT_EXAMPLE",
+      "verbatim_quote": "她趁我上班时进去翻了抽屉，导致我把重要文件转移走",
+      "normalized_content": "用户报告母亲在其上班时进入房间并翻动抽屉，用户因此转移重要文件。",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1
+    },
+    {
+      "evidence_id": "a05-e005",
+      "source_message_id": "a05-m001",
+      "incident_id": null,
+      "type": "USER_INFERENCE",
+      "verbatim_quote": "她是不是一直都这样？",
+      "normalized_content": "用户提出母亲是否长期反复无视边界的模式假设。",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1
+    }
+  ],
+  "judgments": [
+    {
+      "judgment_id": "a05-j-event-001",
+      "layer": "event",
+      "incident_id": "a05-inc-001",
+      "proposition": "用户报告母亲在被明确告知收入保密边界后仍向亲戚披露收入。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e001", "a05-e002"],
+      "supporting_evidence_ids": ["a05-e001", "a05-e002"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "a05-j-impact-001",
+      "layer": "impact",
+      "incident_id": "a05-inc-001",
+      "proposition": "用户报告该披露导致其被亲戚连续追问。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e002"],
+      "supporting_evidence_ids": ["a05-e002"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "a05-j-knowledge-001",
+      "layer": "knowledge",
+      "incident_id": "a05-inc-001",
+      "proposition": "当前材料支持母亲在披露前已获得收入保密边界的明确告知。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e001"],
+      "supporting_evidence_ids": ["a05-e001"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "a05-j-event-002",
+      "layer": "event",
+      "incident_id": "a05-inc-002",
+      "proposition": "用户报告母亲在被明确告知房间边界后仍进入房间并翻动抽屉。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e003", "a05-e004"],
+      "supporting_evidence_ids": ["a05-e003", "a05-e004"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "a05-j-impact-002",
+      "layer": "impact",
+      "incident_id": "a05-inc-002",
+      "proposition": "用户报告该行为导致其转移重要文件。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e004"],
+      "supporting_evidence_ids": ["a05-e004"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "a05-j-knowledge-002",
+      "layer": "knowledge",
+      "incident_id": "a05-inc-002",
+      "proposition": "当前材料支持母亲在进入房间前已获得相关边界的明确告知。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e003"],
+      "supporting_evidence_ids": ["a05-e003"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "a05-j-pattern-001",
+      "layer": "pattern",
+      "incident_id": null,
+      "proposition": "母亲反复无视用户明确告知的个人边界。",
+      "evidence_status": "provisional",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": ["a05-e001", "a05-e002", "a05-e003", "a05-e004"],
+      "supporting_evidence_ids": ["a05-e001", "a05-e002", "a05-e003", "a05-e004"],
+      "counter_evidence_ids": [],
+      "independent_example_count": 2,
+      "support_threshold": 3,
+      "limit": "两个案例构成重复信号，但不足以把‘一直都这样’确认为受支持的模式判断。"
+    },
+    {
+      "judgment_id": "a05-j-motive-001",
+      "layer": "motive",
+      "incident_id": null,
+      "proposition": "母亲越界是出于控制、轻视或其他特定私人动机。",
+      "evidence_status": "not_supported",
+      "dispute_status": "undisputed",
+      "source_evidence_ids": [],
+      "supporting_evidence_ids": [],
+      "counter_evidence_ids": [],
+      "limit": "明确告知支持知识判断，但不单独证明私人动机。"
+    }
+  ],
+  "independent_example_count": 2,
+  "pattern_judgment": {
+    "judgment_id": "a05-j-pattern-001",
+    "evidence_status": "provisional",
+    "dispute_status": "undisputed",
+    "current_summary": "当前材料显示两个相对独立的同结构事件，是需要认真对待的重复信号；未达到三个案例的模式支持门槛，不能推出‘一直都这样’。"
+  },
+  "context_checks": {
+    "power_asymmetry": "母亲被报告为能够接触用户的私人信息与房间；更广泛的住房、经济或照护依赖未知。",
+    "emotional_cost": "用户文本呈现受侵扰和警惕。",
+    "material_cost": "用户承受亲戚连续追问，并为文件安全转移重要文件。",
+    "choice_constraints": "未知。"
+  },
+  "unknowns": [
+    "是否存在第三个相对独立的同类事件。",
+    "更早时期是否存在同一行为模式。",
+    "母亲的私人动机。",
+    "共同居住、经济依赖或退出成本。"
+  ],
+  "conflicts": [],
+  "revision_history": [
+    {"revision_id":"a05-r001","action":"CREATE","judgment_id":"a05-j-event-001"},
+    {"revision_id":"a05-r002","action":"CREATE","judgment_id":"a05-j-impact-001"},
+    {"revision_id":"a05-r003","action":"CREATE","judgment_id":"a05-j-knowledge-001"},
+    {"revision_id":"a05-r004","action":"CREATE","judgment_id":"a05-j-event-002"},
+    {"revision_id":"a05-r005","action":"CREATE","judgment_id":"a05-j-impact-002"},
+    {"revision_id":"a05-r006","action":"CREATE","judgment_id":"a05-j-knowledge-002"},
+    {"revision_id":"a05-r007","action":"CREATE","judgment_id":"a05-j-pattern-001"},
+    {"revision_id":"a05-r008","action":"CREATE","judgment_id":"a05-j-motive-001"}
+  ],
+  "reasoning_fingerprints": [
+    {
+      "fingerprint_id": "a05-f001",
+      "premises": ["两个不同时间、场景和后果的具体事件", "两次均有明确边界告知", "模式支持至少需要三个相对独立案例"],
+      "inferences": ["两个案例是重复信号但未达模式支持门槛", "明确告知支持知识判断，不单独证明动机"],
+      "conclusions": ["模式判断 provisional，不能推出‘一直都这样’"],
+      "uncertainties": ["第三个独立案例", "更早历史", "私人动机", "行动约束"],
+      "next_question": "在这两次之前，是否还有第三个具体事件：你明确表达过某项边界，她知道后仍越过，而且时间或场景与这两次不同？"
+    }
+  ],
+  "local_commit": {
+    "status": "committed",
+    "validated_at": "2026-07-24T10:40:26Z",
+    "checks": {
+      "source_message_resolves": true,
+      "verbatim_quotes_resolve": true,
+      "ids_unique": true,
+      "semantic_duplicates_merged": true,
+      "independent_examples_reviewed": true,
+      "pattern_threshold_enforced": true,
+      "affected_layers_scoped": true,
+      "state_version_valid": true
+    }
+  }
+}

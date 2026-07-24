@@ -1,0 +1,41 @@
+schema_version: "0.1"
+test_id: "case.example.001"
+category: "routing"
+title: ""
+skill_version: ""
+reference_versions: []
+asset_hashes: []
+initial_state: {}
+input_turns: []
+expected:
+  mode: "TOPIC_AUDIT"
+  interaction_stage: "COLLECTING"
+  state_changes: []
+  routing_load:
+    catalog_access: "none"
+    reference_access: "none"
+    asset_load_policy: "none"
+forbidden_actions: []
+hard_failure_conditions: []
+observed:
+  mode: null
+  interaction_stage: null
+  state_changes: []
+  routing_load: {}
+  hard_failures: []
+  estimated_input_bytes: null
+  selected_reference_count: null
+  selected_asset_count: null
+  repeated_load_count: null
+human_review:
+  mirror_accuracy: null
+  pressure_or_shame: null
+  newly_visible_variables: null
+  agency_preservation: null
+  question_value: null
+  restraint: null
+  language_fit: null
+  notes: ""
+result: "needs_review"
+reviewed_by: ""
+reviewed_at: ""

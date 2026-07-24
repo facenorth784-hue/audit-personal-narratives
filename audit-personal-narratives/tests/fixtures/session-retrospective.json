@@ -1,0 +1,38 @@
+{
+  "record_type": "session_retrospective",
+  "schema_version": "0.1",
+  "session_id": "session_example",
+  "topic_id": "topic_example",
+  "skill_version": "0.1.9-development",
+  "mode_history": ["DEVELOPER_MODE", "TOPIC_AUDIT", "DEVELOPER_REVIEW"],
+  "event_state_snapshot": "tests/fixtures/event-state.json",
+  "interaction_experience": {
+    "accurate_mirroring": [],
+    "pressure_or_shame": [],
+    "newly_visible_variables": [],
+    "agency_changes": []
+  },
+  "system_diagnosis": {
+    "successes": [],
+    "failures": [],
+    "routing_issues": [],
+    "state_issues": []
+  },
+  "candidates": {
+    "insights": [],
+    "rules": [],
+    "references": [],
+    "assets": [],
+    "tests": []
+  },
+  "privacy_and_retention": {
+    "retain_raw_transcript": false,
+    "deidentification_required": true,
+    "safety_sensitive_present": false,
+    "safety_trace_access": "explicit_only",
+    "retention_decision": "not_applicable",
+    "export_policy": "exclude_safety_by_default"
+  },
+  "unresolved_questions": [],
+  "review_status": "draft"
+}

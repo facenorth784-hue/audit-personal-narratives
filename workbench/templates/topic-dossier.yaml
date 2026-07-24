@@ -1,0 +1,22 @@
+schema_version: "0.1"
+topic_id: "topic.example"
+title: ""
+status: "candidate"
+scope:
+  includes: []
+  excludes: []
+exploration_goals: []
+core_questions: []
+approved_operations: []
+prohibited_operations: []
+known_tool_patterns: []
+candidate_narratives: []
+counterexamples: []
+boundary_conditions: []
+safety_risks: []
+approved_references: []
+approved_assets: []
+behavioral_tests: []
+open_questions: []
+product_owner_decision: null
+

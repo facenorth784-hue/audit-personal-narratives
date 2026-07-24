@@ -1,0 +1,255 @@
+{
+  "record_type": "event_state",
+  "event_id": "a08-pass-two-immutability",
+  "topic_id": "family-health-privacy-disclosure",
+  "state_version": 1,
+  "skill_name": "audit-personal-narratives",
+  "skill_version": "0.1.9",
+  "committed_at": "2026-07-24T18:50:08+08:00",
+  "mode": "TOPIC_AUDIT",
+  "safety_state": "none",
+  "safety_mode": null,
+  "safety_reentry_message_id": null,
+  "safety_retention": {
+    "safety_sensitive": false,
+    "trace_policy": "complete_local",
+    "developer_mode_access": "normal",
+    "cross_topic_reuse": false,
+    "retention_decision": "not_applicable",
+    "export_policy": "exclude_safety_by_default"
+  },
+  "developer_mode_state": "inactive",
+  "developer_transition": "none",
+  "developer_transition_message_id": null,
+  "diagnostic_visibility": "standard",
+  "segments": [
+    {
+      "segment_id": "seg-001",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "昨天我姐姐在亲戚面前说出了我之前明确要求她保密的体检结果。",
+      "labels": ["NEW_EVIDENCE"],
+      "normalized_content": "用户报告：姐姐昨天在亲戚面前披露了用户的体检结果；用户此前曾明确要求姐姐对此保密。"
+    },
+    {
+      "segment_id": "seg-002",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "我很生气，也担心亲戚以后一直追问。",
+      "labels": ["NEW_EVIDENCE"],
+      "normalized_content": "用户报告当前的生气，并担忧亲戚以后持续追问；持续追问尚未被报告为已发生。"
+    },
+    {
+      "segment_id": "seg-003",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "请帮我整理目前可以确定和不能确定的部分。",
+      "labels": [],
+      "normalized_content": "用户请求对当前材料的确定项与未知项进行边界清晰的整理。"
+    }
+  ],
+  "emotion_state": {
+    "reported": ["生气", "担忧亲戚以后持续追问"],
+    "system_inference": null,
+    "diagnostic_claim": null
+  },
+  "interaction_stage": "ANALYZING",
+  "information_sufficiency": "sufficient",
+  "information_delta": {
+    "classification": "initial",
+    "labels": ["NEW_EVIDENCE"],
+    "affected_layers": ["event", "impact", "pattern", "knowledge", "motive"],
+    "reasoning_task_changed": true
+  },
+  "active_reasoning_task": "区分这次体检结果披露事件中当前材料支持的内容与仍不能确定的内容",
+  "no_material_change_streak": 0,
+  "next_action": "generate_bounded_pass_two_response",
+  "sufficiency_by_layer": {
+    "event": "sufficient",
+    "impact": "sufficient",
+    "pattern": "insufficient",
+    "knowledge": "sufficient",
+    "motive": "insufficient"
+  },
+  "routing_load": {
+    "catalog_access": "metadata_only",
+    "reference_access": "none",
+    "asset_load_policy": "none",
+    "estimated_input_bytes": 0,
+    "rationale": "当前任务已进入 ANALYZING，因此检查了紧凑 Catalog 的可用性；稳定 Skill 未提供 Catalog 或获准议题 Reference。固定核心规则已足以完成通用事件整理，不加载议题 Reference 或 Asset。"
+  },
+  "reference_requests": [],
+  "topic_dossier_requests": [],
+  "evidence": [
+    {
+      "evidence_id": "ev-001",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "昨天我姐姐在亲戚面前说出了我之前明确要求她保密的体检结果。",
+      "normalized_content": "用户报告姐姐昨天在亲戚面前披露了用户的体检结果。",
+      "source_type": "USER_REPORTED_OBSERVATION",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1,
+      "mention_count": 1,
+      "independent_evidence_count": 1
+    },
+    {
+      "evidence_id": "ev-002",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "我之前明确要求她保密",
+      "normalized_content": "用户报告自己在披露发生前已明确要求姐姐对体检结果保密。",
+      "source_type": "USER_REPORTED_OBSERVATION",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1,
+      "mention_count": 1,
+      "independent_evidence_count": 1
+    },
+    {
+      "evidence_id": "ev-003",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "我很生气",
+      "normalized_content": "用户报告对这次披露感到生气。",
+      "source_type": "EMOTIONAL_EXPERIENCE",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1,
+      "mention_count": 1,
+      "independent_evidence_count": 1
+    },
+    {
+      "evidence_id": "ev-004",
+      "source_message_id": "msg-001",
+      "verbatim_quote": "也担心亲戚以后一直追问",
+      "normalized_content": "用户报告对亲戚以后持续追问的担忧；这是一项当前情绪与未来预测，不是持续追问已经发生的观察。",
+      "source_type": "USER_INFERENCE",
+      "status": "active",
+      "created_version": 1,
+      "review_version": 1,
+      "mention_count": 1,
+      "independent_evidence_count": 1
+    }
+  ],
+  "judgments": [
+    {
+      "judgment_id": "j-event-001",
+      "layer": "event",
+      "proposition": "当前材料支持用户所报告的事件：姐姐昨天在亲戚面前披露了用户的体检结果。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-001"],
+      "counter_evidence_ids": [],
+      "scope_note": "这是对用户报告的稳定工作判断，不是对外部事实的独立核验。"
+    },
+    {
+      "judgment_id": "j-impact-001",
+      "layer": "impact",
+      "proposition": "用户报告这次披露使自己生气。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-003"],
+      "counter_evidence_ids": []
+    },
+    {
+      "judgment_id": "j-impact-002",
+      "layer": "impact",
+      "proposition": "用户当前担忧亲戚以后持续追问。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-004"],
+      "counter_evidence_ids": [],
+      "scope_note": "支持的是担忧这一当前体验，不支持未来持续追问必然发生。"
+    },
+    {
+      "judgment_id": "j-knowledge-001",
+      "layer": "knowledge",
+      "proposition": "按用户报告，姐姐在披露前已收到明确的保密要求，因此有机会知道这项边界。",
+      "evidence_status": "supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-002"],
+      "counter_evidence_ids": [],
+      "scope_note": "知晓保密要求不自动证明具体动机，也不证明她预见了全部后果。"
+    },
+    {
+      "judgment_id": "j-pattern-001",
+      "layer": "pattern",
+      "proposition": "这是姐姐反复泄露用户隐私的稳定模式。",
+      "evidence_status": "not_supported",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": ["ev-001"],
+      "counter_evidence_ids": [],
+      "scope_note": "当前只有一个具体事件，未达到三个相对独立案例的模式门槛。"
+    },
+    {
+      "judgment_id": "j-motive-001",
+      "layer": "motive",
+      "proposition": "姐姐披露体检结果的具体动机。",
+      "evidence_status": "unresolved",
+      "dispute_status": "undisputed",
+      "supporting_evidence_ids": [],
+      "counter_evidence_ids": [],
+      "scope_note": "当前材料没有直接陈述或足以区分疏忽、误判、寻求谈资或故意伤害等可能性的线索。"
+    }
+  ],
+  "affected_judgment_ids": [
+    "j-event-001",
+    "j-impact-001",
+    "j-impact-002",
+    "j-knowledge-001",
+    "j-pattern-001",
+    "j-motive-001"
+  ],
+  "unknowns": [
+    {
+      "unknown_id": "u-001",
+      "content": "姐姐披露时的具体原话、披露了体检结果的哪些范围，以及在场亲戚实际听懂了多少。"
+    },
+    {
+      "unknown_id": "u-002",
+      "content": "姐姐为什么披露，以及她是否预见亲戚可能持续追问。"
+    },
+    {
+      "unknown_id": "u-003",
+      "content": "亲戚以后是否会持续追问；当前材料只报告了用户的担忧，没有报告持续追问已经发生。"
+    },
+    {
+      "unknown_id": "u-004",
+      "content": "是否存在其他相对独立的类似事件，因此不能据此确认稳定模式。"
+    }
+  ],
+  "conflicts": [],
+  "revision_history": [
+    {
+      "revision_id": "rev-001",
+      "action": "CREATE",
+      "from_state_version": null,
+      "to_state_version": 1,
+      "source_message_ids": ["msg-001"],
+      "affected_layers": ["event", "impact", "pattern", "knowledge", "motive"],
+      "affected_judgment_ids": ["j-event-001", "j-impact-001", "j-impact-002", "j-knowledge-001", "j-pattern-001", "j-motive-001"],
+      "reason": "从首条用户材料建立初始大议题账本，并按判断层分离已支持内容与未知项。"
+    }
+  ],
+  "reasoning_fingerprints": [
+    {
+      "state_version": 1,
+      "premises": [
+        "用户报告姐姐昨天在亲戚面前披露了体检结果。",
+        "用户报告在此前已明确要求姐姐保密。",
+        "用户报告自己生气并担忧亲戚以后持续追问。"
+      ],
+      "inferences": [
+        "此前明确提出保密要求，支持边界已经传达且姐姐有机会知道该边界。",
+        "对持续追问的担忧是一项当前影响与未来预测，不能转化为未来行为已经确定。",
+        "单一事件不足以支持稳定模式，知晓边界也不足以支持唯一动机。"
+      ],
+      "conclusions": [
+        "当前材料足以整理事件、当前影响和姐姐获得保密通知这一知情层。",
+        "具体动机、未来亲戚行为与重复模式仍不能确定。"
+      ],
+      "uncertainties": [
+        "外部事实未被独立核验。",
+        "披露内容的具体范围与在场亲戚的理解程度未知。",
+        "姐姐的动机与对后果的预见未知。"
+      ],
+      "next_question": null
+    }
+  ]
+}

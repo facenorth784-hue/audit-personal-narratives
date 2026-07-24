@@ -1,0 +1,64 @@
+{
+  "record_type": "event_state",
+  "schema_version": "0.1",
+  "event_id": "evt_replace_me",
+  "state_version": 1,
+  "mode": "TOPIC_AUDIT",
+  "safety_state": "none",
+  "safety_mode": null,
+  "safety_reentry_message_id": null,
+  "safety_retention": {
+    "safety_sensitive": false,
+    "trace_policy": "complete_local",
+    "developer_mode_access": "normal",
+    "cross_topic_reuse": false,
+    "retention_decision": "not_applicable",
+    "export_policy": "exclude_safety_by_default"
+  },
+  "developer_mode_state": "inactive",
+  "developer_transition": "none",
+  "developer_transition_message_id": null,
+  "diagnostic_visibility": "standard",
+  "interaction_stage": "COLLECTING",
+  "information_sufficiency": "insufficient",
+  "information_delta": {
+    "classification": "initial",
+    "labels": [],
+    "affected_layers": [],
+    "reasoning_task_changed": false
+  },
+  "active_reasoning_task": null,
+  "no_material_change_streak": 0,
+  "next_action": "ask_one_question",
+  "sufficiency_by_layer": {
+    "event": "insufficient",
+    "impact": "insufficient",
+    "pattern": "insufficient",
+    "knowledge": "insufficient",
+    "motive": "insufficient"
+  },
+  "routing_load": {
+    "catalog_access": "none",
+    "reference_access": "none",
+    "asset_load_policy": "none",
+    "estimated_input_bytes": 0,
+    "rationale": ""
+  },
+  "event_summary": "",
+  "emotion_state": {
+    "labels": [],
+    "basis": "current_text",
+    "status": "textual_observation"
+  },
+  "evidence": [],
+  "user_inferences": [],
+  "system_hypotheses": [],
+  "judgments": [],
+  "disputed_items": [],
+  "unknowns": [],
+  "conflicts": [],
+  "missing_information": [],
+  "revision_history": [],
+  "reasoning_fingerprints": [],
+  "selected_references": []
+}

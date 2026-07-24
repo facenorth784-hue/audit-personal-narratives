@@ -1,0 +1,14 @@
+schema_version: "0.1"
+asset_id: "asset.example"
+type: "cognitive_source"
+title: ""
+status: "candidate"
+topics: []
+reasoning_tasks: []
+provides: []
+limits: []
+risks: []
+usage_modes: []
+sections: []
+length_bytes: 0
+content_hash: ""
