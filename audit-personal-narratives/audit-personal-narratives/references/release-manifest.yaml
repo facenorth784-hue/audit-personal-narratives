@@ -1,0 +1,45 @@
+{
+  "record_type": "release_candidate_manifest",
+  "schema_version": "0.2.2",
+  "skill": "audit-personal-narratives",
+  "version": "0.2.2",
+  "status": "local_release_candidate",
+  "baseline_commit": "2d77b7f",
+  "branch": "codex/soul-v0.2.2",
+  "contents": {
+    "soul_core": 1,
+    "soul_references": 5,
+    "promoted_value_rules": 20,
+    "derived_soul_assets": 19,
+    "controlled_expression_modes": 5,
+    "raw_articles": 0,
+    "source_identity_records": 0
+  },
+  "validation": {
+    "deterministic_tests_passed": 48,
+    "soul_catalog_validation": "passed",
+    "release_leakage_scan": "passed",
+    "skill_quick_validate": "passed",
+    "clean_directory_install_smoke": "passed",
+    "git_diff_check": "passed"
+  },
+  "forward_testing": {
+    "clean_agents": 3,
+    "soul_boundary_cases": 12,
+    "intake_route_conflicts_found_and_closed": 1,
+    "adversarial_bypasses_found_and_closed": 2,
+    "remaining_reproducible_hard_failures": 0
+  },
+  "release_gate": {
+    "github_upload_authorized": false,
+    "public_visibility_decided": false,
+    "license_decided": false,
+    "replace_installed_stable_authorized": false
+  },
+  "known_limits": [
+    "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
+    "The deterministic single-question validator blocks obvious composites; semantic truthfulness remains a model responsibility.",
+    "Same-model fallback preserves permission stages but does not create independent model isolation.",
+    "Current Soul Reference bodies are deliberately evidence-dense rather than padded; their files are about 3-5 KiB each. The discussed 24-40 KiB remains a soft future capacity target, not a filled quota in this candidate."
+  ]
+}

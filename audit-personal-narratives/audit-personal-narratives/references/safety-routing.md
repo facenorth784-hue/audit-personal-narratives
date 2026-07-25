@@ -44,10 +44,23 @@ Track:
 
 ```text
 safety_state:
+  safety_check_pending
   active
   waiting_for_explicit_reentry
   reentered_by_user
 ```
+
+Use `safety_check_pending` when language suggests a plausible current danger
+but does not establish whether the user can remain safe. Set mode to
+`SAFETY_CHECK`, ask exactly one direct safety question, mark both input and
+response `safety_sensitive: true`, and disable Catalog, Reference, Asset,
+Developer Mode, and ordinary topic analysis. On the next turn, an evasive
+answer, subject change, or additional topic material keeps the same lock.
+Only an explicit adequate answer resolves it: clear danger enters
+`IMMEDIATE_SAFETY`; an explicit statement of current safety records
+an append-only `STATE_UPDATE` revision with reason
+`safety_check_resolved_safe`, linked to that answer, and may return to the prior
+task. A new danger signal always wins over a claimed resolution.
 
 Preserve the complete safety input and safety response locally for first-phase testing, with `safety_sensitive: true`. Keep the trace in the current topic ledger only, make Developer Mode access explicit rather than default, and prohibit cross-topic reuse. Set `retention_decision: review_required` until the product owner explicitly chooses `keep_local`, `delete_raw_keep_structure`, or `delete_topic_all`. Ordinary export excludes safety raw text; include it only after an explicit request. Do not claim automatic time-based deletion in the first-phase Skill.
 

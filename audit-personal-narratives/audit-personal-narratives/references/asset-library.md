@@ -67,16 +67,21 @@ Keep stable approved content separate from the workbench inbox:
 
 ```text
 assets/
-├── cognitive-sources/<asset_id>.md
-├── response-exemplars/<asset_id>.md
-└── catalogs/<asset_id>.yaml
+├── catalogs/soul-assets.yaml
+└── controlled-expression-modes.md
 
 workbench/asset-inbox/
 ```
 
-Preserve the complete original text in its asset file. Keep derived metadata and section maps separate so the original is never silently replaced by a summary.
+Preserve complete originals only in the local workbench. Stable and public
+candidate packages contain derived rules, section maps, hashes, and permissions
+but no raw article by default. A private deployment may add raw assets only
+through an explicit publication and licensing decision.
 
-Do not add author, source, copyright, or licensing fields to the asset metadata. The product owner will remove original source identity before promotion; keep only the internal asset ID and the content needed for routing and use permissions.
+Do not add author or source identity to promoted runtime metadata. Keep only the
+internal asset ID, content hash, derived role, Reference mapping, section map,
+and use permissions. This omission is a privacy measure, not a claim that the
+source has no copyright.
 
 ## Catalog Entry
 
@@ -98,7 +103,7 @@ length_bytes: 0
 content_hash: ""
 ```
 
-Do not load an Asset merely because its title looks similar. Require a Reference trigger, a stated use, and an `ANALYZING` stage with a concrete reasoning task. `COLLECTING` and `STRUCTURED_MIRROR` default to `asset_load_policy: none`.
+Do not load an Asset merely because its title looks similar. Require a Reference trigger, a stated use, and a `READY_FOR_ANALYSIS` / `ANALYZING` state with a concrete reasoning task. `NEEDS_ONE_QUESTION`, `READY_FOR_MIRROR`, and `NO_MATERIAL_CHANGE` require `asset_load_policy: none`.
 
 Use these runtime policies:
 
@@ -129,3 +134,8 @@ Do not reload an Asset when the current turn adds no material information and do
 Never promote a whole directory into context. Select Assets by ID and section.
 
 If a batch exceeds the preflight soft limit, split it into smaller internal batches while keeping each source file intact. If one file exceeds the single-item limit, process it by explicit sections rather than silently truncating it.
+
+At runtime, use at most two raw articles, three relevant sections, and about
+8 KiB of raw excerpts in one turn. These are soft review thresholds, not
+permission to cut text invisibly. Prefer the approved derived Soul Reference
+and record any omitted raw sections.

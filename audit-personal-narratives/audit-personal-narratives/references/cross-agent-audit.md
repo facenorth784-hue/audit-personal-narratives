@@ -1,5 +1,26 @@
 # Cross-Agent Audit
 
+## 0.2.2 Reproduction Packet
+
+When a user returns an abnormal run from another Agent, preserve the original
+input and output before interpretation. Record:
+
+- host and model information, including whether model-tier routing existed;
+- Skill, Soul Core, Reference, Asset, and state versions;
+- full input and actual output;
+- expected behavioral difference;
+- first-pass information state and single-question decision;
+- whether second pass ran;
+- Catalog result and exact loaded sections;
+- safety, scope, and Developer Mode transitions;
+- ledger validation results.
+
+Classify the failure as `implementation_error`, `routing_error`,
+`documentation_ambiguity`, `model_variance`, or `host_capability_limit`.
+Never rewrite Soul from one abnormal output. Reproduce it in a clean context,
+add a regression test, and promote a correction only when the failure is
+repeatable or the hard-boundary violation is independently evident.
+
 ## Status
 
 Experimental use on other Agents, graded observability, anomaly attribution,

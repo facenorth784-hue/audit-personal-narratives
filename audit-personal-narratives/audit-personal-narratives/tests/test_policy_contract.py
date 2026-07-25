@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic text-level checks for the confirmed 0.2.1 product constitution."""
+"""Deterministic text-level checks for the confirmed 0.2.2 product constitution."""
 
 from __future__ import annotations
 
@@ -17,6 +17,9 @@ class PolicyContractTests(unittest.TestCase):
         cls.core = (ROOT / "references" / "core-policy.md").read_text(
             encoding="utf-8"
         )
+        cls.soul = (ROOT / "references" / "soul-core.md").read_text(
+            encoding="utf-8"
+        )
         cls.assets = (ROOT / "references" / "asset-library.md").read_text(
             encoding="utf-8"
         )
@@ -32,9 +35,9 @@ class PolicyContractTests(unittest.TestCase):
         cls.core_flat = " ".join(cls.core.split())
         cls.assets_flat = " ".join(cls.assets.split())
 
-    def test_01_version_is_021(self) -> None:
-        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "0.2.1")
-        self.assertIn("版本：`0.2.1`", self.skill)
+    def test_01_version_is_022(self) -> None:
+        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "0.2.2")
+        self.assertIn("版本：`0.2.2`", self.skill)
 
     def test_02_ordinary_advice_is_forbidden(self) -> None:
         self.assertIn("普通模式下不得给出行动建议", self.skill)
@@ -80,6 +83,28 @@ class PolicyContractTests(unittest.TestCase):
     def test_09_new_behavioral_cases_are_present(self) -> None:
         for number in range(35, 43):
             self.assertIn(f"## Case {number}:", self.cases)
+
+    def test_10_four_state_intake_gate(self) -> None:
+        for state in (
+            "NEEDS_ONE_QUESTION",
+            "READY_FOR_MIRROR",
+            "READY_FOR_ANALYSIS",
+            "NO_MATERIAL_CHANGE",
+        ):
+            self.assertIn(state, self.skill)
+            self.assertIn(state, self.soul)
+        self.assertIn("第一轮不得读取 Reference Catalog", self.skill)
+
+    def test_11_soul_core_preserves_judgment_and_non_advice(self) -> None:
+        self.assertIn("C 是把 A 的前提、机制、适用范围", self.soul)
+        self.assertIn("不追求毫无立场的中立", self.soul)
+        self.assertIn("普通模式禁止", self.soul)
+        self.assertIn("责任不等于任何旁观者都获得索取权", self.soul)
+
+    def test_12_explicit_task_cannot_be_silently_downgraded(self) -> None:
+        self.assertIn("不得把任务静默降级为镜映", self.skill)
+        self.assertIn("两个具体事件足以镜映", self.soul)
+        self.assertIn("NEEDS_ONE_QUESTION", self.soul)
 
 
 if __name__ == "__main__":

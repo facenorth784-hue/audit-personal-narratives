@@ -1,0 +1,12 @@
+{
+  "id": "capability-responsibility",
+  "version": "0.2.2",
+  "kind": "soul_reference",
+  "tasks": ["judge_effort", "judge_capability", "judge_success_duty", "judge_courage", "judge_work_quality"],
+  "requirements": ["concrete_role_or_goal", "relevant_capacity_or_constraint_material"],
+  "exclusions": ["immediate_safety", "medical_diagnosis", "general_political_commentary"],
+  "dependencies": [],
+  "estimated_bytes": 18000,
+  "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "body": "body.md"
+}

@@ -1,5 +1,36 @@
 # Event State Model
 
+## 0.2.2 Intake Gate Addendum
+
+Before detailed state mutation, `PASS_ONE` must commit one semantic information
+state:
+
+- `NEEDS_ONE_QUESTION`
+- `READY_FOR_MIRROR`
+- `READY_FOR_ANALYSIS`
+- `NO_MATERIAL_CHANGE`
+
+Only the middle two states authorize `PASS_TWO`. Store `active_reasoning_task`,
+`material_delta`, `key_missing_condition`, `single_question`,
+`question_slot`, `second_pass_required`, and `second_pass_load_profile` as explicit fields or in
+an append-only intake decision record. Do not store a numeric confidence score.
+
+Determine sufficiency against the user's explicit active reasoning task. Do not
+silently downgrade that task to a lower layer merely because a mirror is
+possible. Two bounded incidents plus an explicit pattern question therefore
+remain `NEEDS_ONE_QUESTION`; they do not become `READY_FOR_MIRROR` unless the
+user asked for a mirror or the agreed interaction stage itself requires one.
+
+The compact topic state keeps the active topic and task, known facts, stated
+feelings and goals, disputed explanations, bounded supported judgments,
+unknowns, power/resources/exit conditions, previously asked questions, and
+message/source pointers. It never replaces the original message log.
+
+When `NEEDS_ONE_QUESTION`, save `response_stage: intake_gate`,
+`second_pass_invoked: false`, the Soul Core version, the missing condition, why
+it matters, and exactly one question. When `NO_MATERIAL_CHANGE`, do not raise
+the state version merely because the input repeats a prior claim.
+
 ## Status
 
 Source separation, five judgment layers, task-relative information sufficiency, local revision, non-evidentiary repetition, local persistence, dual-axis judgment state, and revision history are CONFIRMED. Field names and record shapes are ENGINEERING_PROPOSAL. Exact judgment-support criteria remain OPEN.
@@ -153,7 +184,7 @@ For every topic state and append-only message/response record, store a `safety_r
 
 Use `retention_decision` values `not_applicable`, `review_required`, `keep_local`, `delete_raw_keep_structure`, or `delete_topic_all`. Safety traces default to `review_required`. Ordinary exports use `export_policy: exclude_safety_by_default`; including safety raw text requires an explicit user request. Do not claim automatic time-based deletion in the first-phase Skill.
 
-Record each knowledge-loading decision in `routing_load` with `catalog_access`, `reference_access`, `asset_load_policy`, `estimated_input_bytes`, and `rationale`. In `COLLECTING`, require no Catalog access, no Asset content, and either no Reference or one `intake_only` Reference. In `STRUCTURED_MIRROR`, require `asset_load_policy: none`. Do not infer sufficiency from text length alone.
+Record each knowledge-loading decision in `routing_load` with `catalog_access`, `reference_access`, `asset_load_policy`, `estimated_input_bytes`, and `rationale`. In `COLLECTING`, require no Catalog, Reference, or Asset access. In `STRUCTURED_MIRROR`, use only Soul Core and generic mirror rules: no Catalog, Soul Reference, or Asset access. Do not infer sufficiency from text length alone.
 
 Accumulate sufficiency across turns only when `information_delta.classification` is `material`. Treat new facts, corrections, grounded counterarguments, consequences, or constraints as material; treat repetition, stronger wording, and unsupported dispute as `non_material`. Reset `no_material_change_streak` to zero after material change and increment it after a non-material turn.
 
@@ -211,7 +242,7 @@ SUPERSEDE
 
 The exact layer-specific transition criteria remain OPEN. In the first version, Codex validates the first-pass proposal and commits it locally under `workbench/runtime/events/<event_id>/state.json`; do not require a separate program layer. Treat the committed JSON as the current topic state, not as externally verified truth. Use [runtime-contract.md](runtime-contract.md) for the replaceable `0.2` record shapes, commit order, and cross-file checks.
 
-Use `../scripts/validate_records.py` to check initial JSON event-state and retrospective records. Treat the validator as an engineering aid, not as the authority that decides semantic truth or judgment strength. The first version may use this validator before the second pass; it does not call DeepSeek.
+Use `../scripts/validate_records.py` to check initial JSON event-state and retrospective records. Treat the validator as an engineering aid, not as the authority that decides semantic truth or judgment strength. Run it before a permitted second pass.
 
 ## Revision And Convergence
 

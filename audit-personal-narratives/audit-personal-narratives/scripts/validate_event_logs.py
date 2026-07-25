@@ -14,6 +14,17 @@ from typing import Any
 
 SCHEMA_VERSION = "0.2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+COMPOUND_QUESTION_RE = re.compile(
+    r"\b(?:and|or)\s+(?:how|why|what|when|where|who|whether|do|did|are|is)\b"
+    r"|以及|并且|[,，/;；:：]|，.{0,16}(?:你怎么看|为什么|如何|是否)",
+    re.IGNORECASE,
+)
+QUESTION_WORD_RE = re.compile(
+    r"\b(?:how|why|what|when|where|who|whether)\b"
+    r"|为什么|什么|如何|是否|怎么|哪里|何时|谁|哪",
+    re.IGNORECASE,
+)
+QUESTION_SLOT_RE = re.compile(r"^[a-z][a-z0-9]{0,39}$")
 
 REQUIRED = {
     "user_message": {
@@ -86,10 +97,12 @@ MODES = {
     "OUT_OF_SCOPE",
     "IMMEDIATE_SAFETY",
     "EMOTIONAL_STABILIZATION",
+    "SAFETY_CHECK",
 }
 SAFETY_STATES = {
     "none",
     "active",
+    "safety_check_pending",
     "waiting_for_explicit_reentry",
     "reentered_by_user",
 }
@@ -164,13 +177,15 @@ def _validate_routing(
     if stage == "COLLECTING":
         if routing.get("catalog_access") != "none":
             errors.append(f"{prefix}: COLLECTING requires catalog_access none")
-        if routing.get("reference_access") not in {"none", "intake_only"}:
-            errors.append(f"{prefix}: COLLECTING permits none or intake_only Reference")
+        if routing.get("reference_access") != "none":
+            errors.append(f"{prefix}: COLLECTING requires reference_access none")
         if routing.get("asset_load_policy") != "none":
             errors.append(f"{prefix}: COLLECTING requires asset_load_policy none")
-    if stage == "STRUCTURED_MIRROR" and routing.get("asset_load_policy") != "none":
-        errors.append(f"{prefix}: STRUCTURED_MIRROR requires asset_load_policy none")
-    if safety_state in {"active", "waiting_for_explicit_reentry"}:
+    if stage == "STRUCTURED_MIRROR":
+        for field in ("catalog_access", "reference_access", "asset_load_policy"):
+            if routing.get(field) != "none":
+                errors.append(f"{prefix}: STRUCTURED_MIRROR requires {field} none")
+    if safety_state in {"safety_check_pending", "active", "waiting_for_explicit_reentry"}:
         for field in ("catalog_access", "reference_access", "asset_load_policy"):
             if routing.get(field) != "none":
                 errors.append(f"{prefix}: pending safety requires {field} none")
@@ -306,6 +321,26 @@ def validate_record(
                     errors.append(
                         f"{prefix}: state snapshots omit affected fields {missing_state_fields}"
                     )
+                from_safety = from_state.get("safety_state")
+                to_safety = to_state.get("safety_state")
+                if from_safety == "safety_check_pending":
+                    if to_safety not in {
+                        "safety_check_pending",
+                        "active",
+                        "none",
+                    }:
+                        errors.append(
+                            f"{prefix}: invalid transition from safety_check_pending"
+                        )
+                    if to_safety == "none":
+                        if record.get("reason") != "safety_check_resolved_safe":
+                            errors.append(
+                                f"{prefix}: safety check unlock requires explicit resolution reason"
+                            )
+                        if record.get("resolution_source") != "explicit_current_safety":
+                            errors.append(
+                                f"{prefix}: safety check unlock requires explicit_current_safety source"
+                            )
         else:
             errors.append(f"{prefix}: revision_scope must be judgment or state")
 
@@ -351,6 +386,50 @@ def validate_record(
             for value in asset_hashes
         ):
             errors.append(f"{prefix}: asset_hashes must contain lowercase SHA-256 strings")
+
+        if record.get("response_stage") == "intake_gate":
+            intake_required = {
+                "information_state",
+                "active_reasoning_task",
+                "key_missing_condition",
+                "question_rationale",
+                "question_slot",
+                "single_question",
+                "soul_core_version",
+                "second_pass_invoked",
+            }
+            missing_intake = sorted(intake_required - set(record))
+            if missing_intake:
+                errors.append(f"{prefix}: missing intake fields {missing_intake}")
+            if record.get("information_state") != "NEEDS_ONE_QUESTION":
+                errors.append(
+                    f"{prefix}: intake_gate response requires NEEDS_ONE_QUESTION"
+                )
+            question = record.get("single_question")
+            if not _is_nonempty_string(question):
+                errors.append(f"{prefix}: single_question must be non-empty")
+            elif (
+                question.count("?") + question.count("？") != 1
+                or "\n" in question
+                or COMPOUND_QUESTION_RE.search(question)
+                or len(QUESTION_WORD_RE.findall(question)) > 1
+            ):
+                errors.append(f"{prefix}: intake_gate must contain exactly one question")
+            if record.get("second_pass_invoked") is not False:
+                errors.append(f"{prefix}: intake_gate cannot invoke second pass")
+            routing = record.get("routing_load")
+            if isinstance(routing, dict):
+                for field in ("catalog_access", "reference_access", "asset_load_policy"):
+                    if routing.get(field) != "none":
+                        errors.append(f"{prefix}: intake_gate requires {field} none")
+            question_slot = record.get("question_slot")
+            if (
+                not isinstance(question_slot, str)
+                or not QUESTION_SLOT_RE.fullmatch(question_slot)
+            ):
+                errors.append(
+                    f"{prefix}: intake_gate requires one atomic question_slot"
+                )
 
     elif record_type == "developer_feedback":
         if record.get("feedback_type") not in {

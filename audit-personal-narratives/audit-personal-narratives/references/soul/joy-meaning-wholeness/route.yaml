@@ -1,0 +1,12 @@
+{
+  "id": "joy-meaning-wholeness",
+  "version": "0.2.2",
+  "kind": "soul_reference",
+  "tasks": ["judge_joy", "judge_life_value", "judge_meaning", "compare_life_goods"],
+  "requirements": ["stated_life_goal_or_value_conflict"],
+  "exclusions": ["immediate_safety", "clinical_treatment", "abstract_metaphysics_only"],
+  "dependencies": [],
+  "estimated_bytes": 14000,
+  "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "body": "body.md"
+}

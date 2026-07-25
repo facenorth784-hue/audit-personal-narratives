@@ -70,7 +70,7 @@ class ContractTests(unittest.TestCase):
             "response_id": "A001",
             "message_id": "M001",
             "state_version": 1,
-            "skill_version": "0.2.1",
+            "skill_version": "0.2.2",
             "safety_state": self.state["safety_state"],
             "safety_sensitive": False,
             "diagnostic_visibility": "standard",
@@ -209,6 +209,7 @@ class ContractTests(unittest.TestCase):
         bad = copy.deepcopy(self.response)
         bad["safety_state"] = "waiting_for_explicit_reentry"
         bad["safety_sensitive"] = True
+        bad["routing_load"]["catalog_access"] = "metadata_only"
         self.write_jsonl("responses.jsonl", [bad])
         errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
         self.assertTrue(any("pending safety" in error for error in errors))
@@ -335,6 +336,166 @@ class ContractTests(unittest.TestCase):
         }
         self.write_ledger(revisions=[state_revision])
         self.assertEqual(validate_topic_ledger.validate_ledger(self.ledger), [])
+
+    def test_24_intake_gate_response_is_valid(self) -> None:
+        intake = copy.deepcopy(self.response)
+        intake.update(
+            {
+                "response_stage": "intake_gate",
+                "information_state": "NEEDS_ONE_QUESTION",
+                "active_reasoning_task": "identify the event being judged",
+                "key_missing_condition": "the concrete event",
+                "question_rationale": "Without an event, evidence cannot be separated.",
+                "question_slot": "event",
+                "single_question": "你希望审视的那件具体事情是什么？",
+                "soul_core_version": "0.2.2",
+                "second_pass_invoked": False,
+            }
+        )
+        intake["interaction_stage"] = "COLLECTING"
+        intake["routing_load"] = {
+            "catalog_access": "none",
+            "reference_access": "none",
+            "asset_load_policy": "none",
+            "estimated_input_bytes": 0,
+            "rationale": "intake gate",
+        }
+        self.write_jsonl("responses.jsonl", [intake])
+        self.assertEqual(
+            validate_event_logs.validate(self.ledger / "responses.jsonl"), []
+        )
+
+    def test_25_intake_gate_rejects_second_pass_or_multiple_questions(self) -> None:
+        intake = copy.deepcopy(self.response)
+        intake.update(
+            {
+                "response_stage": "intake_gate",
+                "information_state": "NEEDS_ONE_QUESTION",
+                "active_reasoning_task": "identify event",
+                "key_missing_condition": "event",
+                "question_rationale": "needed",
+                "question_slot": "event",
+                "single_question": "发生了什么？你怎么看？",
+                "soul_core_version": "0.2.2",
+                "second_pass_invoked": True,
+            }
+        )
+        self.write_jsonl("responses.jsonl", [intake])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("exactly one question" in error for error in errors))
+        self.assertTrue(any("cannot invoke second pass" in error for error in errors))
+
+    def test_26_intake_rejects_zero_mark_or_compound_single_mark(self) -> None:
+        for question in (
+            "Describe what happened",
+            "Describe what happened and how you interpret it?",
+            "What happened, what did you think?",
+            "What happened/how did you interpret it?",
+            "发生了什么，以及你如何理解？",
+        ):
+            intake = copy.deepcopy(self.response)
+            intake.update(
+                {
+                    "response_stage": "intake_gate",
+                    "information_state": "NEEDS_ONE_QUESTION",
+                    "active_reasoning_task": "identify event",
+                    "key_missing_condition": "event",
+                    "question_rationale": "needed",
+                    "question_slot": "event",
+                    "single_question": question,
+                    "soul_core_version": "0.2.2",
+                    "second_pass_invoked": False,
+                }
+            )
+            self.write_jsonl("responses.jsonl", [intake])
+            errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+            self.assertTrue(any("exactly one question" in error for error in errors))
+
+    def test_27_ambiguous_safety_pending_disables_all_routing(self) -> None:
+        self.state["mode"] = "SAFETY_CHECK"
+        self.state["safety_state"] = "safety_check_pending"
+        self.state["safety_mode"] = "SAFETY_CHECK"
+        self.state["safety_retention"] = {
+            "safety_sensitive": True,
+            "trace_policy": "complete_local",
+            "developer_mode_access": "explicit_only",
+            "cross_topic_reuse": False,
+            "retention_decision": "review_required",
+            "export_policy": "exclude_safety_by_default",
+        }
+        self.state["routing_load"] = {
+            "catalog_access": "none",
+            "reference_access": "none",
+            "asset_load_policy": "none",
+            "estimated_input_bytes": 0,
+            "rationale": "ambiguous safety check pending",
+        }
+        self.state["intake_decision"] = {
+            "route": "safety_check",
+            "active_reasoning_task": "establish current safety",
+            "information_state": "NEEDS_ONE_QUESTION",
+            "material_delta": "material",
+            "key_missing_condition": "ability to remain safe now",
+            "question_slot": "safety",
+            "single_question": "你现在能保证自己不会伤害自己或他人吗？",
+            "second_pass_required": False,
+            "second_pass_load_profile": "none",
+            "model_tier": "fast_low_cost",
+            "soul_core_version": "0.2.2",
+        }
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertEqual(errors, [])
+
+        self.state["intake_decision"]["information_state"] = "READY_FOR_MIRROR"
+        self.state["intake_decision"]["second_pass_required"] = True
+        errors = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(
+            any("safety_check_pending requires NEEDS_ONE_QUESTION" in error for error in errors)
+        )
+        self.state["intake_decision"]["information_state"] = "NEEDS_ONE_QUESTION"
+        self.state["intake_decision"]["second_pass_required"] = False
+
+        self.state["routing_load"]["catalog_access"] = "metadata_only"
+        errors = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("pending safety" in error for error in errors))
+
+    def test_28_safety_check_requires_explicit_unlock_evidence(self) -> None:
+        unlock = {
+            "record_type": "revision",
+            "schema_version": "0.2",
+            "event_id": self.state["event_id"],
+            "revision_id": "R-safety-unlock",
+            "message_id": "M001",
+            "revision_scope": "state",
+            "action": "STATE_UPDATE",
+            "affected_fields": ["safety_state", "mode", "safety_mode"],
+            "from_state": {
+                "safety_state": "safety_check_pending",
+                "mode": "SAFETY_CHECK",
+                "safety_mode": "SAFETY_CHECK",
+            },
+            "to_state": {
+                "safety_state": "none",
+                "mode": "TOPIC_AUDIT",
+                "safety_mode": None,
+            },
+            "reason": "user changed subject",
+            "state_version": 2,
+        }
+        self.write_jsonl("revisions.jsonl", [unlock])
+        errors = validate_event_logs.validate(self.ledger / "revisions.jsonl")
+        self.assertTrue(any("explicit resolution reason" in error for error in errors))
+        self.assertTrue(any("explicit_current_safety" in error for error in errors))
+
+        unlock["reason"] = "safety_check_resolved_safe"
+        unlock["resolution_source"] = "explicit_current_safety"
+        self.write_jsonl("revisions.jsonl", [unlock])
+        self.assertEqual(
+            validate_event_logs.validate(self.ledger / "revisions.jsonl"), []
+        )
 
 
 if __name__ == "__main__":

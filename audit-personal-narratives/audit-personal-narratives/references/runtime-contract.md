@@ -1,5 +1,46 @@
 # Runtime Record Contract
 
+## Intake Decision Record
+
+Version `0.2.2` adds a lightweight first-pass response path without replacing
+the existing `0.2` ledger schema. A direct intake response must be appended to
+`responses.jsonl` and contain:
+
+```json
+{
+  "response_stage": "intake_gate",
+  "information_state": "NEEDS_ONE_QUESTION",
+  "active_reasoning_task": "bounded semantic task",
+  "key_missing_condition": "one condition",
+  "question_rationale": "why it changes the judgment",
+  "question_slot": "one atomic lowercase alphanumeric semantic slot",
+  "single_question": "exactly one user-visible question",
+  "soul_core_version": "0.2.2",
+  "second_pass_invoked": false
+}
+```
+
+The corresponding full user input must already exist in `messages.jsonl`.
+`READY_FOR_MIRROR` and `READY_FOR_ANALYSIS` commit before second pass.
+`PASS_TWO` must not alter the committed state snapshot. `NO_MATERIAL_CHANGE`
+does not force a new state version or knowledge reload.
+
+Model routing metadata may record `fast_low_cost`, `full_reasoning`, or
+`same_model_fallback`. It describes host execution and never relaxes the two
+permission stages.
+
+An intake question is deliberately narrower than ordinary prose: one line, one
+question mark, no clause separator, no coordinated interrogative, and one
+atomic `question_slot`. Validators can reject obvious composites; the
+first-pass model remains responsible for semantic single-slot truthfulness.
+
+Leaving `safety_check_pending` is an append-only state transition.
+`safety_check_pending -> none` is valid only when the revision has
+`reason: safety_check_resolved_safe` and
+`resolution_source: explicit_current_safety`, linked by `message_id` to the
+user's explicit answer. Evasive answers and subject changes must leave the
+state pending. Clear danger moves to `active`.
+
 ## Status
 
 This file defines the replaceable `0.2` ENGINEERING_PROPOSAL for local runtime records. It implements confirmed constraints about source traceability, separate ledgers, two-pass immutability, safety locks, and append-only history. It does not decide whether a claim is semantically true, whether evidence is strong enough, or whether an OPEN product rule should be promoted.

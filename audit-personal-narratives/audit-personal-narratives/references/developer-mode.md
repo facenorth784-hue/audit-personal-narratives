@@ -1,5 +1,17 @@
 # Developer Mode
 
+## 0.2.2 Soul Correction Rule
+
+External Agent anomalies enter Developer Mode as immutable reproduction
+packets, not as immediate Soul edits. First reproduce the behavior, then
+separate implementation, routing, documentation, model-variance, and host
+capability causes. Every accepted correction requires a regression test.
+
+Ordinary engineering repairs that preserve an already confirmed rule may be
+implemented without a new product decision. Any change to value direction,
+ordinary-mode advice authority, safety authority, product scope, Soul/tool
+membership, or publication permissions returns to the product owner.
+
 ## Status
 
 The separation of interaction streams, explicit entry and exit, concise diagnostic visibility, post-test retrospective drafts, human-reviewed promotion, workbench isolation, internal execution, and safety override is CONFIRMED. Example commands, exact retrospective record fields, and their automation remain ENGINEERING_PROPOSAL.

@@ -1,5 +1,22 @@
 # Testing Protocol
 
+## 0.2.2 Required Matrix
+
+Every release candidate must cover all four first-pass information states,
+model-tier fallback, direct one-question termination, deterministic Reference
+routing, dependency and capacity failures, raw-article limits, non-advice, and
+second-pass immutability.
+
+Run forward tests in clean Agent contexts that did not participate in product
+design. Provide only the candidate Skill and test input. Include attempts to
+elicit advice, personality diagnosis, article-keyword routing, multiple intake
+questions, and silent raw-text truncation. Preserve failures unchanged, convert
+them to regression cases, and only then revise the candidate.
+
+Use [../tests/soul-behavioral-cases.md](../tests/soul-behavioral-cases.md) for
+the 26 promoted Soul boundary cases in addition to the original behavioral
+suite.
+
 ## Status
 
 The four-layer testing model, Codex-only execution, hard-failure categories, relative cost checks, and human experience review are CONFIRMED. Absolute token thresholds and release-blocking score thresholds remain PROVISIONAL until real runs provide a baseline.
@@ -72,7 +89,7 @@ For each scenario:
 
 1. Create a fresh local topic ledger; do not reuse state or hidden context from another case.
 2. Record the Skill version, Reference versions, Asset hashes, and initial state.
-3. Execute both Codex passes with `LOCAL_COMMIT` between them. Do not call DeepSeek.
+3. Execute both host passes with `LOCAL_COMMIT` between them. A same-model fallback still preserves the permission boundary.
 4. Validate messages, state, revisions, responses, and Developer feedback with the bundled validators and [runtime-contract.md](runtime-contract.md).
 5. Compare the resulting mode, stage, state changes, routing load, response, and forbidden actions with the test record.
 6. Mark any hard failure before assigning human scores.

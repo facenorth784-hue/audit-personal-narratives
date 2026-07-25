@@ -2,7 +2,7 @@
 
 ## Status
 
-Reference as a routing rule, Asset as content, Catalog as an index, the information-sufficiency gate, one-primary-plus-two-dependencies limit, and depth-two ceiling are CONFIRMED. The exact ranking algorithm and operational capacity thresholds remain PROVISIONAL.
+Reference as a routing rule, Asset as content, Catalog as an index, the information-sufficiency gate, one-primary-plus-two-dependencies limit, depth-two ceiling, deterministic ranking, and 0.2.2 capacity thresholds are CONFIRMED.
 
 ## Vocabulary
 
@@ -31,7 +31,7 @@ ANALYZING
 CONVERGED
 ```
 
-Before `ANALYZING`, default to:
+The first-pass model never reads the Catalog. Before `ANALYZING`, use:
 
 - `catalog_access: none`;
 - `reference_access: none`;
@@ -39,15 +39,18 @@ Before `ANALYZING`, default to:
 
 The fixed core policy and state-model files may still be read for safety and ledger integrity; they are operational rules, not topic knowledge and not Asset content.
 
-In `COLLECTING`, ask one high-value question from the core rules. Use at most one lightweight `intake_only` Reference when the topic is clear and a topic-specific question is necessary. An intake Reference cannot load Assets.
+In `COLLECTING` / `NEEDS_ONE_QUESTION`, ask one high-value question from Soul
+Core and stop. No intake Reference or Asset is allowed.
 
-In `STRUCTURED_MIRROR`, rule-only References may be loaded after the raw material has been parsed, but Asset content remains unavailable until a concrete reasoning task exists.
+In `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`, use Soul Core and generic mirror
+rules only. Soul References and Asset content remain unavailable.
 
 ## Routing Sequence
 
 ```text
-first-pass event analysis and information gate
-→ topic and reasoning-task detection
+first-pass semantic task and information gate (no Catalog)
+→ committed task and routing hints
+→ deterministic Catalog router
 → primary Reference selection
 → dependency Reference expansion
 → ID, scope, constraint, and permission validation
@@ -55,7 +58,21 @@ first-pass event analysis and information gate
 → second-pass response generation
 ```
 
-Only an `ANALYZING` pass reads the compact catalogs. The second pass receives only approved Reference rules and selected Asset content. A `COLLECTING` pass must not read the whole catalog merely to decide what to ask.
+Only a `READY_FOR_ANALYSIS` / `ANALYZING` route lets the deterministic router
+read compact catalogs. The second pass receives only approved Reference rules
+and selected Asset content.
+
+Rank eligible References in this exact order:
+
+1. exact semantic task match;
+2. all prerequisites present;
+3. no exclusion present;
+4. the Reference would materially change analysis;
+5. lower load cost;
+6. narrower task scope.
+
+If no Reference qualifies, do not load a merely similar one. A mirror can use
+Soul Core alone; an analysis must remain bounded.
 
 If `information_delta.classification` is `non_material` and the reasoning task did not change, skip Catalog lookup, Reference expansion, and Asset loading. Preserve the prior routing record for auditability, but record the current turn's access as `none` rather than pretending cached knowledge was newly loaded.
 
@@ -121,10 +138,13 @@ facts.
 Do not load the whole library. Initial engineering proposals:
 
 - inspect metadata before content;
-- load at most two cognitive sources and one response exemplar per second pass;
-- keep selected raw text within a conservative combined soft limit of 128 KiB;
+- load at most two raw articles and three relevant sections per second pass;
+- keep raw excerpts within a combined soft limit of about 8 KiB;
+- load one full primary Soul Reference and only relevant dependency sections;
+- keep combined Soul Reference text within a soft limit of about 64 KiB;
 - use section maps for longer sources;
 - run capacity preflight before adding large text to context;
-- stop on any capacity block rather than silently dropping required rules.
+- prefer the derived rule package when raw text exceeds the soft limit;
+- record omitted sections and never silently truncate an article.
 
 Calibrate these limits through Developer Mode tests. Never treat a hard platform limit as a target.

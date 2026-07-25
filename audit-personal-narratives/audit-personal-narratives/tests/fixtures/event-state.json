@@ -19,6 +19,19 @@
   "developer_transition": "none",
   "developer_transition_message_id": null,
   "diagnostic_visibility": "standard",
+  "intake_decision": {
+    "route": "topic_audit",
+    "active_reasoning_task": "audit event meaning",
+    "information_state": "READY_FOR_MIRROR",
+    "material_delta": "material",
+    "key_missing_condition": null,
+    "single_question": null,
+    "question_slot": null,
+    "second_pass_required": true,
+    "second_pass_load_profile": "soul_core_and_generic_mirror",
+    "model_tier": "fast_low_cost",
+    "soul_core_version": "0.2.2"
+  },
   "interaction_stage": "STRUCTURED_MIRROR",
   "information_sufficiency": "partial",
   "information_delta": {
@@ -38,8 +51,8 @@
     "motive": "insufficient"
   },
   "routing_load": {
-    "catalog_access": "metadata_only",
-    "reference_access": "rule_only",
+    "catalog_access": "none",
+    "reference_access": "none",
     "asset_load_policy": "none",
     "estimated_input_bytes": 0,
     "rationale": "The event can be mirrored, but knowledge and motive remain incomplete."

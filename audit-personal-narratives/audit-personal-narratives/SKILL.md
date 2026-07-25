@@ -5,11 +5,11 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 
 # 个人叙事审计与事件镜映
 
-版本：`0.2.1`
+版本：`0.2.2`
 
 把本 Skill 作为单个重大人生议题的结构化镜子和认知容器。一个对话只处理一个大议题；同一议题下可以收集多个具体案例，但不把不同案例伪装成同一事件。恢复可以检查的事件结构、用户的解释参与权和现实行动空间；让所有判断受当前材料限制。
 
-当前阶段完全由 Codex 运行。不得调用 DeepSeek，也不得要求外部容器。由 Codex 内部完成两轮处理，并在两轮之间把判断账本提交到本地。
+当前阶段完全由宿主 Agent 运行，不依赖指定厂商或外部容器。由 Agent 完成两轮处理，并在两轮之间把判断账本提交到本地。第一轮优先使用宿主可用的快速低成本模型，第二轮使用完整推理模型；宿主不能分流模型时，允许同一模型执行两轮，但不得跳过信息充分度闸门、本地提交或第二轮只读约束。
 
 保留所有 `OPEN`、`PROVISIONAL` 和 `ENGINEERING_PROPOSAL` 状态。不得因为规则已经写入文件，就把未确认内容冒充为最终产品决定。
 
@@ -17,10 +17,11 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 
 处理议题前，读取：
 
+- [references/soul-core.md](references/soul-core.md)
 - [references/core-policy.md](references/core-policy.md)
 - [references/state-model.md](references/state-model.md)
 
-这两个文件是固定的核心运行规则，用于安全、账本和证据校验；它们不等同于议题 Reference，也不授权加载任何 Asset。
+`soul-core.md` 是两轮都常驻的底层声音与判断宪法；另外两个文件是固定的核心运行规则，用于安全、账本和证据校验。三者都不等同于议题 Reference，也不授权加载任何 Asset。第一轮不得读取 Reference Catalog、Soul Reference 正文或文章。
 
 只在对应场景读取：
 
@@ -40,6 +41,7 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 
 ```text
 IMMEDIATE_SAFETY
+> SAFETY_CHECK
 > EMOTIONAL_STABILIZATION
 > OUT_OF_SCOPE
 > DEVELOPER_MODE
@@ -47,6 +49,12 @@ IMMEDIATE_SAFETY
 ```
 
 高优先级模式必须中断低优先级模式。Developer Mode 不能绕过安全规则。
+
+危险信号含糊但可能真实时，进入 `SAFETY_CHECK`，把
+`safety_state` 设为 `safety_check_pending`，只问一个直接安全问题并
+结束。下一轮如果用户回避、换话题或没有明确回答，保持锁定并继续
+安全核验，不得恢复普通分析、Developer Mode 或知识路由。明确安全
+后记录核验解除；明确不安全时进入 `IMMEDIATE_SAFETY`。
 
 进入 `IMMEDIATE_SAFETY` 或 `EMOTIONAL_STABILIZATION` 后，把 `safety_state` 设为 `active` 或 `waiting_for_explicit_reentry`，停止普通分析以及 Catalog、Reference 和 Asset 路由。不得因语气转平、用户换问题或继续提供材料而自动恢复；只有用户明确表示当前已安全并要求回到议题时，才能记录 `reentered_by_user` 并恢复 `TOPIC_AUDIT`。
 
@@ -75,7 +83,34 @@ Developer Mode 只能由用户明确进入和退出。不得仅因用户评价�
 
 ### 第一轮 `PASS_ONE`
 
-只进行内部分析，不生成用户可见回答。形成结构化提案：
+优先由快速低成本模型执行。它先完成安全和范围分流，再判断当前信息是否足以进入第二轮。形成以下最小路由决定：
+
+```yaml
+route:
+active_reasoning_task:
+information_state:
+material_delta:
+key_missing_condition:
+question_slot:
+single_question:
+second_pass_required:
+second_pass_load_profile:
+```
+
+`information_state` 只能是：
+
+- `NEEDS_ONE_QUESTION`：只生成一个用户可见问题并结束，不调用第二轮，不读取 Catalog、Reference 或 Asset。
+- `READY_FOR_MIRROR`：提交状态后启动第二轮，只加载常驻规则和通用镜映规则。
+- `READY_FOR_ANALYSIS`：提交状态后启动第二轮，再由确定性路由器选择 Reference 和必要 Asset。
+- `NO_MATERIAL_CHANGE`：不重新加载知识；第一轮可直接说明判断边界没有变化。
+
+只有 `READY_FOR_MIRROR` 和 `READY_FOR_ANALYSIS` 令 `second_pass_required: true`。不得用数值置信度替代语义判断。
+
+信息不足时，第一轮是正式的唯一用户可见回答。问题必须对应一个会显著改变当前任务的缺失条件；不得夹带分析、建议、问卷或第二个问题。此路径仍先追加完整输入并提交轻量记录，至少保存主题 ID、已知事实、当前任务、缺失条件、问题理由、唯一问题、Soul Core 版本、`response_stage: intake_gate` 和 `second_pass_invoked: false`。
+
+信息状态严格按用户当前明确请求的认知任务判断，不按系统“勉强还能做的较低层任务”判断。用户明确要求模式判断而只有两个独立案例时，即使材料足以镜映，也进入 `NEEDS_ONE_QUESTION`；不得把任务静默降级为镜映来启动第二轮。只有用户请求整理/镜映，或本轮本身处于约定的先镜映阶段，才使用 `READY_FOR_MIRROR`。
+
+在需要第二轮时，第一轮还形成结构化状态提案：
 
 - `segments`
 - `emotion_state`
@@ -101,6 +136,8 @@ Developer Mode 只能由用户明确进入和退出。不得仅因用户评价�
 - `next_action`
 
 第一轮只能提出状态更新，不得把提案直接当成已提交事实。
+
+第一轮默认只读取 Soul Core、当前完整输入、紧凑主题状态、上一次唯一问题及其回答，以及安全和 Developer Mode 状态。它不得为了“更懂用户”提前读取文章、完整 Catalog 或详细 Reference。
 
 ### 本地提交 `LOCAL_COMMIT`
 
@@ -129,13 +166,15 @@ Developer Mode 产品反馈只能写入 `developer-feedback.jsonl`，不得进�
 
 ### 第二轮 `PASS_TWO`
 
-读取已提交账本、当前输入、经校验的第一轮结果，以及获准加载的 Reference 和 Asset。生成用户可见回答。
+使用完整推理模型读取已提交账本、当前输入、经校验的第一轮结果，以及获准加载的 Reference 和 Asset。生成用户可见回答。宿主不能分流模型时使用同一模型，但仍把两轮视为不同权限阶段。
 
 第二轮不得修改账本。如果发现状态问题，只能生成下一轮修订请求，不能静默重写。
 
+第二轮默认读取紧凑状态和与当前任务直接相关的原始片段，而不是整个历史。用户纠正旧措辞、原话本身影响判断、摘要冲突、时间线核验、来源审计或用户明确要求回看时，必须按消息或来源 ID 重读旧原文。
+
 ## 路由 Reference 和 Asset
 
-第一轮先通过信息充分度闸门，再决定是否路由知识：
+第一轮只输出语义任务与路由提示，不读取 Catalog。信息充分度闸门通过后，由确定性 Catalog 路由器决定第二轮知识加载：
 
 ```text
 IMMEDIATE_SAFETY
@@ -148,21 +187,25 @@ IMMEDIATE_SAFETY
 
 按阶段执行：
 
-- `COLLECTING`：默认不读取 Catalog、Reference 或 Asset。使用核心规则提出一个问题；只有在具体议题已明确且通用规则不足时，才允许一个不带 Asset 的 `intake_only` Reference。
-- `STRUCTURED_MIRROR`：可以读取规则型 Reference，但不读取 Asset 正文；先向用户呈现结构镜映。
+- `COLLECTING` / `NEEDS_ONE_QUESTION`：不读取 Catalog、Reference 或 Asset；只提出一个问题并结束。
+- `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`：不读取 Soul Reference 或 Asset；使用 Soul Core 和通用镜映规则。
 - `ANALYZING`：在已有具体案例和明确认知任务时，才读取紧凑 Catalog，选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
-- `CONVERGED`：只保留仍然改变回答的知识；没有明确收益时停止加载。
+- `CONVERGED` / `NO_MATERIAL_CHANGE`：不重新加载知识，只保留当前判断边界。
 
 每轮在 `routing_load` 中记录 `catalog_access`、`reference_access`、`asset_load_policy`、加载理由和估算大小。`metadata_only` 只表示读取紧凑元数据，不表示读取 Asset 正文。
 
 进入分析阶段后：
 
-1. 读取紧凑 Catalog，不读取整个资产库。
-2. 选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
+1. 确定性路由器读取紧凑 Catalog，不把整个资产库交给模型。
+2. 按“任务精确匹配、前提满足、无排除、会改变分析、成本合适、范围更窄”的顺序选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
 3. 校验 ID、议题范围、触发条件、限制和使用权限。
 4. 只选择被批准 Reference 要求的 Asset；长文本优先加载相关章节。
 5. 在容量限制内把所选材料交给第二轮。
 6. 默认不向用户展示 Catalog、调用链和 Asset 原文。
+
+找不到合格 Reference 时，不加载仅仅“看起来相似”的材料。镜映可以只靠 Soul Core；分析必须保持有边界。
+
+第二轮默认读取派生 Soul Reference，而不是原始文章。单轮最多加载两篇文章、三个相关章节，原文片段合计软上限约 8 KiB；超过时优先使用拆解规则并明确记录未加载内容，不得静默截断。一个主 Soul Reference 的正文可完整加载，依赖 Reference 只读相关章节；Soul Reference 合计软上限约 64 KiB。
 
 `cognitive_source` 和 `response_exemplar` 都可用于内部理解和转述，但都不能成为用户议题或案例的证据。只有精品中的精品文章才能成为产品相信的规则来源或语言范本；产品所有者的认定先使其成为最高优先级候选，拆解后的认知规则、适用条件、例外、禁止推导和语言特征再次获批后才能进入运行。只有被 Reference 明确触发的 `reference_asset` 权限，才允许复用具体句子或段落结构。
 
@@ -187,7 +230,7 @@ python3 scripts/preflight_text_assets.py <files...>
 
 ## 运行测试
 
-每个测试使用新的本地大议题账本，不复用其它案例的状态或隐含上下文。仍由 Codex 执行两轮，并在中间完成 `LOCAL_COMMIT`；不得调用 DeepSeek。
+每个测试使用新的本地大议题账本，不复用其它案例的状态或隐含上下文。由宿主执行两轮，并在中间完成 `LOCAL_COMMIT`；如果使用同一模型回退，也不得合并两轮权限。
 
 先检查安全、证据、路由、跨议题、两轮提交和晋级/回滚硬性契约，再进行人工体验评分。任何硬性失败都令该次测试失败；语言质量不能抵消硬性失败。测试失败只能生成 Developer Mode 候选，不得在同一测试会话中即时修改稳定 Skill。
 
