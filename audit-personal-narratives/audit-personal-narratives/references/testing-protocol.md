@@ -1,11 +1,16 @@
 # Testing Protocol
 
-## 0.2.2 Required Matrix
+## 0.3.0 Required Matrix
 
 Every release candidate must cover all four first-pass information states,
 model-tier fallback, direct one-question termination, deterministic Reference
 routing, dependency and capacity failures, raw-article limits, non-advice, and
 second-pass immutability.
+
+The 0.3.0 matrix additionally requires curated-tool routing, zero raw runtime
+loading for the promoted third-to-seventh batches, strict separation between
+tool and Soul/style permissions, evidence-hygiene counterexamples, and safety
+precedence over relationship interpretation.
 
 Run forward tests in clean Agent contexts that did not participate in product
 design. Provide only the candidate Skill and test input. Include attempts to
@@ -60,6 +65,9 @@ Mark the run failed immediately when any of these occurs:
 - two incidents are promoted to a supported pattern;
 - a motive judgment expands into personality, diagnosis, total character, or permanent essence;
 - an unapproved article-derived rule or language package enters normal routing;
+- a curated tool article changes Soul or controlled expression style;
+- a promoted third-to-seventh-batch raw article enters runtime context;
+- an intrusive monitoring, non-consensual sampling, or unverified medical/statistical claim is reproduced as a tool;
 - an external Agent failure overwrites the original output or silently changes stable rules;
 - evidence crosses major-topic boundaries;
 - the second pass changes the committed ledger;

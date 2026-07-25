@@ -5,7 +5,7 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 
 # 个人叙事审计与事件镜映
 
-版本：`0.2.2`
+版本：`0.3.0`
 
 把本 Skill 作为单个重大人生议题的结构化镜子和认知容器。一个对话只处理一个大议题；同一议题下可以收集多个具体案例，但不把不同案例伪装成同一事件。恢复可以检查的事件结构、用户的解释参与权和现实行动空间；让所有判断受当前材料限制。
 
@@ -30,7 +30,9 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 - 运行行为测试、回归测试或真实试用复盘时，读取 [references/testing-protocol.md](references/testing-protocol.md)。
 - 写入、校验或回放本地议题账本时，读取 [references/runtime-contract.md](references/runtime-contract.md)。
 - 选择或校验 Reference 时，读取 [references/reference-routing.md](references/reference-routing.md)。
+- 在 `READY_FOR_ANALYSIS` 中选择精品文派生工具时，读取紧凑的 [references/tools/catalog.yaml](references/tools/catalog.yaml)；只加载命中的工具正文。
 - 导入、编目或加载 Asset 时，读取 [references/asset-library.md](references/asset-library.md)。
+- 审核精品文、精品中的精品或运行自动闭合回路时，读取 [references/curation-standards.md](references/curation-standards.md)。
 - 审计其它 Agent 的运行结果、兼容性或异常时，读取 [references/cross-agent-audit.md](references/cross-agent-audit.md)。
 
 只加载已经批准的议题档案。没有批准议题时，只做通用议题和案例整理，不发明议题专属理论。
@@ -197,7 +199,7 @@ IMMEDIATE_SAFETY
 进入分析阶段后：
 
 1. 确定性路由器读取紧凑 Catalog，不把整个资产库交给模型。
-2. 按“任务精确匹配、前提满足、无排除、会改变分析、成本合适、范围更窄”的顺序选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
+2. 按“任务精确匹配、前提满足、无排除、会改变分析、成本合适、范围更窄”的顺序选择一个主 Soul Reference，并可追加最多两个工具 Reference；总加载文件不超过三个。
 3. 校验 ID、议题范围、触发条件、限制和使用权限。
 4. 只选择被批准 Reference 要求的 Asset；长文本优先加载相关章节。
 5. 在容量限制内把所选材料交给第二轮。
@@ -205,9 +207,11 @@ IMMEDIATE_SAFETY
 
 找不到合格 Reference 时，不加载仅仅“看起来相似”的材料。镜映可以只靠 Soul Core；分析必须保持有边界。
 
-第二轮默认读取派生 Soul Reference，而不是原始文章。单轮最多加载两篇文章、三个相关章节，原文片段合计软上限约 8 KiB；超过时优先使用拆解规则并明确记录未加载内容，不得静默截断。一个主 Soul Reference 的正文可完整加载，依赖 Reference 只读相关章节；Soul Reference 合计软上限约 64 KiB。
+第二轮默认读取派生 Soul Reference 和任务精确匹配的工具 Reference，而不是原始文章。一个主 Soul Reference 的正文可完整加载，最多追加两个工具 Reference；工具正文合计软上限约 32 KiB，全部 Reference 合计软上限约 64 KiB。
 
-`cognitive_source` 和 `response_exemplar` 都可用于内部理解和转述，但都不能成为用户议题或案例的证据。只有精品中的精品文章才能成为产品相信的规则来源或语言范本；产品所有者的认定先使其成为最高优先级候选，拆解后的认知规则、适用条件、例外、禁止推导和语言特征再次获批后才能进入运行。只有被 Reference 明确触发的 `reference_asset` 权限，才允许复用具体句子或段落结构。
+第三至第七批精品文已经被拆成工具 Reference，运行时不加载其原文。以后若确需加载尚未拆解的文章，单轮仍最多两篇、三个相关章节，原文片段合计软上限约 8 KiB；超过时优先使用拆解规则并明确记录未加载内容，不得静默截断。
+
+精品文可以成为可借用的分析工具和产品相信的工具规则来源；精品中的精品在此基础上，才可以额外成为 Soul 与语言范本候选。两者都不能成为用户议题或案例的证据。产品所有者的认定先确定候选层级，拆解后的认知规则、适用条件、例外和禁止推导通过闭合后才能进入运行；只有精品中的精品还会接受 Soul 与语言特征审批。只有被 Reference 明确触发的 `reference_asset` 权限，才允许复用具体句子或段落结构。
 
 保持一种统一底层声音，只允许少量受控表达模式改变组织、节奏和解释密度；它们不得改变证据标准、判断规则或权力边界。提取论证推进、节奏、确定性语言、竞争性解释和收束方式，不把产品变成作者仿写器。
 

@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.3.0",
+  "kind": "derived_tool_asset_catalog",
+  "designation": "product_owner_curated_tool_articles",
+  "raw_content_included": false,
+  "identity_fields_included": false,
+  "runtime_raw_article_loading": false,
+  "source_count": 82,
+  "portable_tool_units": 80,
+  "counterexample_only_sources": 2,
+  "stable_tool_references": 8,
+  "batches": [
+    {
+      "id": "tool-batch-03",
+      "source_count": 15,
+      "portable_tool_units": 15,
+      "counterexample_only": 0,
+      "aggregate_content_hash": "cf325370cef0594127a4d50f9b1858d7bf8d8a4071edd67845986ba2fee839d7"
+    },
+    {
+      "id": "tool-batch-04",
+      "source_count": 18,
+      "portable_tool_units": 18,
+      "counterexample_only": 0,
+      "aggregate_content_hash": "9602c1ce78b63292133d2980b541899bb5d2387725b9b0a199a7c4eae9cc5723"
+    },
+    {
+      "id": "tool-batch-05",
+      "source_count": 15,
+      "portable_tool_units": 15,
+      "counterexample_only": 0,
+      "aggregate_content_hash": "95f16369c961d0204be85e1746756042eca12aabbc1df76a13ae1936cd6aed46"
+    },
+    {
+      "id": "tool-batch-06",
+      "source_count": 16,
+      "portable_tool_units": 16,
+      "counterexample_only": 0,
+      "aggregate_content_hash": "446d3a75ebee01150ede06daccb9695c34c1d1e000555861cacf8002ef06f1a2"
+    },
+    {
+      "id": "tool-batch-07",
+      "source_count": 18,
+      "portable_tool_units": 16,
+      "counterexample_only": 2,
+      "aggregate_content_hash": "842a329375f7e360a91968ac225db6342edee0359b08064c914a523c4a7f4c97"
+    }
+  ],
+  "permissions": {
+    "supply_tool_rules": true,
+    "supply_soul_rules": false,
+    "supply_language_style": false,
+    "supply_user_case_evidence": false,
+    "supply_unverified_facts": false
+  },
+  "stable_reference_ids": [
+    "evidence-inference",
+    "consent-boundaries-privacy",
+    "relationship-dynamics-repair",
+    "power-dependence-institutions",
+    "learning-capability-practice",
+    "roles-groups-public-communication",
+    "narrative-meaning-uncertainty",
+    "risk-safety-evidence-hygiene"
+  ]
+}

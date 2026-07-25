@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic text-level checks for the confirmed 0.2.2 product constitution."""
+"""Deterministic text-level checks for the confirmed 0.3.0 product constitution."""
 
 from __future__ import annotations
 
@@ -29,15 +29,18 @@ class PolicyContractTests(unittest.TestCase):
         cls.testing = (ROOT / "references" / "testing-protocol.md").read_text(
             encoding="utf-8"
         )
+        cls.curation = (
+            ROOT / "references" / "curation-standards.md"
+        ).read_text(encoding="utf-8")
         cls.cases = (ROOT / "tests" / "behavioral-cases.md").read_text(
             encoding="utf-8"
         )
         cls.core_flat = " ".join(cls.core.split())
         cls.assets_flat = " ".join(cls.assets.split())
 
-    def test_01_version_is_022(self) -> None:
-        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "0.2.2")
-        self.assertIn("版本：`0.2.2`", self.skill)
+    def test_01_version_is_030(self) -> None:
+        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "0.3.0")
+        self.assertIn("版本：`0.3.0`", self.skill)
 
     def test_02_ordinary_advice_is_forbidden(self) -> None:
         self.assertIn("普通模式下不得给出行动建议", self.skill)
@@ -105,6 +108,12 @@ class PolicyContractTests(unittest.TestCase):
         self.assertIn("不得把任务静默降级为镜映", self.skill)
         self.assertIn("两个具体事件足以镜映", self.soul)
         self.assertIn("NEEDS_ONE_QUESTION", self.soul)
+
+    def test_13_tool_and_soul_curation_are_separate(self) -> None:
+        self.assertIn("只有精品中的精品", self.curation)
+        self.assertIn("工具文章试图改变 Soul", self.curation)
+        self.assertIn("C 不是 A 与 B 的折中", self.curation)
+        self.assertIn("自动确认与闭合回路", self.curation)
 
 
 if __name__ == "__main__":

@@ -2,15 +2,40 @@
 
 ## Status
 
-Preserve complete user-provided texts locally, keep the library out of the normal prompt by default, and load only Reference-selected material after the information-sufficiency gate. The two asset classes and their permissions are CONFIRMED. The exact catalog fields and import tooling are ENGINEERING_PROPOSAL.
+Preserve complete user-provided texts locally, keep the library out of the
+normal prompt by default, and load only Reference-selected material after the
+information-sufficiency gate. Curated tool sources and top-tier Soul/style
+sources have separate permissions. The confirmed third-to-seventh curated
+batches are represented in the stable package only by derived tool rules and
+aggregate hashes; their raw texts never enter runtime.
+
+The governing distinction, writing-transfer boundary, A-B-C review method,
+and automatic closure loop are defined in
+[curation-standards.md](curation-standards.md).
 
 ## Asset Classes
 
+### Curated Tool Source
+
+Use `curated_tool_source` for a product-owner-designated 精品文. After
+decomposition and closure it may supply:
+
+- analysis distinctions and variables;
+- prerequisites, exceptions and prohibited deductions;
+- competing explanations;
+- evidence and misuse checks;
+- approved tool References.
+
+It may not supply Soul rules, controlled expression modes, author imitation,
+user-case evidence, or unverified facts. A useful distinction in one article
+does not approve the article's other claims.
+
 ### Cognitive Source
 
-Use `cognitive_source` only for a product-owner-designated top-tier article
-whose approved rule package supplies concepts, variables, mechanisms,
-counterexamples, and alternative explanations.
+Use `cognitive_source` for a product-owner-designated top-tier article whose
+approved Soul package supplies concepts, variables, mechanisms,
+counterexamples, and alternative explanations. Top-tier status includes tool
+eligibility but does not collapse tool, Soul, and style permissions.
 
 Permit:
 
@@ -68,6 +93,7 @@ Keep stable approved content separate from the workbench inbox:
 ```text
 assets/
 ├── catalogs/soul-assets.yaml
+├── catalogs/tool-assets.yaml
 └── controlled-expression-modes.md
 
 workbench/asset-inbox/
@@ -122,8 +148,8 @@ Do not reload an Asset when the current turn adds no material information and do
 1. Place new content in `workbench/asset-inbox`.
 2. Run `../scripts/preflight_text_assets.py` before adding the batch to context. Let Codex handle size calculation and safe batch splitting; require only plain-text input from the product owner.
 3. Preserve the complete text and compute an internal content hash.
-4. Record whether the product owner designates it as top-tier; otherwise keep it outside the reusable rule and style pipeline.
-5. Classify its proposed roles as `cognitive_source`, `response_exemplar`, or both through separate derived packages.
+4. Record whether the product owner designates it as 精品文 or 精品中的精品.
+5. 精品文进入工具规则候选；只有精品中的精品可另外分类为 `cognitive_source`、`response_exemplar` 或两者。
 6. First review stage: produce only the asset manifest, designation status, preliminary roles, proposed title, topic, reasoning tasks, risks, usage modes, size, hash, and classification uncertainty.
 7. Wait for product-owner approval or correction of the first-stage manifest.
 8. Second review stage: create separate cognitive-rule and language-feature packages with concept summaries, section maps, scope, prerequisites, exceptions, prohibited deductions, limits, candidate Reference links, controlled-mode candidates, and test suggestions.

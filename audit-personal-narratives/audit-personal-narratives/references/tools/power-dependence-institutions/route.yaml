@@ -1,0 +1,10 @@
+{
+  "id": "power-dependence-institutions",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_power", "audit_dependency", "audit_resource_control", "audit_institutional_incentives", "audit_bargaining_position"],
+  "requirements": ["identified_resource_or_decision_structure", "concrete_power_question"],
+  "exclusions": ["immediate_safety", "legal_advice", "public_policy_analysis"],
+  "estimated_bytes": 14000,
+  "body": "body.md"
+}

@@ -2,7 +2,7 @@
 
 ## Status
 
-Reference as a routing rule, Asset as content, Catalog as an index, the information-sufficiency gate, one-primary-plus-two-dependencies limit, depth-two ceiling, deterministic ranking, and 0.2.2 capacity thresholds are CONFIRMED.
+Reference as a routing rule, Asset as content, Catalog as an index, the information-sufficiency gate, one-primary-plus-two-tool limit, depth-two ceiling, deterministic ranking, and 0.3.0 capacity thresholds are CONFIRMED.
 
 ## Vocabulary
 
@@ -10,13 +10,14 @@ Reference as a routing rule, Asset as content, Catalog as an index, the informat
 - `Asset`: a selected article, response exemplar, concept note, or other internal content.
 - `Catalog`: compact metadata used to find References and Assets without loading their full text.
 
-Do not treat an article's conclusion as an automatic Reference decision. Only
-product-owner-designated top-tier articles may supply product-believed rule
-candidates or style candidates. Decompose each candidate into explicit claims,
-scope, prerequisites, exceptions, prohibited deductions, misuse risks, and
-language characteristics; require product-owner approval of the decomposed
-package before normal routing. Do not treat an Asset as evidence about the
-user's event.
+Do not treat an article's conclusion as an automatic Reference decision.
+Product-owner-designated curated articles may supply product-believed tool-rule
+candidates. Only product-owner-designated top-tier articles may additionally
+supply Soul-rule or style candidates. Decompose each candidate into explicit
+claims, scope, prerequisites, exceptions, prohibited deductions, and misuse
+risks. Language characteristics are extracted only from top-tier candidates.
+Require the appropriate closed review before normal routing. Do not treat an
+Asset as evidence about the user's event.
 
 ## Information Sufficiency Gate
 
@@ -51,16 +52,17 @@ rules only. Soul References and Asset content remain unavailable.
 first-pass semantic task and information gate (no Catalog)
 → committed task and routing hints
 → deterministic Catalog router
-→ primary Reference selection
-→ dependency Reference expansion
+→ one primary Soul Reference selection
+→ zero to two task-tool Reference selections
 → ID, scope, constraint, and permission validation
 → selected Asset loading
 → second-pass response generation
 ```
 
 Only a `READY_FOR_ANALYSIS` / `ANALYZING` route lets the deterministic router
-read compact catalogs. The second pass receives only approved Reference rules
-and selected Asset content.
+read compact catalogs. The second pass receives one approved primary Soul
+Reference and at most two approved tool References. Selected raw Asset content
+is a separate, exceptional permission.
 
 Rank eligible References in this exact order:
 
@@ -78,15 +80,19 @@ If `information_delta.classification` is `non_material` and the reasoning task d
 
 ## Reference Depth
 
-Load one primary Reference and at most two dependency References. Keep total Reference depth at two levels:
+Load one primary Soul Reference and at most two task-tool References. Keep total Reference depth at two levels:
 
 ```text
-primary Reference
-├── dependency Reference A
-└── dependency Reference B
+primary Soul Reference
+├── tool Reference A
+└── tool Reference B
 ```
 
-Do not load a third dependency level. Detect cycles and deduplicate repeated IDs. A dependency cannot override the primary Reference's constraints or any core Skill rule.
+Do not load a third tool or another dependency level. Detect cycles and
+deduplicate repeated IDs. A tool Reference cannot override the primary Soul
+Reference's constraints or any core Skill rule. The eight promoted tool
+References derived from curated articles never promote those articles into the
+Soul layer.
 
 ## Rule Shape
 
@@ -140,7 +146,8 @@ Do not load the whole library. Initial engineering proposals:
 - inspect metadata before content;
 - load at most two raw articles and three relevant sections per second pass;
 - keep raw excerpts within a combined soft limit of about 8 KiB;
-- load one full primary Soul Reference and only relevant dependency sections;
+- load one full primary Soul Reference and up to two task-exact tool References;
+- keep combined tool Reference text within a soft limit of about 32 KiB;
 - keep combined Soul Reference text within a soft limit of about 64 KiB;
 - use section maps for longer sources;
 - run capacity preflight before adding large text to context;

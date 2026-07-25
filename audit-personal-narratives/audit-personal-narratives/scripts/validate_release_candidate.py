@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the local 0.2.2 release candidate for structure and leakage."""
+"""Validate the local 0.3.0 release candidate for structure and leakage."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import validate_soul_catalog
+import validate_tool_catalog
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,8 +26,8 @@ def validate() -> list[str]:
     errors: list[str] = []
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    if version != "0.2.2" or "版本：`0.2.2`" not in skill:
-        errors.append("VERSION and SKILL.md do not agree on 0.2.2")
+    if version != "0.3.0" or "版本：`0.3.0`" not in skill:
+        errors.append("VERSION and SKILL.md do not agree on 0.3.0")
 
     soul_core = ROOT / "references" / "soul-core.md"
     if not 8192 <= soul_core.stat().st_size <= 16384:
@@ -39,6 +40,7 @@ def validate() -> list[str]:
             errors.append(f"{body.relative_to(ROOT)} is too compressed for a rich Reference")
 
     errors.extend(validate_soul_catalog.validate())
+    errors.extend(validate_tool_catalog.validate())
     asset_path = ROOT / "assets" / "catalogs" / "soul-assets.yaml"
     try:
         assets = json.loads(asset_path.read_text(encoding="utf-8"))
@@ -51,6 +53,23 @@ def validate() -> list[str]:
             errors.append("raw article content must be excluded")
         if assets.get("identity_fields_included") is not False:
             errors.append("source identity fields must be excluded")
+    tool_asset_path = ROOT / "assets" / "catalogs" / "tool-assets.yaml"
+    try:
+        tool_assets = json.loads(tool_asset_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"invalid derived tool asset catalog: {exc}")
+    else:
+        if tool_assets.get("source_count") != 82:
+            errors.append("derived tool catalog must account for 82 source articles")
+        if tool_assets.get("portable_tool_units") != 80:
+            errors.append("derived tool catalog must contain 80 portable tool units")
+        if tool_assets.get("raw_content_included") is not False:
+            errors.append("raw tool article content must be excluded")
+        permissions = tool_assets.get("permissions", {})
+        if permissions.get("supply_soul_rules") is not False:
+            errors.append("curated tool articles must not supply Soul rules")
+        if permissions.get("supply_language_style") is not False:
+            errors.append("curated tool articles must not supply language style")
 
     for path in ROOT.rglob("*"):
         if not path.is_file():
@@ -74,7 +93,7 @@ def main() -> int:
         for error in errors:
             print(f"FAIL {error}")
         return 1
-    print("OK 0.2.2 release candidate")
+    print("OK 0.3.0 release candidate")
     return 0
 
 
