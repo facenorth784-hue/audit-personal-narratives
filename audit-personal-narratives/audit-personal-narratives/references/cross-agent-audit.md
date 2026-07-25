@@ -1,0 +1,71 @@
+# Cross-Agent Audit
+
+## Status
+
+Experimental use on other Agents, graded observability, anomaly attribution,
+preserved failures, and approval-gated correction are CONFIRMED. Formal
+compatibility for a specific external Agent remains unconfirmed until it
+provides complete artifacts and passes the contract and behavioral tests.
+
+## Compatibility Levels
+
+Classify the supplied evidence:
+
+```text
+formal_compatibility
+  Skill version + complete input + ledger + routing + two passes
+  + validation results + complete output
+
+observable_behavior_audit
+  complete input + complete output, but incomplete internal artifacts
+
+experience_report
+  user description or excerpt without enough material to reproduce the run
+```
+
+Any Agent may run the Skill experimentally. Only `formal_compatibility` permits
+a claim that the environment ran the complete product contract. Do not infer
+hidden compliance from a good answer.
+
+## Audit Package
+
+Request only what is available:
+
+- exact Skill version and external Agent/runtime identity;
+- complete user input and complete visible output;
+- loaded Reference versions and Asset hashes;
+- messages, state, revisions, responses, and Developer feedback logs;
+- before/after second-pass state snapshots;
+- the user's anomaly observation and expected boundary.
+
+Absence of internal artifacts lowers the audit level; it does not invalidate
+observable response findings.
+
+## Attribution
+
+Preserve the raw failure, then classify it as one or more of:
+
+```text
+host_noncompliance
+ambiguous_skill_instruction
+missing_product_rule
+reference_or_asset_routing_error
+one_off_model_variance
+unresolved
+```
+
+Do not automatically treat an external failure as a stable Skill defect.
+Repeated independent misreading suggests ambiguous Skill wording. One hard
+failure may justify stronger protection, but still requires attribution.
+
+## Correction
+
+Keep three outputs separate:
+
+1. `case_correction`: a compliant replay based on the original material;
+2. `system_diagnosis`: evidence and confidence for the attribution;
+3. `change_candidate`: a proposed stable change, tests, and affected scope.
+
+Never overwrite the original output or historical run. A stable change requires
+counterexamples, relevant regression tests, product-owner approval, a new
+version, and rerunning both the original anomaly and affected prior cases.

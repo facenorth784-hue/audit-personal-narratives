@@ -1,0 +1,7 @@
+**/__pycache__/
+*.py[cod]
+
+# Local research, source articles, runtime ledgers, and test transcripts.
+# Promoted release material must be copied into the stable Skill deliberately.
+audit-personal-narratives/workbench/
+
