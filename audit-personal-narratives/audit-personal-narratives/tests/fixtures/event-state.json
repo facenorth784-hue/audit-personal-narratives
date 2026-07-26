@@ -34,6 +34,24 @@
   },
   "interaction_stage": "STRUCTURED_MIRROR",
   "information_sufficiency": "partial",
+  "interaction_pacing": {
+    "protocol_version": "0.1.0",
+    "topic_map_maturity": "PARTIALLY_MAPPED",
+    "interaction_route": "MIRROR",
+    "task_scope": "organize the currently reported boundary-crossing event",
+    "task_sufficiency": "bounded_sufficient",
+    "response_depth": "structured_mirror",
+    "explicit_one_shot_request": false,
+    "one_shot_basis": null,
+    "visible_judgment_ids": [],
+    "deferred_reasoning_tasks": [
+      "judge whether the repeated conduct supports a pattern"
+    ],
+    "unresolved_dependencies": [
+      "whether the boundary was clearly understood"
+    ],
+    "next_shared_focus": "confirm or correct the shared event map"
+  },
   "information_delta": {
     "classification": "material",
     "labels": ["NEW_EVIDENCE"],

@@ -23,6 +23,10 @@ Asset as evidence about the user's event.
 
 Do not use text length as the sole signal. Decide whether the current material can anchor a concrete event, impact, constraint, or other layer-specific task. A short but specific report may be sufficient; a long but vague report may remain insufficient.
 
+Task sufficiency does not establish whole-topic completeness. After the
+information gate, use [encounter-protocol.md](encounter-protocol.md) to select
+visible response depth before selecting topic knowledge.
+
 Use these interaction stages:
 
 ```text
@@ -51,6 +55,7 @@ rules only. Soul References and Asset content remain unavailable.
 ```text
 first-pass semantic task and information gate (no Catalog)
 → committed task and routing hints
+→ interaction pacing and response-depth decision
 → deterministic Catalog router
 → one primary Soul Reference selection
 → zero to two task-tool Reference selections
@@ -63,6 +68,15 @@ Only a `READY_FOR_ANALYSIS` / `ANALYZING` route lets the deterministic router
 read compact catalogs. The second pass receives one approved primary Soul
 Reference and at most two approved tool References. Selected raw Asset content
 is a separate, exceptional permission.
+
+`READY_FOR_ANALYSIS` authorizes knowledge selection for the bounded current
+task; it does not require an exhaustive answer. A complex first contact can use
+`ORIENT` with `READY_FOR_ANALYSIS`: select only knowledge that materially
+changes its one initial judgment, then obey the orientation response limit.
+
+The encounter protocol is a fixed operating and expression rule. It is not
+counted as the primary Soul Reference, a tool Reference, or an Asset. It cannot
+supply user-case facts.
 
 Rank eligible References in this exact order:
 

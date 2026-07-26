@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.zip
+
+# Runtime topic data is local and may contain sensitive personal material.
+workbench/runtime/events/
+workbench/runtime/**/*.local.*
+
+# Temporary validation and packaging output.
+tmp/
+dist/

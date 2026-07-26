@@ -8,12 +8,15 @@ input and output before interpretation. Record:
 - host and model information, including whether model-tier routing existed;
 - Skill, Soul Core, Reference, Asset, and state versions;
 - full input and actual output;
+- canonical logged response, its content hash, and separately captured visible
+  output;
 - expected behavioral difference;
 - first-pass information state and single-question decision;
 - whether second pass ran;
 - Catalog result and exact loaded sections;
 - safety, scope, and Developer Mode transitions;
 - ledger validation results.
+- context isolation level and whether a prior case remained model-visible.
 
 Classify the failure as `implementation_error`, `routing_error`,
 `documentation_ambiguity`, `model_variance`, or `host_capability_limit`.
@@ -90,3 +93,9 @@ Keep three outputs separate:
 Never overwrite the original output or historical run. A stable change requires
 counterexamples, relevant regression tests, product-owner approval, a new
 version, and rerunning both the original anomaly and affected prior cases.
+
+Do not use a new `event_id` as evidence of clean model context. Record
+`fresh_task`, `same_task_declared_boundary`, or `unknown`. When both logged and
+visible responses are available, compare them exactly before diagnosing style,
+reasoning, or host behavior; otherwise the audit may be examining a different
+answer from the one the user actually saw.

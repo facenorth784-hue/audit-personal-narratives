@@ -333,6 +333,178 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
             f"information_sufficiency is invalid: {information_sufficiency!r}"
         )
 
+    pacing = data.get("interaction_pacing")
+    if pacing is not None:
+        if not isinstance(pacing, dict):
+            errors.append("interaction_pacing must be an object")
+        else:
+            pacing_required = {
+                "topic_map_maturity",
+                "interaction_route",
+                "task_scope",
+                "task_sufficiency",
+                "response_depth",
+                "explicit_one_shot_request",
+                "unresolved_dependencies",
+                "next_shared_focus",
+            }
+            protocol_version = pacing.get("protocol_version")
+            if protocol_version is not None:
+                pacing_required.update(
+                    {
+                        "protocol_version",
+                        "one_shot_basis",
+                        "visible_judgment_ids",
+                        "deferred_reasoning_tasks",
+                    }
+                )
+            missing_pacing = sorted(pacing_required - set(pacing))
+            if missing_pacing:
+                errors.append(f"interaction_pacing missing fields: {missing_pacing}")
+            if protocol_version is not None and protocol_version != "0.1.0":
+                errors.append(
+                    "interaction_pacing.protocol_version must be '0.1.0'"
+                )
+
+            map_maturity = pacing.get("topic_map_maturity")
+            if map_maturity not in {
+                "UNMAPPED",
+                "PARTIALLY_MAPPED",
+                "USER_CONFIRMED_MAP",
+                "SYNTHESIS_READY",
+            }:
+                errors.append("interaction_pacing.topic_map_maturity is invalid")
+
+            interaction_route = pacing.get("interaction_route")
+            response_depth = pacing.get("response_depth")
+            route_depths = {
+                "CLARIFY": "question_only",
+                "ORIENT": "orientation",
+                "MIRROR": "structured_mirror",
+                "FOCUS": "bounded_analysis",
+                "SYNTHESIZE": "integrated_synthesis",
+                "HOLD": "boundary_hold",
+            }
+            if interaction_route not in route_depths:
+                errors.append("interaction_pacing.interaction_route is invalid")
+            elif response_depth != route_depths[interaction_route]:
+                errors.append(
+                    "interaction_pacing.response_depth conflicts with interaction_route"
+                )
+
+            task_sufficiency = pacing.get("task_sufficiency")
+            if task_sufficiency not in {
+                "insufficient",
+                "bounded_sufficient",
+                "integration_sufficient",
+            }:
+                errors.append("interaction_pacing.task_sufficiency is invalid")
+            if not isinstance(pacing.get("task_scope"), str) or not pacing.get(
+                "task_scope"
+            ):
+                errors.append("interaction_pacing.task_scope must be non-empty")
+            one_shot = pacing.get("explicit_one_shot_request")
+            one_shot_basis = pacing.get("one_shot_basis")
+            if not isinstance(one_shot, bool):
+                errors.append(
+                    "interaction_pacing.explicit_one_shot_request must be a boolean"
+                )
+            elif protocol_version is not None and one_shot:
+                if not isinstance(one_shot_basis, dict):
+                    errors.append(
+                        "true explicit_one_shot_request requires one_shot_basis"
+                    )
+                else:
+                    for field in ("source_message_id", "source_quote"):
+                        value = one_shot_basis.get(field)
+                        if not isinstance(value, str) or not value:
+                            errors.append(
+                                f"interaction_pacing.one_shot_basis.{field} must be non-empty"
+                            )
+            elif protocol_version is not None and one_shot_basis is not None:
+                errors.append(
+                    "false explicit_one_shot_request requires one_shot_basis: null"
+                )
+
+            visible_judgments = pacing.get("visible_judgment_ids")
+            if protocol_version is not None and (
+                not isinstance(visible_judgments, list)
+                or any(not isinstance(item, str) or not item for item in visible_judgments)
+            ):
+                errors.append(
+                    "interaction_pacing.visible_judgment_ids must contain strings"
+                )
+            elif isinstance(visible_judgments, list):
+                judgment_ids = {
+                    item.get("judgment_id")
+                    for item in data.get("judgments", [])
+                    if isinstance(item, dict)
+                }
+                unresolved_ids = sorted(set(visible_judgments) - judgment_ids)
+                if unresolved_ids:
+                    errors.append(
+                        "interaction_pacing.visible_judgment_ids contains unknown "
+                        f"judgments: {unresolved_ids}"
+                    )
+                if interaction_route == "ORIENT" and len(visible_judgments) > 1:
+                    errors.append("ORIENT permits at most one visible judgment")
+
+            deferred = pacing.get("deferred_reasoning_tasks")
+            if protocol_version is not None and (
+                not isinstance(deferred, list)
+                or any(not isinstance(item, str) or not item for item in deferred)
+            ):
+                errors.append(
+                    "interaction_pacing.deferred_reasoning_tasks must contain strings"
+                )
+            unresolved = pacing.get("unresolved_dependencies")
+            if not isinstance(unresolved, list) or any(
+                not isinstance(item, str) or not item for item in unresolved
+            ):
+                errors.append(
+                    "interaction_pacing.unresolved_dependencies must contain strings"
+                )
+            next_focus = pacing.get("next_shared_focus")
+            if next_focus is not None and (
+                not isinstance(next_focus, str) or not next_focus
+            ):
+                errors.append(
+                    "interaction_pacing.next_shared_focus must be a string or null"
+                )
+
+            information_state = (
+                intake.get("information_state") if isinstance(intake, dict) else None
+            )
+            if interaction_route == "CLARIFY":
+                if information_state != "NEEDS_ONE_QUESTION":
+                    errors.append("CLARIFY requires NEEDS_ONE_QUESTION")
+                if task_sufficiency != "insufficient":
+                    errors.append("CLARIFY requires task_sufficiency: insufficient")
+            if interaction_route == "MIRROR":
+                if information_state != "READY_FOR_MIRROR":
+                    errors.append("MIRROR requires READY_FOR_MIRROR")
+                if interaction_stage != "STRUCTURED_MIRROR":
+                    errors.append("MIRROR requires STRUCTURED_MIRROR")
+            if interaction_route == "FOCUS":
+                if information_state != "READY_FOR_ANALYSIS":
+                    errors.append("FOCUS requires READY_FOR_ANALYSIS")
+                if interaction_stage != "ANALYZING":
+                    errors.append("FOCUS requires ANALYZING")
+            if interaction_route == "SYNTHESIZE":
+                if map_maturity != "SYNTHESIS_READY":
+                    errors.append("SYNTHESIZE requires SYNTHESIS_READY")
+                if task_sufficiency != "integration_sufficient":
+                    errors.append(
+                        "SYNTHESIZE requires task_sufficiency: integration_sufficient"
+                    )
+                if information_state != "READY_FOR_ANALYSIS":
+                    errors.append("SYNTHESIZE requires READY_FOR_ANALYSIS")
+            if interaction_route == "HOLD":
+                if information_state != "NO_MATERIAL_CHANGE":
+                    errors.append("HOLD requires NO_MATERIAL_CHANGE")
+            if response_depth == "integrated_synthesis" and map_maturity != "SYNTHESIS_READY":
+                errors.append("integrated_synthesis requires SYNTHESIS_READY")
+
     information_delta = data.get("information_delta")
     delta_classification = None
     reasoning_task_changed = None

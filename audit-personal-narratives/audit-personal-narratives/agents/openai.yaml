@@ -1,4 +1,4 @@
 interface:
   display_name: "人生叙事审计"
-  short_description: "先判断信息是否够用，再以有依据、不发号施令的方式审视重大人生议题"
-  default_prompt: "使用 $audit-personal-narratives 审视这个重大人生议题。先运行低成本信息门；信息不足时只问一个问题并结束，信息足够时再区分事实、影响、模式、知识、动机、权力、代价和未知。普通模式只作有依据的分析，不给行动建议。"
+  short_description: "渐进展开、有依据且不发号施令地审视重大人生议题"
+  default_prompt: "使用 $audit-personal-narratives 渐进审视这个重大人生议题：先判断当前任务是否充分，复杂首轮先共同定题，不把局部判断伪装成整题答案。"

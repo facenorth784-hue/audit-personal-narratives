@@ -5,3 +5,6 @@
 # Promoted release material must be copied into the stable Skill deliberately.
 audit-personal-narratives/workbench/
 
+# Runtime topic ledgers are local, may contain personal material, and must
+# never enter the repository when Codex runs from the workspace root.
+/workbench/runtime/events/

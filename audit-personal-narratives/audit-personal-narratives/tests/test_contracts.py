@@ -70,16 +70,20 @@ class ContractTests(unittest.TestCase):
             "response_id": "A001",
             "message_id": "M001",
             "state_version": 1,
-            "skill_version": "0.2.2",
+            "skill_version": "0.3.2",
             "safety_state": self.state["safety_state"],
             "safety_sensitive": False,
             "diagnostic_visibility": "standard",
             "interaction_stage": self.state["interaction_stage"],
+            "interaction_route": self.state["interaction_pacing"]["interaction_route"],
+            "response_depth": self.state["interaction_pacing"]["response_depth"],
             "routing_load": copy.deepcopy(self.state["routing_load"]),
-            "reference_versions": {},
+            "reference_versions": {"Encounter Protocol": "0.1.0"},
             "asset_hashes": [],
             "content": "第二轮完整用户可见回答",
         }
+        self.response["content_hash"] = content_hash(self.response["content"])
+        self.response["canonical_response"] = True
         self.feedback = {
             "record_type": "developer_feedback",
             "schema_version": "0.2",
@@ -443,6 +447,16 @@ class ContractTests(unittest.TestCase):
             "model_tier": "fast_low_cost",
             "soul_core_version": "0.2.2",
         }
+        self.state["interaction_pacing"] = {
+            "topic_map_maturity": "UNMAPPED",
+            "interaction_route": "CLARIFY",
+            "task_scope": "establish current safety",
+            "task_sufficiency": "insufficient",
+            "response_depth": "question_only",
+            "explicit_one_shot_request": False,
+            "unresolved_dependencies": ["ability to remain safe now"],
+            "next_shared_focus": None,
+        }
         errors: list[str] = []
         validate_records.validate_event_state(self.state, errors)
         self.assertEqual(errors, [])
@@ -496,6 +510,128 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(
             validate_event_logs.validate(self.ledger / "revisions.jsonl"), []
         )
+
+    def test_29_legacy_state_without_interaction_pacing_remains_valid(self) -> None:
+        self.state.pop("interaction_pacing")
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertEqual(errors, [])
+
+    def test_30_complex_orientation_can_use_ready_for_analysis(self) -> None:
+        self.state["interaction_stage"] = "ANALYZING"
+        self.state["information_sufficiency"] = "sufficient"
+        self.state["intake_decision"]["information_state"] = "READY_FOR_ANALYSIS"
+        self.state["intake_decision"]["second_pass_required"] = True
+        self.state["interaction_pacing"] = {
+            "topic_map_maturity": "PARTIALLY_MAPPED",
+            "interaction_route": "ORIENT",
+            "task_scope": "one bounded question inside a complex negotiation",
+            "task_sufficiency": "bounded_sufficient",
+            "response_depth": "orientation",
+            "explicit_one_shot_request": False,
+            "unresolved_dependencies": ["other parties' constraints"],
+            "next_shared_focus": "confirm the governing negotiation objective",
+        }
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertEqual(errors, [])
+
+    def test_31_one_shot_request_does_not_unlock_synthesis(self) -> None:
+        self.state["interaction_stage"] = "ANALYZING"
+        self.state["information_sufficiency"] = "sufficient"
+        self.state["intake_decision"]["information_state"] = "READY_FOR_ANALYSIS"
+        self.state["intake_decision"]["second_pass_required"] = True
+        self.state["interaction_pacing"] = {
+            "topic_map_maturity": "PARTIALLY_MAPPED",
+            "interaction_route": "SYNTHESIZE",
+            "task_scope": "the whole negotiation",
+            "task_sufficiency": "bounded_sufficient",
+            "response_depth": "integrated_synthesis",
+            "explicit_one_shot_request": True,
+            "unresolved_dependencies": ["counterparty objectives"],
+            "next_shared_focus": None,
+        }
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("SYNTHESIS_READY" in error for error in errors))
+        self.assertTrue(any("integration_sufficient" in error for error in errors))
+
+    def test_32_synthesis_requires_confirmed_ready_map(self) -> None:
+        self.state["interaction_stage"] = "ANALYZING"
+        self.state["information_sufficiency"] = "sufficient"
+        self.state["intake_decision"]["information_state"] = "READY_FOR_ANALYSIS"
+        self.state["intake_decision"]["second_pass_required"] = True
+        self.state["interaction_pacing"] = {
+            "topic_map_maturity": "SYNTHESIS_READY",
+            "interaction_route": "SYNTHESIZE",
+            "task_scope": "integrate separately examined negotiation judgments",
+            "task_sufficiency": "integration_sufficient",
+            "response_depth": "integrated_synthesis",
+            "explicit_one_shot_request": False,
+            "unresolved_dependencies": [],
+            "next_shared_focus": None,
+        }
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertEqual(errors, [])
+
+    def test_33_response_route_and_depth_must_agree(self) -> None:
+        self.response["interaction_route"] = "ORIENT"
+        self.response["response_depth"] = "integrated_synthesis"
+        self.write_jsonl("responses.jsonl", [self.response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("response_depth conflicts" in error for error in errors))
+
+    def test_34_orient_rejects_multiple_visible_judgments(self) -> None:
+        pacing = self.state["interaction_pacing"]
+        pacing["interaction_route"] = "ORIENT"
+        pacing["response_depth"] = "orientation"
+        pacing["visible_judgment_ids"] = ["J001", "J002"]
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("at most one visible judgment" in error for error in errors))
+
+    def test_35_one_shot_true_requires_quoted_basis(self) -> None:
+        pacing = self.state["interaction_pacing"]
+        pacing["explicit_one_shot_request"] = True
+        pacing["one_shot_basis"] = None
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("requires one_shot_basis" in error for error in errors))
+
+    def test_36_one_shot_quote_must_resolve_to_message(self) -> None:
+        pacing = self.state["interaction_pacing"]
+        pacing["explicit_one_shot_request"] = True
+        pacing["one_shot_basis"] = {
+            "source_message_id": "M001",
+            "source_quote": "一次说完",
+        }
+        self.write_ledger()
+        self.assert_ledger_error("not an exact source quote")
+
+    def test_37_response_hash_must_match(self) -> None:
+        self.response["content_hash"] = "0" * 64
+        self.write_jsonl("responses.jsonl", [self.response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("response content_hash" in error for error in errors))
+
+    def test_38_response_requires_canonical_marker(self) -> None:
+        self.response["canonical_response"] = False
+        self.write_jsonl("responses.jsonl", [self.response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("canonical_response must be true" in error for error in errors))
+
+    def test_39_response_requires_encounter_protocol(self) -> None:
+        self.response["reference_versions"] = {}
+        self.write_jsonl("responses.jsonl", [self.response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("Encounter Protocol 0.1.0" in error for error in errors))
+
+    def test_40_response_route_must_match_same_version_state(self) -> None:
+        self.response["interaction_route"] = "ORIENT"
+        self.response["response_depth"] = "orientation"
+        self.write_ledger()
+        self.assert_ledger_error("differs from same-version interaction_pacing")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the local 0.3.0 release candidate for structure and leakage."""
+"""Validate the local release candidate for structure and leakage."""
 
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ def validate() -> list[str]:
     errors: list[str] = []
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    if version != "0.3.0" or "版本：`0.3.0`" not in skill:
-        errors.append("VERSION and SKILL.md do not agree on 0.3.0")
+    if not version or f"版本：`{version}`" not in skill:
+        errors.append("VERSION and SKILL.md do not agree")
 
     soul_core = ROOT / "references" / "soul-core.md"
     if not 8192 <= soul_core.stat().st_size <= 16384:
@@ -93,7 +93,8 @@ def main() -> int:
         for error in errors:
             print(f"FAIL {error}")
         return 1
-    print("OK 0.3.0 release candidate")
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    print(f"OK {version} release candidate")
     return 0
 
 

@@ -130,6 +130,27 @@ def validate_ledger(
         for record in messages
         if isinstance(record.get("message_id"), str)
     }
+    pacing = state.get("interaction_pacing")
+    if isinstance(pacing, dict) and pacing.get("explicit_one_shot_request") is True:
+        basis = pacing.get("one_shot_basis")
+        if isinstance(basis, dict):
+            source_id = basis.get("source_message_id")
+            source = message_by_id.get(source_id)
+            if source is None:
+                errors.append(
+                    "interaction_pacing.one_shot_basis references an unknown message"
+                )
+            else:
+                quote = basis.get("source_quote")
+                content = source.get("content")
+                if (
+                    isinstance(quote, str)
+                    and isinstance(content, str)
+                    and quote not in content
+                ):
+                    errors.append(
+                        "interaction_pacing.one_shot_basis.source_quote is not an exact source quote"
+                    )
     response_ids = {
         record.get("response_id")
         for record in responses
@@ -224,6 +245,19 @@ def validate_ledger(
                         errors.append(
                             f"responses[{index}]: {field} differs from same-version state"
                         )
+                if isinstance(pacing, dict):
+                    for response_field, pacing_field in (
+                        ("interaction_route", "interaction_route"),
+                        ("response_depth", "response_depth"),
+                    ):
+                        if (
+                            response_field in record
+                            and record.get(response_field) != pacing.get(pacing_field)
+                        ):
+                            errors.append(
+                                f"responses[{index}]: {response_field} differs from "
+                                "same-version interaction_pacing"
+                            )
 
     for index, record in enumerate(feedback, 1):
         response_id = record.get("response_id")

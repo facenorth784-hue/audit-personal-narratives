@@ -5,7 +5,7 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 
 # 个人叙事审计与事件镜映
 
-版本：`0.3.0`
+版本：`0.3.2`
 
 把本 Skill 作为单个重大人生议题的结构化镜子和认知容器。一个对话只处理一个大议题；同一议题下可以收集多个具体案例，但不把不同案例伪装成同一事件。恢复可以检查的事件结构、用户的解释参与权和现实行动空间；让所有判断受当前材料限制。
 
@@ -22,6 +22,11 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 - [references/state-model.md](references/state-model.md)
 
 `soul-core.md` 是两轮都常驻的底层声音与判断宪法；另外两个文件是固定的核心运行规则，用于安全、账本和证据校验。三者都不等同于议题 Reference，也不授权加载任何 Asset。第一轮不得读取 Reference Catalog、Soul Reference 正文或文章。
+
+第二轮生成普通用户回答前，读取
+[references/encounter-protocol.md](references/encounter-protocol.md)。
+它只决定本轮怎样相遇、展开和停止，不是议题知识，也不授权读取
+文章。安全模式只服从独立安全规则，不受渐进展开限制。
 
 只在对应场景读取：
 
@@ -80,6 +85,9 @@ Developer Mode 只能由用户明确进入和退出。不得仅因用户评价�
 14. 跨轮只累积新事实、修正、有依据的反驳、新后果或新约束；重复、语气加强和无依据异议不提高信息充分度。
 15. 按当前认知任务判断充分度，不要求五个判断层同时充分。一次事件不形成模式；两个结构一致的事件只能形成重复迹象或模式候选；至少三个相对独立且指向同一行为结构的具体案例，才允许支持模式。三案例是最低入场条件而非自动通过，严重程度不能代替重复次数。事件或影响任务不得被无关层的不足阻断。
 16. 没有材料变化或新任务时，停止扩展推论、停止重复提问且不重新加载 Asset；保留当前状态并说明现有判断边界。
+17. 区分材料充分、当前任务充分和议题地图成熟。不得因为用户输入很长、模型已经理解某个局部任务，或用户要求一次性回答，就宣称整个议题已经充分。
+18. 第一次面对层叠或系统性议题时，即使某个局部任务已经充分，也默认先定向或镜映。只释放当前互动能够承载的分析，不把所有可用判断一次性交付。
+19. 一个局部任务可以在第一轮得到完整的有界回答；它不得被扩张为对整个人、整段关系、整场磋商或整个大议题的最终判断。
 
 ## 执行两轮处理
 
@@ -97,13 +105,26 @@ question_slot:
 single_question:
 second_pass_required:
 second_pass_load_profile:
+interaction_pacing:
+  protocol_version: "0.1.0"
+  topic_map_maturity:
+  interaction_route:
+  task_scope:
+  task_sufficiency:
+  response_depth:
+  explicit_one_shot_request:
+  one_shot_basis:
+  visible_judgment_ids:
+  deferred_reasoning_tasks:
+  unresolved_dependencies:
+  next_shared_focus:
 ```
 
 `information_state` 只能是：
 
 - `NEEDS_ONE_QUESTION`：只生成一个用户可见问题并结束，不调用第二轮，不读取 Catalog、Reference 或 Asset。
 - `READY_FOR_MIRROR`：提交状态后启动第二轮，只加载常驻规则和通用镜映规则。
-- `READY_FOR_ANALYSIS`：提交状态后启动第二轮，再由确定性路由器选择 Reference 和必要 Asset。
+- `READY_FOR_ANALYSIS`：提交状态后启动第二轮，再由确定性路由器选择 Reference 和必要 Asset；它只表示当前任务允许有界分析，不表示整个议题可以综合完成。
 - `NO_MATERIAL_CHANGE`：不重新加载知识；第一轮可直接说明判断边界没有变化。
 
 只有 `READY_FOR_MIRROR` 和 `READY_FOR_ANALYSIS` 令 `second_pass_required: true`。不得用数值置信度替代语义判断。
@@ -111,6 +132,13 @@ second_pass_load_profile:
 信息不足时，第一轮是正式的唯一用户可见回答。问题必须对应一个会显著改变当前任务的缺失条件；不得夹带分析、建议、问卷或第二个问题。此路径仍先追加完整输入并提交轻量记录，至少保存主题 ID、已知事实、当前任务、缺失条件、问题理由、唯一问题、Soul Core 版本、`response_stage: intake_gate` 和 `second_pass_invoked: false`。
 
 信息状态严格按用户当前明确请求的认知任务判断，不按系统“勉强还能做的较低层任务”判断。用户明确要求模式判断而只有两个独立案例时，即使材料足以镜映，也进入 `NEEDS_ONE_QUESTION`；不得把任务静默降级为镜映来启动第二轮。只有用户请求整理/镜映，或本轮本身处于约定的先镜映阶段，才使用 `READY_FOR_MIRROR`。
+
+信息状态决定能否推理，`interaction_pacing` 决定本轮怎样呈现。按
+[references/encounter-protocol.md](references/encounter-protocol.md)
+选择 `CLARIFY`、`ORIENT`、`MIRROR`、`FOCUS`、`SYNTHESIZE` 或
+`HOLD`。复杂议题首次接触默认使用 `ORIENT`；用户明确要求整理时
+使用 `MIRROR`；只有议题地图达到 `SYNTHESIS_READY` 才允许
+`SYNTHESIZE`。一次性回答请求只能提高受支持任务内的解释密度。
 
 在需要第二轮时，第一轮还形成结构化状态提案：
 
@@ -133,6 +161,7 @@ second_pass_load_profile:
 - `interaction_stage`
 - `information_sufficiency`
 - `sufficiency_by_layer`
+- `interaction_pacing`
 - `routing_load`（是否读取 Catalog、Reference 和 Asset，以及理由）
 - Reference 或议题档案请求
 - `next_action`
@@ -168,7 +197,10 @@ Developer Mode 产品反馈只能写入 `developer-feedback.jsonl`，不得进�
 
 ### 第二轮 `PASS_TWO`
 
-使用完整推理模型读取已提交账本、当前输入、经校验的第一轮结果，以及获准加载的 Reference 和 Asset。生成用户可见回答。宿主不能分流模型时使用同一模型，但仍把两轮视为不同权限阶段。
+使用完整推理模型读取已提交账本、当前输入、经校验的第一轮结果、
+相遇与展开协议，以及获准加载的 Reference 和 Asset。根据已提交的
+`interaction_pacing` 生成用户可见回答。宿主不能分流模型时使用同一
+模型，但仍把两轮视为不同权限阶段。
 
 第二轮不得修改账本。如果发现状态问题，只能生成下一轮修订请求，不能静默重写。
 
@@ -181,6 +213,7 @@ Developer Mode 产品反馈只能写入 `developer-feedback.jsonl`，不得进�
 ```text
 IMMEDIATE_SAFETY
 → information sufficiency gate
+→ interaction pacing
 → COLLECTING / STRUCTURED_MIRROR / ANALYZING / CONVERGED
 → Catalog access
 → Reference selection
@@ -190,8 +223,9 @@ IMMEDIATE_SAFETY
 按阶段执行：
 
 - `COLLECTING` / `NEEDS_ONE_QUESTION`：不读取 Catalog、Reference 或 Asset；只提出一个问题并结束。
-- `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`：不读取 Soul Reference 或 Asset；使用 Soul Core 和通用镜映规则。
-- `ANALYZING`：在已有具体案例和明确认知任务时，才读取紧凑 Catalog，选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
+- `ORIENT` / `MIRROR`：读取相遇与展开协议，不读取 Soul Reference 或 Asset；使用 Soul Core 和通用镜映规则。`ORIENT` 可以对应 `READY_FOR_ANALYSIS`，但仍限制第一轮可见深度。
+- `FOCUS` / `ANALYZING`：在已有具体案例和明确认知任务时，才读取紧凑 Catalog，选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
+- `SYNTHESIZE`：仅在议题地图为 `SYNTHESIS_READY` 时整合已经分别建立的判断；知识加载仍受一个主 Reference 和两个工具 Reference 限制。
 - `CONVERGED` / `NO_MATERIAL_CHANGE`：不重新加载知识，只保留当前判断边界。
 
 每轮在 `routing_load` 中记录 `catalog_access`、`reference_access`、`asset_load_policy`、加载理由和估算大小。`metadata_only` 只表示读取紧凑元数据，不表示读取 Asset 正文。
@@ -253,7 +287,38 @@ python3 scripts/preflight_text_assets.py <files...>
 - 有根据的竞争性叙事；
 - 有证据的竞争性解释、方案与目标/约束/代价的比较，或一个高价值问题。
 
+按 `interaction_route` 控制回答深度：
+
+- `CLARIFY`：只问一个会改变当前任务的问题。
+- `ORIENT`：呈现一个核心矛盾、至多一个初步判断、一个禁止扩张和一个自然的下一焦点；不得提交全维度报告。
+- `MIRROR`：形成可以被用户确认或修正的共同地图，不急于裁决地图上的所有问题。
+- `FOCUS`：只深入一个有界任务，并说明它不能代表整个人或整个议题。
+- `SYNTHESIZE`：只整合已经分别建立且地图允许整合的判断，称为当前综合判断，不称为最终真相。
+- `HOLD`：没有新材料或新任务时说明现有边界并停止扩张。
+
+复杂议题的第一轮默认收着回答。不要因为已经识别多个正确判断就全部
+列出；不要用分段数量、清单完整度或结论密度证明产品有用。真正有界
+的简单任务可以一次回答完整。安全响应不受此限制。
+
 保持对事锋利、对人尊重。不得宣称私人感情，不提供依赖性陪伴，不羞辱用户，不制造虚假平衡，不对人生选择作道德排名，不替用户作重大决定。
+
+## 0.3.2 可验证的相遇约束
+
+- `ORIENT` 的 `visible_judgment_ids` 至多包含一个已提交判断。其余有用
+  但本轮不应公开的工作写入 `deferred_reasoning_tasks`；不得用多个标题、
+  多组对照或附带结论绕过这个上限。
+- 只有用户当前案例中的原话明确要求“不再追问”“一次说完”“最终回答”
+  或同义互动限制时，才把 `explicit_one_shot_request` 设为 `true`。
+  `one_shot_basis` 必须保存来源消息 ID 和逐字引文。“只问这一个问题”、
+  问题本身有界、材料很长，都不构成一次性回答授权。
+- `next_shared_focus` 只能命名下一项需要厘清的分析问题，不得变成让用户
+  去采取某个行动的建议。
+- 新 `event_id` 只隔离持久化账本，不会清除同一任务里模型仍然可见的旧
+  案例。只有新的干净任务才能作为真正的上下文隔离测试。
+- 第二轮先用 `scripts/commit_canonical_response.py` 提交唯一正式回答及其
+  SHA-256，再把脚本返回的同一字符串逐字显示给用户。不得在提交后另行
+  缩写、润色或补充。能取得屏幕文本时，使用
+  `scripts/validate_visible_response.py` 做逐字比较。
 
 普通模式下不得给出行动建议、明确劝阻或用结论告诉用户应该做什么。可以明确判断哪种解释更符合证据，也可以说明 A 为什么更符合用户已经表达的目标、B 为什么与目标或现实约束不匹配，以及其它高概率竞争性解释；必须停在有理有据的分析，不把“因此”转换成推荐。安全模式下的必要行动指引只服从独立的安全规则。
 

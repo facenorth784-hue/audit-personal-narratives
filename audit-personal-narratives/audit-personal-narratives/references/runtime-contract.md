@@ -41,6 +41,53 @@ Leaving `safety_check_pending` is an append-only state transition.
 user's explicit answer. Evasive answers and subject changes must leave the
 state pending. Clear danger moves to `active`.
 
+## Interaction Pacing Record
+
+Version `0.3.2` extends the backward-compatible `interaction_pacing` object for new
+event states. Historical `0.2` ledgers may omit it; new runs must include it.
+Validators check the object whenever present and must not rewrite old ledgers.
+
+```json
+{
+  "protocol_version": "0.1.0",
+  "topic_map_maturity": "PARTIALLY_MAPPED",
+  "interaction_route": "ORIENT",
+  "task_scope": "one bounded question inside the major topic",
+  "task_sufficiency": "bounded_sufficient",
+  "response_depth": "orientation",
+  "explicit_one_shot_request": false,
+  "one_shot_basis": null,
+  "visible_judgment_ids": ["J001"],
+  "deferred_reasoning_tasks": ["compare the remaining competing accounts"],
+  "unresolved_dependencies": [],
+  "next_shared_focus": "one natural continuation point"
+}
+```
+
+Require these route-depth pairs:
+
+```text
+CLARIFY     -> question_only
+ORIENT      -> orientation
+MIRROR      -> structured_mirror
+FOCUS       -> bounded_analysis
+SYNTHESIZE  -> integrated_synthesis
+HOLD        -> boundary_hold
+```
+
+`ORIENT` permits at most one `visible_judgment_ids` entry. Every entry resolves
+to the committed state. If `explicit_one_shot_request` is true,
+`one_shot_basis.source_message_id` must resolve to `messages.jsonl` and
+`source_quote` must be an exact substring of that message. The boolean records
+an explicit interaction request, not merely a narrow question.
+
+`SYNTHESIZE` additionally requires `topic_map_maturity: SYNTHESIS_READY` and
+`task_sufficiency: integration_sufficient`. An explicit one-shot request never
+relaxes those requirements.
+
+For new response records, also store `interaction_route` and `response_depth`
+so replay can distinguish available reasoning from visible release depth.
+
 ## Status
 
 This file defines the replaceable `0.2` ENGINEERING_PROPOSAL for local runtime records. It implements confirmed constraints about source traceability, separate ledgers, two-pass immutability, safety locks, and append-only history. It does not decide whether a claim is semantically true, whether evidence is strong enough, or whether an OPEN product rule should be promoted.
@@ -81,7 +128,16 @@ Use `schema_version: "0.2"` and the same non-empty `event_id` in every record.
 | `responses.jsonl` | `response` | `response_id` |
 | `developer-feedback.jsonl` | `developer_feedback` | `feedback_id` |
 
-Store `reference_versions` as an object from Reference ID to version. Store `asset_hashes` as a list of lowercase SHA-256 strings. For each `user_message`, compute `content_hash` from the exact UTF-8 bytes of its `content` field. A response preserves its complete content and replay context in the append-only log; response hashing is not part of the `0.2` required schema.
+Store `reference_versions` as an object from Reference ID to version. Store
+`asset_hashes` as a list of lowercase SHA-256 strings. For each `user_message`,
+compute `content_hash` from the exact UTF-8 bytes of its `content` field.
+For Skill `0.3.2` and later, each response also stores the SHA-256 of its exact
+`content` and `canonical_response: true`. An ordinary second-pass response
+records `"Encounter Protocol": "0.1.0"` in `reference_versions`.
+
+New `0.3.2` Skill runs keep `schema_version: "0.2"` for ledger compatibility
+and add the pacing fields above. Do not infer their absence in historical logs
+as a failed historical run.
 
 Set each revision's `revision_scope` to:
 
@@ -123,7 +179,11 @@ For each user turn:
 6. Snapshot or hash the committed state before the second pass.
 7. Run the second pass as read-only.
 8. Verify that the committed state hash did not change.
-9. Append the complete visible answer to `responses.jsonl`.
+9. Commit the complete canonical answer with
+   `scripts/commit_canonical_response.py`.
+10. Emit the returned canonical string unchanged as the user-visible answer.
+11. When a transcript capture exists, compare it with
+    `scripts/validate_visible_response.py`.
 
 The first version may use a temporary sibling file followed by an atomic rename for `state.json`. Do not overwrite an append-only log. Do not append a response if the state or ledger contract fails.
 
@@ -146,6 +206,15 @@ Require:
 - `active` or `waiting_for_explicit_reentry` safety states to disable ordinary routing and Developer Mode;
 - response routing to match the committed stage and safety constraints;
 - the state hash before and after the second pass to be identical.
+- when interaction pacing is present, its route and depth to agree;
+- `integrated_synthesis` to require a synthesis-ready topic map;
+- new response pacing fields to agree with the committed pacing state.
+- true one-shot requests to resolve to an exact current-case source quote;
+- `ORIENT` to expose no more than one committed judgment ID;
+- Skill `0.3.2+` response hashes to match exact content and use
+  `canonical_response: true`;
+- ordinary second-pass `0.3.2+` responses to record Encounter Protocol `0.1.0`;
+- captured user-visible text to equal the selected canonical response exactly.
 
 Treat a missing optional log as an empty stream only before the first record of that type. Once present, it must contain at least one valid record.
 
@@ -157,6 +226,7 @@ Run:
 python scripts/validate_event_logs.py <jsonl files...>
 python scripts/validate_records.py <state.json and retrospective files...>
 python scripts/validate_topic_ledger.py <topic-ledger-directory>
+python scripts/validate_visible_response.py <responses.jsonl> <visible-answer.txt>
 ```
 
 For a second-pass immutability check:

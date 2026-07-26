@@ -134,6 +134,13 @@ CANDIDATE_STATUSES = {
 }
 
 
+def _version_at_least(value: object, minimum: tuple[int, int, int]) -> bool:
+    if not isinstance(value, str):
+        return False
+    match = re.match(r"^(\d+)\.(\d+)\.(\d+)", value)
+    return bool(match) and tuple(int(part) for part in match.groups()) >= minimum
+
+
 def _expected_type(path: Path) -> str | None:
     stem = path.name.lower()
     for prefix, record_type in EXPECTED_BY_FILENAME.items():
@@ -352,8 +359,22 @@ def validate_record(
             errors.append(f"{prefix}: message_id must be a non-empty string")
         if not _is_nonempty_string(record.get("skill_version")):
             errors.append(f"{prefix}: skill_version must be a non-empty string")
-        if not isinstance(record.get("content"), str):
+        content = record.get("content")
+        if not isinstance(content, str):
             errors.append(f"{prefix}: content must be a string")
+        is_032 = _version_at_least(record.get("skill_version"), (0, 3, 2))
+        if is_032:
+            expected_hash = (
+                hashlib.sha256(content.encode("utf-8")).hexdigest()
+                if isinstance(content, str)
+                else None
+            )
+            if record.get("content_hash") != expected_hash:
+                errors.append(
+                    f"{prefix}: response content_hash does not match exact UTF-8 content"
+                )
+            if record.get("canonical_response") is not True:
+                errors.append(f"{prefix}: canonical_response must be true")
         safety_state = record.get("safety_state")
         if safety_state not in SAFETY_STATES:
             errors.append(f"{prefix}: invalid safety_state")
@@ -374,12 +395,45 @@ def validate_record(
             safety_state=safety_state,
         )
 
+        interaction_route = record.get("interaction_route")
+        response_depth = record.get("response_depth")
+        if interaction_route is not None or response_depth is not None:
+            route_depths = {
+                "CLARIFY": "question_only",
+                "ORIENT": "orientation",
+                "MIRROR": "structured_mirror",
+                "FOCUS": "bounded_analysis",
+                "SYNTHESIZE": "integrated_synthesis",
+                "HOLD": "boundary_hold",
+            }
+            if interaction_route not in route_depths:
+                errors.append(f"{prefix}: invalid interaction_route")
+            elif response_depth != route_depths[interaction_route]:
+                errors.append(
+                    f"{prefix}: response_depth conflicts with interaction_route"
+                )
+        if is_032 and (
+            interaction_route is None or response_depth is None
+        ):
+            errors.append(
+                f"{prefix}: Skill 0.3.2+ response requires interaction_route and response_depth"
+            )
+
         reference_versions = record.get("reference_versions")
         if not isinstance(reference_versions, dict) or any(
             not _is_nonempty_string(key) or not _is_nonempty_string(value)
             for key, value in reference_versions.items()
         ):
             errors.append(f"{prefix}: reference_versions must map string IDs to versions")
+        elif (
+            is_032
+            and record.get("response_stage") != "intake_gate"
+            and safety_state == "none"
+            and reference_versions.get("Encounter Protocol") != "0.1.0"
+        ):
+            errors.append(
+                f"{prefix}: ordinary second-pass response requires Encounter Protocol 0.1.0"
+            )
         asset_hashes = record.get("asset_hashes")
         if not isinstance(asset_hashes, list) or any(
             not isinstance(value, str) or not SHA256_RE.fullmatch(value)

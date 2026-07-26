@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.3.2 - 2026-07-27
+
+- Added Encounter Protocol `0.1.0` as an explicitly versioned runtime rule.
+- Enforced a one-judgment visible release budget for `ORIENT` and recorded
+  deferred analytical work separately.
+- Required exact current-case source evidence for one-shot interaction
+  requests, keeping bounded task scope separate from one-shot permission.
+- Distinguished persistent ledger isolation from fresh model-context isolation
+  in the testing contract.
+- Added canonical response commit, SHA-256 response hashing, and exact
+  user-visible response comparison.
+- Added eight behavioral cases and deterministic regressions for the failures
+  observed in the first 0.3.1 product test.
+
+## 0.3.1
+
+这一版补上了产品第一次面对用户时的“相遇与展开”规则。
+
+- 把材料充分、当前任务充分和议题地图成熟度分开；不再因输入很长或
+  一个局部任务可答，就把整个复杂议题视为完成。
+- 保留原有信息闸门，新增独立的互动节奏记录：
+  `CLARIFY`、`ORIENT`、`MIRROR`、`FOCUS`、`SYNTHESIZE` 和
+  `HOLD`。
+- 复杂议题首次接触默认收着回答：一个核心矛盾、至多一个初步判断、
+  一个禁止扩张和一个自然的下一焦点。
+- 简单而真正有界的任务仍可在第一轮完整回答；产品不会为了制造互动
+  而强迫用户多聊一轮。
+- 用户要求一次性完整分析只能提高受支持任务内的解释密度，不能创造
+  缺失事实、共同地图或综合权限。
+- 新增由精品中的精品派生的相遇协议和受控表达模式。它迁移论证进入、
+  节奏、边界和停止方式，不复制作者身份、原句、案例或结论。
+- 新增八个行为案例和五个确定性契约测试，覆盖复杂首轮、局部充分、
+  一次性请求、地图确认、综合权限、精品表达和安全覆盖。
+
+### 没有改变的部分
+
+- 普通模式仍可作有依据的判断，但不得给出行动建议或明确劝阻。
+- 安全、证据、用户主权、模式门槛和动机边界保持不变。
+- 第三至第七批精品文仍只属于工具层，不进入 Soul 或语言风格。
+- 历史 `0.2` 账本不要求补写新字段；新运行必须保存互动节奏。
+
 ## 0.3.0
 
 这一版把第三至第七批共 82 篇“精品文”沉淀为正式工具层。

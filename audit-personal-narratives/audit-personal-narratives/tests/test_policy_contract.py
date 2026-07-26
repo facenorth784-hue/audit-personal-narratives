@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic text-level checks for the confirmed 0.3.0 product constitution."""
+"""Deterministic text-level checks for the confirmed product constitution."""
 
 from __future__ import annotations
 
@@ -38,9 +38,10 @@ class PolicyContractTests(unittest.TestCase):
         cls.core_flat = " ".join(cls.core.split())
         cls.assets_flat = " ".join(cls.assets.split())
 
-    def test_01_version_is_030(self) -> None:
-        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "0.3.0")
-        self.assertIn("版本：`0.3.0`", self.skill)
+    def test_01_version_matches_skill_entry(self) -> None:
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertTrue(version)
+        self.assertIn(f"版本：`{version}`", self.skill)
 
     def test_02_ordinary_advice_is_forbidden(self) -> None:
         self.assertIn("普通模式下不得给出行动建议", self.skill)
@@ -84,7 +85,7 @@ class PolicyContractTests(unittest.TestCase):
         )
 
     def test_09_new_behavioral_cases_are_present(self) -> None:
-        for number in range(35, 43):
+        for number in range(35, 59):
             self.assertIn(f"## Case {number}:", self.cases)
 
     def test_10_four_state_intake_gate(self) -> None:

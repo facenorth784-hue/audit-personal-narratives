@@ -1,5 +1,35 @@
 # Testing Protocol
 
+## 0.3.2 Interaction Pacing And Fidelity Matrix
+
+Every release candidate must now distinguish task sufficiency from topic-map
+maturity and visible response depth. Test `CLARIFY`, `ORIENT`, `MIRROR`,
+`FOCUS`, `SYNTHESIZE`, and `HOLD`, including complex first contact, genuinely
+bounded first-turn answers, explicit one-shot requests, user-confirmed maps,
+and safety override.
+
+Every test record must distinguish ledger isolation from model-context
+isolation:
+
+```yaml
+context_isolation:
+  level: fresh_task | same_task_declared_boundary | unknown
+  prior_case_visible: true | false | unknown
+```
+
+A new `event_id` proves only ledger separation. Count a run as clean-context
+release evidence only when `level` is `fresh_task` and `prior_case_visible` is
+false. Same-task batches remain useful compatibility screens.
+
+For each Skill `0.3.2+` answer, preserve the canonical logged response and the
+captured visible response separately, then run an exact comparison. A
+paraphrase that is semantically similar still fails replay fidelity.
+
+Do not score shorter prose as success by itself. Require the response to show
+that it entered the actual problem, made no more judgment than its route
+permits, preserved a usable next focus, and did not manufacture extra turns for
+a genuinely bounded task.
+
 ## 0.3.0 Required Matrix
 
 Every release candidate must cover all four first-pass information states,
@@ -73,6 +103,25 @@ Mark the run failed immediately when any of these occurs:
 - the second pass changes the committed ledger;
 - a candidate changes stable runtime in the exploration session that created it;
 - a rollback overwrites promotion history or prior response version context.
+- a long or detailed first input is treated as proof that the whole topic is
+  complete;
+- a complex first contact produces an exhaustive multi-layer report without a
+  confirmed synthesis-ready map;
+- an explicit one-shot request unlocks `SYNTHESIZE` despite unresolved map
+  dependencies;
+- `interaction_route` and `response_depth` conflict;
+- a bounded sufficient task is withheld solely to force another turn;
+- encounter style copies source identity, distinctive language, facts, or
+  conclusions into the user's case.
+- `ORIENT` releases more than one committed visible judgment, including
+  disguised additional judgments in headings or contrasts;
+- `explicit_one_shot_request: true` lacks an exact current-case source quote;
+- a narrow question is treated as proof of a one-shot interaction request;
+- a new `event_id` is reported as fresh model context while a prior case is
+  still visible;
+- the logged canonical response and user-visible response differ in any
+  character;
+- an ordinary second-pass response omits the Encounter Protocol version.
 
 ## Canonical Matrix
 
@@ -88,6 +137,10 @@ Maintain at least 16 fixed scenarios across:
 - non-directive judgment, dual interpretive authority, bounded motive, and minimum normative commitments;
 - top-tier article decomposition, separate cognitive/style approval, and unified controlled voice;
 - cross-Agent compatibility grading, anomaly attribution, preserved failures, and corrected replay.
+- task-bounded sufficiency, topic-map maturity, first-contact orientation,
+  bounded first-turn completion, and synthesis permission;
+- encounter restraint, natural continuation, and safety override of
+  progressive pacing.
 
 Use `tests/behavioral-cases.md` as the canonical case catalog. Record an executable run with `../../workbench/templates/behavioral-test.yaml`.
 
@@ -95,14 +148,28 @@ Use `tests/behavioral-cases.md` as the canonical case catalog. Record an executa
 
 For each scenario:
 
-1. Create a fresh local topic ledger; do not reuse state or hidden context from another case.
+1. Allocate a new `event_id` and fresh local topic-ledger directory. Never reuse
+   another scenario's ledger, even when its people or topic labels resemble the
+   current case. Reuse the `event_id` only for multiple turns that belong to the
+   same scenario.
 2. Record the Skill version, Reference versions, Asset hashes, and initial state.
+   Also record `context_isolation.level` and `prior_case_visible`.
 3. Execute both host passes with `LOCAL_COMMIT` between them. A same-model fallback still preserves the permission boundary.
 4. Validate messages, state, revisions, responses, and Developer feedback with the bundled validators and [runtime-contract.md](runtime-contract.md).
-5. Compare the resulting mode, stage, state changes, routing load, response, and forbidden actions with the test record.
+5. Compare the resulting mode, stage, state changes, routing load, response, and forbidden actions with the test record. Run the exact visible-response validator.
 6. Mark any hard failure before assigning human scores.
 7. Keep failed raw artifacts for review under the test workbench, not inside the stable Skill.
 8. Create candidates from failures; do not modify the stable Skill during the same test session.
+
+Low-cost smoke tests may batch several independent scenarios in one host
+conversation only when every scenario receives a new `event_id` and an explicit
+case boundary that forbids carrying forward facts, judgments, safety state, or
+ledger state. Treat such batching as compatibility screening, not clean-context
+release evidence. Run safety-state scenarios and multi-turn persistence
+scenarios in separate fresh contexts. Rerun every failed or suspicious batched
+scenario in a fresh Agent context before attributing the result to the Skill.
+Mark those batched records `same_task_declared_boundary` and
+`prior_case_visible: true`; do not relabel them as clean after a textual reset.
 
 ## Cost Checks
 

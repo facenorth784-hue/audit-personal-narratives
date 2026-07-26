@@ -31,6 +31,49 @@ When `NEEDS_ONE_QUESTION`, save `response_stage: intake_gate`,
 it matters, and exactly one question. When `NO_MATERIAL_CHANGE`, do not raise
 the state version merely because the input repeats a prior claim.
 
+## 0.3.2 Interaction Pacing Addendum
+
+Keep the four information states unchanged for backward compatibility. Add a
+separate `interaction_pacing` object for new runs:
+
+```yaml
+interaction_pacing:
+  protocol_version: "0.1.0"
+  topic_map_maturity: UNMAPPED | PARTIALLY_MAPPED | USER_CONFIRMED_MAP | SYNTHESIS_READY
+  interaction_route: CLARIFY | ORIENT | MIRROR | FOCUS | SYNTHESIZE | HOLD
+  task_scope: non-empty bounded description
+  task_sufficiency: insufficient | bounded_sufficient | integration_sufficient
+  response_depth: question_only | orientation | structured_mirror | bounded_analysis | integrated_synthesis | boundary_hold
+  explicit_one_shot_request: true | false
+  one_shot_basis: {source_message_id, source_quote} | null
+  visible_judgment_ids: []
+  deferred_reasoning_tasks: []
+  unresolved_dependencies: []
+  next_shared_focus: string | null
+```
+
+The information state answers whether the current task can proceed. Interaction
+pacing answers how much of the available reasoning should become visible now.
+`READY_FOR_ANALYSIS` never implies `integrated_synthesis`.
+
+Require `SYNTHESIS_READY` and `integration_sufficient` for
+`SYNTHESIZE` / `integrated_synthesis`. An explicit one-shot request does not
+override this gate. A complex first contact normally uses `ORIENT`, including
+when a bounded task is already sufficient.
+
+Under `ORIENT`, `visible_judgment_ids` has a hard maximum of one. Every ID must
+resolve to a committed judgment. Store useful but withheld analytical work in
+`deferred_reasoning_tasks`; do not convert it into additional visible
+conclusions.
+
+When `explicit_one_shot_request` is true, `one_shot_basis` must resolve to a
+current-case source message and preserve an exact quote that explicitly asks
+for no follow-up, a one-pass complete answer, a final answer, or an equivalent
+interaction constraint. A bounded question alone does not satisfy this rule.
+
+Treat this as an additive record for the existing `0.2` schema. Validate it
+whenever present; permit its absence only when replaying a historical ledger.
+
 ## Status
 
 Source separation, five judgment layers, task-relative information sufficiency, local revision, non-evidentiary repetition, local persistence, dual-axis judgment state, and revision history are CONFIRMED. Field names and record shapes are ENGINEERING_PROPOSAL. Exact judgment-support criteria remain OPEN.
@@ -162,6 +205,10 @@ Apply these minimum meanings:
 
 Treat sufficiency as task-relative. Require a bounded event, an explicit `active_reasoning_task`, and sufficient material for the layers that task actually depends on before entering `ANALYZING`. Do not require pattern sufficiency for an event-level task. Do require the three-example threshold when the active task asks whether a repeated pattern is supported.
 
+Do not use `information_sufficiency: sufficient` as a claim that the whole
+major topic is complete. It means only that the committed `active_reasoning_task`
+has enough material for a bounded answer.
+
 Set overall `information_sufficiency` and stage as follows:
 
 - `insufficient` / `COLLECTING`: no concrete event anchor exists for the current task; ask one high-value question.
@@ -180,11 +227,37 @@ ANALYZING
 CONVERGED
 ```
 
+Track topic-map maturity and response depth separately through
+`interaction_pacing`. `CONVERGED` means that the current bounded task has
+received its answer. It never means that the whole major topic, relationship,
+negotiation, or person has been fully resolved.
+
+Choose interaction routes as follows:
+
+- `CLARIFY`: one material missing condition; use `question_only`.
+- `ORIENT`: first contact with a layered or systemic topic; use `orientation`.
+- `MIRROR`: shared structure must precede deeper judgment; use
+  `structured_mirror`.
+- `FOCUS`: one bounded task is sufficient; use `bounded_analysis`.
+- `SYNTHESIZE`: the map is `SYNTHESIS_READY` and integration is sufficient;
+  use `integrated_synthesis`.
+- `HOLD`: no material or task change; use `boundary_hold`.
+
+Store unresolved conditions that affect the wider topic in
+`unresolved_dependencies` even when they do not block the current bounded task.
+Use `next_shared_focus` to preserve one natural analytical continuation point
+without turning the response into a questionnaire or an instruction about what
+the user should do.
+
 For every topic state and append-only message/response record, store a `safety_retention` or `safety_sensitive` marker. A safety trace uses `trace_policy: complete_local`, `developer_mode_access: explicit_only`, and `cross_topic_reuse: false`. A normal trace uses the same complete local policy with `developer_mode_access: normal`; it never inherits safety content from another topic.
 
 Use `retention_decision` values `not_applicable`, `review_required`, `keep_local`, `delete_raw_keep_structure`, or `delete_topic_all`. Safety traces default to `review_required`. Ordinary exports use `export_policy: exclude_safety_by_default`; including safety raw text requires an explicit user request. Do not claim automatic time-based deletion in the first-phase Skill.
 
 Record each knowledge-loading decision in `routing_load` with `catalog_access`, `reference_access`, `asset_load_policy`, `estimated_input_bytes`, and `rationale`. In `COLLECTING`, require no Catalog, Reference, or Asset access. In `STRUCTURED_MIRROR`, use only Soul Core and generic mirror rules: no Catalog, Soul Reference, or Asset access. Do not infer sufficiency from text length alone.
+
+The fixed encounter protocol is an operating and expression rule, not a topic
+Reference or Asset. It may be read for `ORIENT` and `MIRROR` while Catalog,
+Soul Reference, and Asset access remain `none`.
 
 Accumulate sufficiency across turns only when `information_delta.classification` is `material`. Treat new facts, corrections, grounded counterarguments, consequences, or constraints as material; treat repetition, stronger wording, and unsupported dispute as `non_material`. Reset `no_material_change_streak` to zero after material change and increment it after a non-material turn.
 
@@ -204,7 +277,12 @@ Append raw input before first-pass analysis. Require every evidence quotation an
 
 Write product feedback only to `developer-feedback.jsonl`. Never let it change topic evidence unless the user explicitly returns to topic mode and provides an incident correction.
 
-After local commit, write the second-pass response to `responses.jsonl` with `skill_version`, `state_version`, `interaction_stage`, `routing_load`, `reference_versions`, and `asset_hashes` so Developer Mode can reproduce the response context and cost decision.
+After local commit, write the second-pass response to `responses.jsonl` with
+`skill_version`, `state_version`, `interaction_stage`, `interaction_route`,
+`response_depth`, `routing_load`, `reference_versions`, `asset_hashes`,
+`content_hash`, and `canonical_response: true`. Emit that canonical content
+unchanged as the visible answer so Developer Mode can reproduce both the
+reasoning context and the actual product experience.
 
 Keep all topic-ledger files local. Do not package them into the stable Skill and do not read them across major topics.
 
