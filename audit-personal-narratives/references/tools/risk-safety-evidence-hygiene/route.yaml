@@ -1,0 +1,10 @@
+{
+  "id": "risk-safety-evidence-hygiene",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_risk", "audit_threat_signal", "audit_network_harm", "audit_private_space", "audit_intrusive_claim", "audit_resilience"],
+  "requirements": ["identified_risk_or_harm_question", "ordinary_analysis_permitted"],
+  "exclusions": ["immediate_safety", "safety_check_pending", "legal_advice", "medical_advice"],
+  "estimated_bytes": 14000,
+  "body": "body.md"
+}

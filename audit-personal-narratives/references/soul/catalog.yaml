@@ -1,0 +1,27 @@
+{
+  "schema_version": "0.2.2",
+  "selection_order": [
+    "exact_task_match",
+    "requirements_satisfied",
+    "no_exclusion",
+    "material_to_analysis",
+    "lower_cost",
+    "narrower_scope"
+  ],
+  "limits": {
+    "primary_references": 1,
+    "dependency_references": 2,
+    "max_dependency_depth": 2,
+    "combined_reference_soft_bytes": 65536,
+    "raw_articles_per_turn": 2,
+    "raw_sections_per_turn": 3,
+    "raw_excerpt_soft_bytes": 8192
+  },
+  "references": [
+    {"id": "capability-responsibility", "path": "capability-responsibility/route.yaml"},
+    {"id": "relationship-permission", "path": "relationship-permission/route.yaml"},
+    {"id": "joy-meaning-wholeness", "path": "joy-meaning-wholeness/route.yaml"},
+    {"id": "truth-maturity-learning", "path": "truth-maturity-learning/route.yaml"},
+    {"id": "power-institutions-risk", "path": "power-institutions-risk/route.yaml"}
+  ]
+}

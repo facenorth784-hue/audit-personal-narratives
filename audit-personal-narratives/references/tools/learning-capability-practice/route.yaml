@@ -1,0 +1,10 @@
+{
+  "id": "learning-capability-practice",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_learning", "audit_capability_gap", "audit_error", "audit_practice_loop", "audit_self_assessment", "audit_decision_process"],
+  "requirements": ["identified_skill_or_decision_domain", "concrete_learning_or_capability_question"],
+  "exclusions": ["immediate_safety", "medical_diagnosis", "career_recommendation_only"],
+  "estimated_bytes": 15000,
+  "body": "body.md"
+}

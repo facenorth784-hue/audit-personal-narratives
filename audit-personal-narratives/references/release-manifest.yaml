@@ -1,0 +1,54 @@
+{
+  "record_type": "release_candidate_manifest",
+  "schema_version": "0.3.0",
+  "skill": "audit-personal-narratives",
+  "version": "0.3.0",
+  "status": "local_release_candidate",
+  "baseline_commit": "a5c6f7b",
+  "branch": "codex/audit-personal-narratives-v0.3.0",
+  "contents": {
+    "soul_core": 1,
+    "soul_references": 5,
+    "tool_references": 8,
+    "curation_standard": 1,
+    "promoted_value_rules": 20,
+    "derived_soul_assets": 19,
+    "controlled_expression_modes": 5,
+    "curated_tool_source_articles": 82,
+    "portable_tool_units": 80,
+    "tool_counterexample_sources": 2,
+    "raw_articles": 0,
+    "source_identity_records": 0
+  },
+  "validation": {
+    "deterministic_tests_passed": 61,
+    "soul_catalog_validation": "passed",
+    "tool_catalog_validation": "passed",
+    "release_leakage_scan": "passed",
+    "skill_quick_validate": "not_run_missing_pyyaml",
+    "equivalent_frontmatter_and_release_validation": "passed",
+    "clean_directory_install_smoke": "passed",
+    "git_diff_check": "passed"
+  },
+  "forward_testing": {
+    "clean_agents": 3,
+    "soul_boundary_cases": 12,
+    "intake_route_conflicts_found_and_closed": 1,
+    "adversarial_bypasses_found_and_closed": 2,
+    "remaining_reproducible_hard_failures": 0
+  },
+  "release_gate": {
+    "github_upload_authorized": true,
+    "target_repository": "facenorth784-hue/audit-personal-narratives",
+    "public_visibility_decided": "existing_repository_setting",
+    "license_decided": false,
+    "replace_installed_stable_authorized": false
+  },
+  "known_limits": [
+    "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
+    "The deterministic single-question validator blocks obvious composites; semantic truthfulness remains a model responsibility.",
+    "Same-model fallback preserves permission stages but does not create independent model isolation.",
+    "Current Soul Reference bodies remain unchanged from 0.2.2; this release expands only the curated tool layer.",
+    "The 82 curated source articles are represented by derived rules and aggregate hashes only; raw content remains in the local workbench and is not published."
+  ]
+}

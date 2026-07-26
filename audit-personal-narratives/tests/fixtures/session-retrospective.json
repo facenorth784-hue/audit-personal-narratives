@@ -1,9 +1,9 @@
 {
   "record_type": "session_retrospective",
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "session_id": "session_example",
   "topic_id": "topic_example",
-  "skill_version": "0.1.9-development",
+  "skill_version": "0.2.1-development",
   "mode_history": ["DEVELOPER_MODE", "TOPIC_AUDIT", "DEVELOPER_REVIEW"],
   "event_state_snapshot": "tests/fixtures/event-state.json",
   "interaction_experience": {

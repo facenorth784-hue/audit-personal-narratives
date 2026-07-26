@@ -1,0 +1,12 @@
+{
+  "id": "relationship-permission",
+  "version": "0.2.2",
+  "kind": "soul_reference",
+  "tasks": ["judge_friendship", "judge_forgiveness", "judge_giving", "judge_refusal", "judge_love_control", "judge_evaluation_permission"],
+  "requirements": ["identified_relationship_or_interaction", "concrete_permission_or_responsibility_question"],
+  "exclusions": ["immediate_safety", "legal_advice", "abstract_relationship_theory_only"],
+  "dependencies": [],
+  "estimated_bytes": 20000,
+  "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "body": "body.md"
+}

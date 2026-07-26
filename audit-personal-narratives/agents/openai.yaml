@@ -1,4 +1,4 @@
 interface:
   display_name: "人生叙事审计"
-  short_description: "分阶段整理重大议题，审计事实、影响、知识、动机与叙事偏差"
-  default_prompt: "使用 $audit-personal-narratives 分阶段整理这个重大议题及其具体案例，并区分事实、影响、模式、知识、动机和未知。"
+  short_description: "先判断信息是否够用，再以有依据、不发号施令的方式审视重大人生议题"
+  default_prompt: "使用 $audit-personal-narratives 审视这个重大人生议题。先运行低成本信息门；信息不足时只问一个问题并结束，信息足够时再区分事实、影响、模式、知识、动机、权力、代价和未知。普通模式只作有依据的分析，不给行动建议。"

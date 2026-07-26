@@ -1,0 +1,10 @@
+{
+  "id": "roles-groups-public-communication",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_communication", "audit_role_responsibility", "audit_public_expression", "audit_group_attribution", "audit_feedback_permission", "audit_humor_or_offense"],
+  "requirements": ["identified_speaker_or_role", "concrete_communication_or_group_question"],
+  "exclusions": ["immediate_safety", "public_affairs_analysis", "legal_advice"],
+  "estimated_bytes": 15000,
+  "body": "body.md"
+}

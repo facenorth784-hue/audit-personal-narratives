@@ -1,0 +1,12 @@
+{
+  "id": "power-institutions-risk",
+  "version": "0.2.2",
+  "kind": "soul_reference",
+  "tasks": ["audit_power", "analyze_institution", "analyze_reform", "analyze_social_rootedness", "judge_risk_externality"],
+  "requirements": ["identified_power_resource_or_institutional_constraint"],
+  "exclusions": ["immediate_safety", "legal_advice", "general_news_or_politics_without_personal_topic"],
+  "dependencies": [],
+  "estimated_bytes": 18000,
+  "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "body": "body.md"
+}

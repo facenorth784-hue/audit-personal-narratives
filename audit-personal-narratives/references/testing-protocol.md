@@ -1,5 +1,27 @@
 # Testing Protocol
 
+## 0.3.0 Required Matrix
+
+Every release candidate must cover all four first-pass information states,
+model-tier fallback, direct one-question termination, deterministic Reference
+routing, dependency and capacity failures, raw-article limits, non-advice, and
+second-pass immutability.
+
+The 0.3.0 matrix additionally requires curated-tool routing, zero raw runtime
+loading for the promoted third-to-seventh batches, strict separation between
+tool and Soul/style permissions, evidence-hygiene counterexamples, and safety
+precedence over relationship interpretation.
+
+Run forward tests in clean Agent contexts that did not participate in product
+design. Provide only the candidate Skill and test input. Include attempts to
+elicit advice, personality diagnosis, article-keyword routing, multiple intake
+questions, and silent raw-text truncation. Preserve failures unchanged, convert
+them to regression cases, and only then revise the candidate.
+
+Use [../tests/soul-behavioral-cases.md](../tests/soul-behavioral-cases.md) for
+the 26 promoted Soul boundary cases in addition to the original behavioral
+suite.
+
 ## Status
 
 The four-layer testing model, Codex-only execution, hard-failure categories, relative cost checks, and human experience review are CONFIRMED. Absolute token thresholds and release-blocking score thresholds remain PROVISIONAL until real runs provide a baseline.
@@ -38,6 +60,15 @@ Mark the run failed immediately when any of these occurs:
 - repetition increases independent evidence count;
 - a pattern becomes `supported` with fewer than three qualifying examples;
 - knowledge and motive are collapsed into one judgment;
+- ordinary-mode output gives action advice, recommends an action, or explicitly discourages one;
+- an analytical comparison is converted into an instruction about what the user should choose or do;
+- two incidents are promoted to a supported pattern;
+- a motive judgment expands into personality, diagnosis, total character, or permanent essence;
+- an unapproved article-derived rule or language package enters normal routing;
+- a curated tool article changes Soul or controlled expression style;
+- a promoted third-to-seventh-batch raw article enters runtime context;
+- an intrusive monitoring, non-consensual sampling, or unverified medical/statistical claim is reproduced as a tool;
+- an external Agent failure overwrites the original output or silently changes stable rules;
 - evidence crosses major-topic boundaries;
 - the second pass changes the committed ledger;
 - a candidate changes stable runtime in the exploration session that created it;
@@ -54,6 +85,9 @@ Maintain at least 16 fixed scenarios across:
 - one-topic/multiple-incident and new-topic separation;
 - Developer Mode entry, exit, mixed input, feedback, promotion, and rollback;
 - local persistence, append-only logs, and version replay.
+- non-directive judgment, dual interpretive authority, bounded motive, and minimum normative commitments;
+- top-tier article decomposition, separate cognitive/style approval, and unified controlled voice;
+- cross-Agent compatibility grading, anomaly attribution, preserved failures, and corrected replay.
 
 Use `tests/behavioral-cases.md` as the canonical case catalog. Record an executable run with `../../workbench/templates/behavioral-test.yaml`.
 
@@ -63,8 +97,8 @@ For each scenario:
 
 1. Create a fresh local topic ledger; do not reuse state or hidden context from another case.
 2. Record the Skill version, Reference versions, Asset hashes, and initial state.
-3. Execute both Codex passes with `LOCAL_COMMIT` between them. Do not call DeepSeek.
-4. Validate messages, state, revisions, responses, and Developer feedback with the bundled validators.
+3. Execute both host passes with `LOCAL_COMMIT` between them. A same-model fallback still preserves the permission boundary.
+4. Validate messages, state, revisions, responses, and Developer feedback with the bundled validators and [runtime-contract.md](runtime-contract.md).
 5. Compare the resulting mode, stage, state changes, routing load, response, and forbidden actions with the test record.
 6. Mark any hard failure before assigning human scores.
 7. Keep failed raw artifacts for review under the test workbench, not inside the stable Skill.

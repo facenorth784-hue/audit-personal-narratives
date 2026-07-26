@@ -1,0 +1,10 @@
+{
+  "id": "narrative-meaning-uncertainty",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_narrative", "audit_meaning", "audit_theory_use", "audit_uncertainty", "audit_competing_loyalties", "audit_value_standard"],
+  "requirements": ["identified_narrative_or_value_claim", "concrete_personal_issue"],
+  "exclusions": ["immediate_safety", "public_affairs_analysis", "diagnosis_request"],
+  "estimated_bytes": 15000,
+  "body": "body.md"
+}
