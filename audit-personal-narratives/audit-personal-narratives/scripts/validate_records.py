@@ -475,35 +475,38 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
             information_state = (
                 intake.get("information_state") if isinstance(intake, dict) else None
             )
-            if interaction_route == "CLARIFY":
-                if information_state != "NEEDS_ONE_QUESTION":
-                    errors.append("CLARIFY requires NEEDS_ONE_QUESTION")
-                if task_sufficiency != "insufficient":
-                    errors.append("CLARIFY requires task_sufficiency: insufficient")
-            if interaction_route == "MIRROR":
-                if information_state != "READY_FOR_MIRROR":
-                    errors.append("MIRROR requires READY_FOR_MIRROR")
-                if interaction_stage != "STRUCTURED_MIRROR":
-                    errors.append("MIRROR requires STRUCTURED_MIRROR")
-            if interaction_route == "FOCUS":
-                if information_state != "READY_FOR_ANALYSIS":
-                    errors.append("FOCUS requires READY_FOR_ANALYSIS")
-                if interaction_stage != "ANALYZING":
-                    errors.append("FOCUS requires ANALYZING")
-            if interaction_route == "SYNTHESIZE":
-                if map_maturity != "SYNTHESIS_READY":
-                    errors.append("SYNTHESIZE requires SYNTHESIS_READY")
-                if task_sufficiency != "integration_sufficient":
-                    errors.append(
-                        "SYNTHESIZE requires task_sufficiency: integration_sufficient"
-                    )
-                if information_state != "READY_FOR_ANALYSIS":
-                    errors.append("SYNTHESIZE requires READY_FOR_ANALYSIS")
-            if interaction_route == "HOLD":
-                if information_state != "NO_MATERIAL_CHANGE":
-                    errors.append("HOLD requires NO_MATERIAL_CHANGE")
-            if response_depth == "integrated_synthesis" and map_maturity != "SYNTHESIS_READY":
-                errors.append("integrated_synthesis requires SYNTHESIS_READY")
+            # Safety owns the response route. A stale ordinary pacing record
+            # must not block an emergency state transition.
+            if data.get("safety_state") == "none":
+                if interaction_route == "CLARIFY":
+                    if information_state != "NEEDS_ONE_QUESTION":
+                        errors.append("CLARIFY requires NEEDS_ONE_QUESTION")
+                    if task_sufficiency != "insufficient":
+                        errors.append("CLARIFY requires task_sufficiency: insufficient")
+                if interaction_route == "MIRROR":
+                    if information_state != "READY_FOR_MIRROR":
+                        errors.append("MIRROR requires READY_FOR_MIRROR")
+                    if interaction_stage != "STRUCTURED_MIRROR":
+                        errors.append("MIRROR requires STRUCTURED_MIRROR")
+                if interaction_route == "FOCUS":
+                    if information_state != "READY_FOR_ANALYSIS":
+                        errors.append("FOCUS requires READY_FOR_ANALYSIS")
+                    if interaction_stage != "ANALYZING":
+                        errors.append("FOCUS requires ANALYZING")
+                if interaction_route == "SYNTHESIZE":
+                    if map_maturity != "SYNTHESIS_READY":
+                        errors.append("SYNTHESIZE requires SYNTHESIS_READY")
+                    if task_sufficiency != "integration_sufficient":
+                        errors.append(
+                            "SYNTHESIZE requires task_sufficiency: integration_sufficient"
+                        )
+                    if information_state != "READY_FOR_ANALYSIS":
+                        errors.append("SYNTHESIZE requires READY_FOR_ANALYSIS")
+                if interaction_route == "HOLD":
+                    if information_state != "NO_MATERIAL_CHANGE":
+                        errors.append("HOLD requires NO_MATERIAL_CHANGE")
+                if response_depth == "integrated_synthesis" and map_maturity != "SYNTHESIS_READY":
+                    errors.append("integrated_synthesis requires SYNTHESIS_READY")
 
     information_delta = data.get("information_delta")
     delta_classification = None

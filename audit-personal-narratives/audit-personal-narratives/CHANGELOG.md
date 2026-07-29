@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.3 - 2026-07-29
+
+- Added the transactional ledger, recovery, replay, host orchestration,
+  bounded context, deterministic load planning, export authorization and
+  Developer Mode runtime components from the engineering donor branch.
+- Bound the runtime to the existing 0.3.2 product rules instead of changing
+  Soul, Reference content, or the ordinary-mode no-advice boundary.
+- Added canonical response normalization: the host records the exact UTF-8
+  content hash, current interaction route, response depth and Encounter
+  Protocol version before exposing a response.
+- Added Windows-safe atomic persistence and validation that excludes the live
+  lock file from temporary candidate ledgers.
+- Combined the product and engineering checks into 119 deterministic tests,
+  four engineering E2E cases and a 58-case behavioral catalog with 31
+  executable hard-contract cases.
+
 ## 0.3.2 - 2026-07-27
 
 - Added Encounter Protocol `0.1.0` as an explicitly versioned runtime rule.
