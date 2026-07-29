@@ -1,11 +1,11 @@
 {
   "record_type": "release_candidate_manifest",
-  "schema_version": "0.3.2",
+  "schema_version": "0.3.3",
   "skill": "audit-personal-narratives",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "status": "local_release_candidate",
-  "baseline_commit": "1156bc0",
-  "branch": "codex/tool-references-v0.3.0",
+  "baseline_commit": "f74f04b",
+  "branch": "codex/audit-personal-narratives-v0.3.3",
   "contents": {
     "soul_core": 1,
     "soul_references": 5,
@@ -19,20 +19,26 @@
     "portable_tool_units": 80,
     "tool_counterexample_sources": 2,
     "raw_articles": 0,
-    "source_identity_records": 0
+    "source_identity_records": 0,
+    "engineering_runtime_components": 13,
+    "engineering_test_modules": 11
   },
   "validation": {
-    "deterministic_tests_passed": 76,
+    "deterministic_tests_passed": 119,
+    "engineering_e2e_cases": 4,
+    "behavioral_matrix_catalog_cases": 58,
+    "behavioral_matrix_executed_cases": 31,
     "soul_catalog_validation": "passed",
     "tool_catalog_validation": "passed",
     "release_leakage_scan": "passed",
-    "skill_quick_validate": "not_run_missing_pyyaml",
+    "skill_quick_validate": "passed_utf8_mode",
+    "runtime_template_check": "passed",
     "equivalent_frontmatter_and_release_validation": "passed",
     "clean_directory_install_smoke": "passed",
     "git_diff_check": "passed"
   },
   "forward_testing": {
-    "inherited_0_3_0_clean_agents": 3,
+    "inherited_0_3_0_clean_agents": 0,
     "interaction_pacing_clean_agents": 0,
     "interaction_pacing_cases_pending": 16,
     "status": "pending_clean_agent_and_product_owner_experience_review"
@@ -42,10 +48,11 @@
     "target_repository": "facenorth784-hue/audit-personal-narratives",
     "public_visibility_decided": "existing_repository_setting",
     "license_decided": false,
-    "replace_installed_stable_authorized": true,
+    "replace_installed_stable_authorized": false,
     "installed_version": "0.3.2",
     "previous_installed_version": "0.3.1",
-    "previous_version_backup_created": true
+    "previous_version_backup_created": true,
+    "current_candidate_backup_created": false
   },
   "known_limits": [
     "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
@@ -55,6 +62,8 @@
     "Interaction pacing constrains visible release depth but cannot statically prove that a host model followed semantic first-contact restraint.",
     "Exact visible-response fidelity can only be verified when the host or tester provides the captured visible text.",
     "A new event_id isolates local records but does not erase prior messages from the same model context.",
-    "The 82 curated source articles are represented by derived rules and aggregate hashes only; raw content remains in the local workbench and is not published."
+    "The 82 curated source articles are represented by derived rules and aggregate hashes only; raw content remains in the local workbench and is not published.",
+    "The engineering runtime is host-side persistence and validation; it does not replace the product's Soul or Reference rules.",
+    "Cross-platform filesystem durability is tested on Windows locally and must still be confirmed by the configured GitHub matrix."
   ]
 }
