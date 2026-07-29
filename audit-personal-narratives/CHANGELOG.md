@@ -11,6 +11,15 @@
 - 明确区分两种文章：精品文可以提供工具规则；只有精品中的精品才有资格额外进入 Soul 与语言风格候选。
 - 第一轮信息充分度闸门保持不变。只有进入分析阶段，才读取紧凑工具目录；每轮最多加载一个主 Soul Reference 和两个工具 Reference。
 - 新增工具目录验证、权限隔离测试、暴力安全优先测试思路和侵入性证据红线。
+- 增加不调用模型的本地账本事务层，执行原始输入追加、PASS_ONE 提交、PASS_TWO 只读校验、崩溃恢复和 replay。
+- 统一 runtime schema、校验入口和旧账本检测；无法安全恢复语义的历史记录只生成迁移报告，不原地改写。
+- 增加 Schema 驱动的 runtime 模板生成、JSONL 全流事务恢复、确定性 Reference/Asset load plan、双轮宿主适配器和完整 CLI 写入入口。
+- 增加 Developer Mode 复盘草稿、安全敏感内容默认脱敏、追加式 promotion/rollback 历史校验，以及合成 `0.3.0` 端到端运行。
+- 增加 105 个确定性测试、端到端账本测试和 GitHub Actions 验证入口。
+- 增加可执行行为矩阵：解析全部 42 个规范案例，运行 31 个独立账本的硬契约场景，并保存原始测试产物。
+- 增加 Ubuntu、macOS、Windows 的 clean install 与跨平台 CI 矩阵。
+- 加固 turn 身份绑定、长会话 PASS_ONE 上下文边界、Developer Mode 会话晋级门和 promotion history 崩溃恢复。
+- 增加默认脱敏、显式授权的安全敏感议题导出器，不改变本地 retention 决策。
 
 ### 没有改变的部分
 

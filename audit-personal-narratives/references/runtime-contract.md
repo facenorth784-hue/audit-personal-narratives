@@ -83,6 +83,13 @@ Use `schema_version: "0.2"` and the same non-empty `event_id` in every record.
 
 Store `reference_versions` as an object from Reference ID to version. Store `asset_hashes` as a list of lowercase SHA-256 strings. For each `user_message`, compute `content_hash` from the exact UTF-8 bytes of its `content` field. A response preserves its complete content and replay context in the append-only log; response hashing is not part of the `0.2` required schema.
 
+New host-generated records bind each user turn with the same `turn_id`. The
+message is the identity anchor: `turn_history` records its `message_id` and
+`content_hash`, and the revision/response records must resolve to that same
+message. A retry with a different message ID or content is rejected before any
+new record is appended. Legacy records without turn metadata remain readable,
+but new host runs must not omit the binding.
+
 Set each revision's `revision_scope` to:
 
 ```text
@@ -149,6 +156,11 @@ Require:
 
 Treat a missing optional log as an empty stream only before the first record of that type. Once present, it must contain at least one valid record.
 
+Promotion history uses the same pending-operation and hash recovery pattern as
+the topic ledger. An interrupted append must be recovered before validation or
+the next append; recovery may complete one pending record but may not rewrite
+earlier history.
+
 ## Validation Commands
 
 Run:
@@ -181,3 +193,30 @@ On any validation failure:
 - report the smallest actionable contract error;
 - keep failed test artifacts in the workbench;
 - require an explicit migration into a new run directory rather than rewriting historical runs.
+
+## Local Runtime Adapter
+
+The Skill host may use the standard-library runtime adapter in
+`scripts/ledger_runtime.py`. It does not call a model and does not decide
+semantic judgment strength. The host supplies the PASS_ONE proposal and
+PASS_TWO response, while the adapter enforces the persistence boundary:
+
+```text
+Ledger.create
+→ append_user_message
+→ commit_pass_one
+→ snapshot / read-only PASS_TWO
+→ append_response
+```
+
+Use `scripts/ledger_cli.py validate`, `replay`, and `recover` for operational
+checks. `scripts/validate_all.py` runs the release, Soul, Tool, and optional
+topic-ledger validators together. A legacy ledger is inspected by
+`scripts/migrate_legacy_ledger.py`; non-canonical records are never silently
+rewritten and require a fresh 0.3.0 run when semantic information cannot be
+recovered safely.
+
+Use `scripts/ledger_cli.py export <ledger> <output>` for a non-destructive
+topic export. Safety-sensitive content is excluded by default. Including it
+requires an explicit authorization flag and never changes the local retention
+decision or enables cross-topic reuse.

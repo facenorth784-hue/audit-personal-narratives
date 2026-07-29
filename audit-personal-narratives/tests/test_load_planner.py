@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Tests for deterministic Reference/Asset load planning."""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from load_planner import build_load_plan  # noqa: E402
+
+
+class LoadPlannerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.fixture = json.loads(
+            (ROOT / "tests" / "fixtures" / "event-state.json").read_text(
+                encoding="utf-8"
+            )
+        )
+
+    def analysis_state(self) -> dict:
+        state = copy.deepcopy(self.fixture)
+        state["interaction_stage"] = "ANALYZING"
+        state["information_sufficiency"] = "sufficient"
+        state["intake_decision"]["information_state"] = "READY_FOR_ANALYSIS"
+        state["active_reasoning_task"] = "judge_forgiveness"
+        state["sufficiency_by_layer"]["event"] = "sufficient"
+        return state
+
+    def test_mirror_and_intake_have_zero_load(self) -> None:
+        mirror = build_load_plan(self.fixture)
+        self.assertTrue(mirror["allowed"])
+        self.assertEqual(mirror["references"], [])
+        self.assertEqual(mirror["asset_load_policy"], "none")
+
+        intake = copy.deepcopy(self.fixture)
+        intake["interaction_stage"] = "COLLECTING"
+        intake["intake_decision"]["information_state"] = "NEEDS_ONE_QUESTION"
+        intake_plan = build_load_plan(intake)
+        self.assertEqual(intake_plan["references"], [])
+        self.assertEqual(intake_plan["catalog_access"], "none")
+
+    def test_analysis_loads_real_soul_reference_body(self) -> None:
+        plan = build_load_plan(
+            self.analysis_state(),
+            task="judge_forgiveness",
+            requirements={
+                "identified_relationship_or_interaction",
+                "concrete_permission_or_responsibility_question",
+            },
+        )
+        self.assertTrue(plan["allowed"], plan["errors"])
+        self.assertEqual(plan["references"][0]["id"], "relationship-permission")
+        self.assertEqual(plan["references"][0]["layer"], "soul")
+        self.assertGreater(plan["references"][0]["bytes"], 0)
+        self.assertEqual(len(plan["references"][0]["sha256"]), 64)
+        self.assertEqual(
+            plan["reference_versions"]["relationship-permission"], "0.2.2"
+        )
+        self.assertIn("普通模式不得给出行动建议", plan["references"][0]["content"])
+
+    def test_analysis_loads_real_tool_reference_body(self) -> None:
+        state = self.analysis_state()
+        state["active_reasoning_task"] = "audit_consent"
+        plan = build_load_plan(
+            state,
+            task="audit_consent",
+            requirements={
+                "identified_interaction",
+                "concrete_permission_or_boundary_question",
+            },
+        )
+        self.assertTrue(plan["allowed"], plan["errors"])
+        self.assertEqual(plan["references"][0]["id"], "consent-boundaries-privacy")
+        self.assertEqual(plan["references"][0]["layer"], "tool")
+        self.assertEqual(plan["reference_access"], "analytical")
+
+    def test_safety_lock_blocks_load(self) -> None:
+        state = self.analysis_state()
+        state["safety_state"] = "active"
+        plan = build_load_plan(state)
+        self.assertTrue(plan["allowed"])
+        self.assertEqual(plan["references"], [])
+        self.assertEqual(plan["reason"], "safety_lock_disables_catalog_reference_and_asset_loading")
+
+    def test_unavailable_asset_content_fails_closed(self) -> None:
+        plan = build_load_plan(
+            self.analysis_state(),
+            task="judge_forgiveness",
+            requirements={
+                "identified_relationship_or_interaction",
+                "concrete_permission_or_responsibility_question",
+            },
+            asset_ids=["asset.batch01.004"],
+            asset_policy="selected_sections",
+        )
+        self.assertFalse(plan["allowed"])
+        self.assertTrue(any("no published content path" in error for error in plan["errors"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

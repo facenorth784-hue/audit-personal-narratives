@@ -5,69 +5,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
-
-SCHEMA_VERSION = "0.2"
-COMPOUND_QUESTION_RE = re.compile(
-    r"\b(?:and|or)\s+(?:how|why|what|when|where|who|whether|do|did|are|is)\b"
-    r"|以及|并且|[,，/;；:：]|，.{0,16}(?:你怎么看|为什么|如何|是否)",
-    re.IGNORECASE,
+from schema import (  # noqa: E402
+    COMPOUND_QUESTION_RE,
+    QUESTION_SLOT_RE,
+    QUESTION_WORD_RE,
+    REQUIRED_STATE_FIELDS as REQUIRED_FIELDS,
+    SCHEMA_VERSION,
+    SHA256_RE,
 )
-QUESTION_WORD_RE = re.compile(
-    r"\b(?:how|why|what|when|where|who|whether)\b"
-    r"|为什么|什么|如何|是否|怎么|哪里|何时|谁|哪",
-    re.IGNORECASE,
-)
-QUESTION_SLOT_RE = re.compile(r"^[a-z][a-z0-9]{0,39}$")
-
-REQUIRED_FIELDS = {
-    "event_state": {
-        "schema_version",
-        "event_id",
-        "state_version",
-        "mode",
-        "safety_state",
-        "safety_mode",
-        "safety_reentry_message_id",
-        "safety_retention",
-        "developer_mode_state",
-        "developer_transition",
-        "developer_transition_message_id",
-        "diagnostic_visibility",
-        "interaction_stage",
-        "information_sufficiency",
-        "information_delta",
-        "active_reasoning_task",
-        "no_material_change_streak",
-        "next_action",
-        "sufficiency_by_layer",
-        "routing_load",
-        "evidence",
-        "judgments",
-        "unknowns",
-        "conflicts",
-        "revision_history",
-        "reasoning_fingerprints",
-        "intake_decision",
-    },
-    "session_retrospective": {
-        "schema_version",
-        "session_id",
-        "topic_id",
-        "skill_version",
-        "mode_history",
-        "event_state_snapshot",
-        "interaction_experience",
-        "system_diagnosis",
-        "candidates",
-        "privacy_and_retention",
-        "review_status",
-    },
-}
 
 
 def require_object_list(data: dict[str, Any], field: str, errors: list[str]) -> None:
@@ -87,6 +36,22 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
         errors.append("event_id must be a non-empty string")
     if not isinstance(data.get("state_version"), int) or data["state_version"] < 1:
         errors.append("state_version must be an integer >= 1")
+    turn_history = data.get("turn_history")
+    if turn_history is not None:
+        if not isinstance(turn_history, list):
+            errors.append("turn_history must be a list")
+        else:
+            for index, item in enumerate(turn_history):
+                if not isinstance(item, dict):
+                    errors.append(f"turn_history[{index}] must be an object")
+                    continue
+                if not isinstance(item.get("turn_id"), str) or not item["turn_id"]:
+                    errors.append(f"turn_history[{index}].turn_id must be non-empty")
+                fingerprint = item.get("fingerprint")
+                if not isinstance(fingerprint, str) or not SHA256_RE.fullmatch(fingerprint):
+                    errors.append(f"turn_history[{index}].fingerprint must be SHA-256")
+                if not isinstance(item.get("state_version"), int) or item["state_version"] < 1:
+                    errors.append(f"turn_history[{index}].state_version must be >= 1")
 
     mode = data.get("mode")
     if mode not in {

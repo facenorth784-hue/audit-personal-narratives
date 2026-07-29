@@ -497,6 +497,24 @@ class ContractTests(unittest.TestCase):
             validate_event_logs.validate(self.ledger / "revisions.jsonl"), []
         )
 
+    def test_29_dotted_state_revision_fields_are_resolved(self) -> None:
+        dotted = {
+            "record_type": "revision",
+            "schema_version": "0.2",
+            "event_id": self.state["event_id"],
+            "revision_id": "R-dotted",
+            "message_id": "M001",
+            "revision_scope": "state",
+            "action": "STATE_UPDATE",
+            "affected_fields": ["routing_load.asset_load_policy"],
+            "from_state": {"routing_load": {"asset_load_policy": "none"}},
+            "to_state": {"routing_load": {"asset_load_policy": "none"}},
+            "reason": "dotted operational field remains unchanged",
+            "state_version": 1,
+        }
+        self.write_jsonl("revisions.jsonl", [dotted])
+        self.assertEqual(validate_event_logs.validate(self.ledger / "revisions.jsonl"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

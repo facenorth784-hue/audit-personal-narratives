@@ -139,6 +139,11 @@ Do not promote a candidate from the same exploration turn in which it was create
 - at least one relevant behavioral test for a rule, Reference, Asset, prompt, or schema change;
 - explicit product-owner approval and the target Skill/Reference/content version.
 
+Promotion records also carry the originating exploration session and the
+separate review session. The origin session must be closed and the review
+session must differ from it; a same-session `accepted -> promoted` transition
+is invalid. Promotion history append/recovery is durable and append-only.
+
 Use the global Skill version for core behavior, the independent Reference version for routing-rule changes, and `asset_id + content_hash` for Asset identity. A promotion must state which versioning path it uses.
 
 Use `promotion-record.yaml` for each status transition. A rejection remains in history and is not silently deleted. Rollback appends a new record with `to_status: rolled_back`, identifies the disabled version and rollback target, and leaves prior records and response version context unchanged. Normal runtime loads only the currently promoted, non-rolled-back target.

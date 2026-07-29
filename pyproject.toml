@@ -1,0 +1,13 @@
+[project]
+name = "audit-personal-narratives"
+version = "0.3.0"
+description = "Runtime contracts and workbench validators for the narrative-audit Codex Skill"
+requires-python = ">=3.9"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.audit-personal-narratives]
+schema-version = "0.2"
+skill-version = "0.3.0"
+test-command = "python -m unittest discover -s audit-personal-narratives/tests -p 'test_*.py'"

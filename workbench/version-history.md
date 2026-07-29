@@ -1,5 +1,18 @@
 # Version History
 
+## 0.3.0 - Transactional runtime implementation
+
+- Added a standard-library local ledger adapter for PASS_ONE, LOCAL_COMMIT, and PASS_TWO.
+- Added atomic state replacement, append-only record writes, pending-commit recovery, replay, and path-boundary checks.
+- Centralized runtime schema constants and added a unified deterministic validation command.
+- Added non-destructive legacy ledger inspection and clean-environment CI configuration.
+- Added schema-generated runtime templates and drift checks.
+- Added durable pending operations for all JSONL streams, partial-tail recovery, deterministic load plans, and host-side two-pass orchestration.
+- Added full ledger CLI writes, Developer Mode retrospective generation, append-only promotion history, and a synthetic 0.3.0 E2E harness.
+- Added an executable behavioral matrix runner that parses all 42 canonical cases and runs 21 deterministic hard-contract scenarios in fresh ledgers.
+- Added cross-platform clean-install CI coverage for Ubuntu, macOS, and Windows.
+- Added Developer Mode ledger prevalidation, runtime Skill/reference/Asset version binding, and locked promotion-history appends.
+
 ## 0.1.9 - Canonical testing and acceptance protocol
 
 - Added four-layer release testing: deterministic contracts, scenario behavior, version replay, and human experience review.

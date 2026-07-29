@@ -1,0 +1,39 @@
+name: Validate Skill
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.9"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.11"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Clean install
+        run: python -m pip install --no-deps --no-build-isolation .
+      - name: Run contract and integration tests
+        run: python -m unittest discover -s audit-personal-narratives/tests -p 'test_*.py' -v
+      - name: Check generated runtime templates
+        run: python audit-personal-narratives/scripts/generate_runtime_templates.py --check
+      - name: Run unified validation
+        run: python audit-personal-narratives/scripts/validate_all.py
+      - name: Validate release candidate
+        run: python audit-personal-narratives/scripts/validate_release_candidate.py
+      - name: Generate fresh synthetic E2E run
+        run: python audit-personal-narratives/scripts/run_engineering_e2e.py ci-artifacts/engineering-e2e
+      - name: Run executable behavioral matrix
+        run: python audit-personal-narratives/scripts/run_behavioral_matrix.py ci-artifacts/behavioral-matrix --run-id behavioral-${{ matrix.os }}-${{ matrix.python-version }}

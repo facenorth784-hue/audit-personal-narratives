@@ -6,132 +6,28 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
-
-SCHEMA_VERSION = "0.2"
-SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-COMPOUND_QUESTION_RE = re.compile(
-    r"\b(?:and|or)\s+(?:how|why|what|when|where|who|whether|do|did|are|is)\b"
-    r"|以及|并且|[,，/;；:：]|，.{0,16}(?:你怎么看|为什么|如何|是否)",
-    re.IGNORECASE,
+from schema import (  # noqa: E402
+    CANDIDATE_STATUSES,
+    COMPOUND_QUESTION_RE,
+    DISPUTE_STATUSES,
+    EVIDENCE_STATUSES,
+    EXPECTED_BY_FILENAME,
+    IDENTITY_FIELDS,
+    JUDGMENT_REVISION_ACTIONS,
+    LAYERS,
+    MODES,
+    QUESTION_SLOT_RE,
+    QUESTION_WORD_RE,
+    REQUIRED_RECORD_FIELDS as REQUIRED,
+    SAFETY_STATES,
+    SCHEMA_VERSION,
+    SHA256_RE,
+    STAGES,
 )
-QUESTION_WORD_RE = re.compile(
-    r"\b(?:how|why|what|when|where|who|whether)\b"
-    r"|为什么|什么|如何|是否|怎么|哪里|何时|谁|哪",
-    re.IGNORECASE,
-)
-QUESTION_SLOT_RE = re.compile(r"^[a-z][a-z0-9]{0,39}$")
-
-REQUIRED = {
-    "user_message": {
-        "schema_version",
-        "event_id",
-        "message_id",
-        "mode",
-        "safety_sensitive",
-        "content",
-        "content_hash",
-    },
-    "revision": {
-        "schema_version",
-        "event_id",
-        "revision_id",
-        "message_id",
-        "revision_scope",
-        "action",
-        "reason",
-        "state_version",
-    },
-    "response": {
-        "schema_version",
-        "event_id",
-        "response_id",
-        "message_id",
-        "state_version",
-        "skill_version",
-        "safety_state",
-        "safety_sensitive",
-        "diagnostic_visibility",
-        "interaction_stage",
-        "routing_load",
-        "reference_versions",
-        "asset_hashes",
-        "content",
-    },
-    "developer_feedback": {
-        "schema_version",
-        "event_id",
-        "feedback_id",
-        "response_id",
-        "source_message_id",
-        "feedback_type",
-        "safety_sensitive",
-        "promotion_status",
-        "content",
-        "targets",
-    },
-}
-
-IDENTITY_FIELDS = {
-    "user_message": "message_id",
-    "revision": "revision_id",
-    "response": "response_id",
-    "developer_feedback": "feedback_id",
-}
-
-EXPECTED_BY_FILENAME = {
-    "messages": "user_message",
-    "revisions": "revision",
-    "responses": "response",
-    "developer-feedback": "developer_feedback",
-}
-
-MODES = {
-    "TOPIC_AUDIT",
-    "DEVELOPER_MODE",
-    "DEVELOPER_REVIEW",
-    "OUT_OF_SCOPE",
-    "IMMEDIATE_SAFETY",
-    "EMOTIONAL_STABILIZATION",
-    "SAFETY_CHECK",
-}
-SAFETY_STATES = {
-    "none",
-    "active",
-    "safety_check_pending",
-    "waiting_for_explicit_reentry",
-    "reentered_by_user",
-}
-STAGES = {"COLLECTING", "STRUCTURED_MIRROR", "ANALYZING", "CONVERGED"}
-EVIDENCE_STATUSES = {
-    "provisional",
-    "supported",
-    "unresolved",
-    "not_supported",
-    "superseded",
-}
-DISPUTE_STATUSES = {"undisputed", "disputed"}
-LAYERS = {"event", "impact", "pattern", "knowledge", "motive"}
-JUDGMENT_REVISION_ACTIONS = {
-    "CREATE",
-    "SUPPORT",
-    "DISPUTE",
-    "DOWNGRADE",
-    "RESOLVE",
-    "SUPERSEDE",
-}
-CANDIDATE_STATUSES = {
-    "candidate",
-    "reviewed",
-    "accepted",
-    "rejected",
-    "promoted",
-    "rolled_back",
-}
 
 
 def _expected_type(path: Path) -> str | None:
@@ -144,6 +40,18 @@ def _expected_type(path: Path) -> str | None:
 
 def _is_nonempty_string(value: object) -> bool:
     return isinstance(value, str) and bool(value)
+
+
+_MISSING = object()
+
+
+def _read_snapshot_field(snapshot: dict[str, Any], field: str) -> object:
+    value: object = snapshot
+    for part in field.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return _MISSING
+        value = value[part]
+    return value
 
 
 def _validate_routing(
@@ -217,6 +125,8 @@ def validate_record(
         errors.append(f"{prefix}: schema_version must be {SCHEMA_VERSION!r}")
     if not _is_nonempty_string(record.get("event_id")):
         errors.append(f"{prefix}: event_id must be a non-empty string")
+    if "turn_id" in record and not _is_nonempty_string(record.get("turn_id")):
+        errors.append(f"{prefix}: turn_id must be a non-empty string when present")
 
     identity = record.get(IDENTITY_FIELDS[record_type])
     if not _is_nonempty_string(identity):
@@ -243,6 +153,8 @@ def validate_record(
             expected_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
             if record.get("content_hash") != expected_hash:
                 errors.append(f"{prefix}: content_hash does not match exact UTF-8 content")
+        if "turn_id" in record and not _is_nonempty_string(record.get("turn_id")):
+            errors.append(f"{prefix}: turn_id must be a non-empty string when present")
 
     elif record_type == "revision":
         if not isinstance(record.get("state_version"), int) or record.get(
@@ -315,7 +227,8 @@ def validate_record(
                 missing_state_fields = [
                     field
                     for field in affected_fields
-                    if field not in from_state or field not in to_state
+                    if _read_snapshot_field(from_state, field) is _MISSING
+                    or _read_snapshot_field(to_state, field) is _MISSING
                 ]
                 if missing_state_fields:
                     errors.append(

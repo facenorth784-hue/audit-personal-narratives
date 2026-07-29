@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from structured_data import load_mapping
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "references" / "soul" / "catalog.yaml"
@@ -19,10 +21,7 @@ REQUIRED_ROUTE_FIELDS = {
 
 
 def load_json_yaml(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(value, dict):
-        raise ValueError(f"{path}: root must be an object")
-    return value
+    return load_mapping(path)
 
 
 def load_catalog(path: Path = CATALOG_PATH) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:

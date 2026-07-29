@@ -6,6 +6,12 @@ __pycache__/
 # Runtime topic data is local and may contain sensitive personal material.
 workbench/runtime/events/
 workbench/runtime/**/*.local.*
+workbench/runtime/**/.pending-commit.json
+workbench/runtime/**/.ledger.lock
+
+# Local handoff material and generated test runs are not release contents.
+workbench/source-materials/
+workbench/test-runs/
 
 # Temporary validation and packaging output.
 tmp/

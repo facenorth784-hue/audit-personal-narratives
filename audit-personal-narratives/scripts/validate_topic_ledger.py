@@ -130,11 +130,33 @@ def validate_ledger(
         for record in messages
         if isinstance(record.get("message_id"), str)
     }
+    messages_by_turn: dict[str, list[dict[str, Any]]] = {}
+    for message in messages:
+        turn_id = message.get("turn_id")
+        if isinstance(turn_id, str):
+            messages_by_turn.setdefault(turn_id, []).append(message)
     response_ids = {
         record.get("response_id")
         for record in responses
         if isinstance(record.get("response_id"), str)
     }
+    responses_by_turn: dict[str, list[dict[str, Any]]] = {}
+    for response in responses:
+        turn_id = response.get("turn_id")
+        if isinstance(turn_id, str):
+            responses_by_turn.setdefault(turn_id, []).append(response)
+    turn_metadata_present = bool(messages_by_turn or responses_by_turn)
+    for turn_id, turn_messages in messages_by_turn.items():
+        if len(turn_messages) > 1:
+            errors.append(f"turn_id {turn_id!r}: multiple user messages are bound to one turn")
+    for turn_id, turn_responses in responses_by_turn.items():
+        if len(turn_responses) > 1:
+            errors.append(f"turn_id {turn_id!r}: multiple responses are bound to one turn")
+        turn_messages = messages_by_turn.get(turn_id, [])
+        if len(turn_messages) != 1:
+            errors.append(f"turn_id {turn_id!r}: response has no unique user message")
+        elif turn_responses[0].get("message_id") != turn_messages[0].get("message_id"):
+            errors.append(f"turn_id {turn_id!r}: response message_id does not match input")
 
     evidence = state.get("evidence", [])
     if isinstance(evidence, list):
@@ -160,6 +182,34 @@ def validate_ledger(
         if isinstance(item, dict) and isinstance(item.get("judgment_id"), str)
     }
     current_state_version = state.get("state_version")
+
+    turn_history = state.get("turn_history", [])
+    if isinstance(turn_history, list):
+        seen_turns: set[str] = set()
+        for index, turn in enumerate(turn_history, 1):
+            if not isinstance(turn, dict):
+                continue
+            turn_id = turn.get("turn_id")
+            message_id = turn.get("message_id")
+            if not isinstance(turn_id, str) or not isinstance(message_id, str):
+                continue
+            if turn_id in seen_turns:
+                errors.append(f"state.turn_history[{index}]: duplicate turn_id {turn_id!r}")
+            seen_turns.add(turn_id)
+            message = message_by_id.get(message_id)
+            if message is None:
+                errors.append(
+                    f"state.turn_history[{index}]: unknown message_id {message_id!r}"
+                )
+                continue
+            if message.get("turn_id") != turn_id:
+                errors.append(
+                    f"state.turn_history[{index}]: message turn_id does not match"
+                )
+            if turn.get("content_hash") not in {None, message.get("content_hash")}:
+                errors.append(
+                    f"state.turn_history[{index}]: content_hash does not match input"
+                )
 
     last_state_values: dict[str, object] = {}
     last_state_versions: dict[str, int] = {}
@@ -189,16 +239,24 @@ def validate_ledger(
                         continue
                     if (
                         field in last_state_values
-                        and from_state.get(field) != last_state_values[field]
+                        and _read_field(from_state, field) != last_state_values[field]
                     ):
                         errors.append(
                             f"revisions[{index}]: from_state.{field} does not continue "
                             "the prior state revision"
                         )
-                    if field in to_state:
-                        last_state_values[field] = to_state[field]
+                    to_value = _read_field(to_state, field)
+                    if to_value is not _MISSING:
+                        last_state_values[field] = to_value
                         if isinstance(record.get("state_version"), int):
                             last_state_versions[field] = record["state_version"]
+        turn_id = record.get("turn_id")
+        if isinstance(turn_id, str):
+            turn_messages = messages_by_turn.get(turn_id, [])
+            if len(turn_messages) != 1 or turn_messages[0].get("message_id") != message_id:
+                errors.append(
+                    f"revisions[{index}]: turn_id does not resolve to message_id"
+                )
         version = record.get("state_version")
         if isinstance(version, int) and isinstance(current_state_version, int):
             if version > current_state_version:
@@ -224,6 +282,18 @@ def validate_ledger(
                         errors.append(
                             f"responses[{index}]: {field} differs from same-version state"
                         )
+        turn_id = record.get("turn_id")
+        if isinstance(turn_id, str):
+            turn_messages = messages_by_turn.get(turn_id, [])
+            if len(turn_messages) != 1 or turn_messages[0].get("message_id") != message_id:
+                errors.append(
+                    f"responses[{index}]: turn_id does not resolve to message_id"
+                )
+
+    if turn_metadata_present and not allow_incomplete:
+        for turn_id in messages_by_turn:
+            if not responses_by_turn.get(turn_id):
+                errors.append(f"turn_id {turn_id!r}: completed ledger has no response")
 
     for index, record in enumerate(feedback, 1):
         response_id = record.get("response_id")

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import validate_soul_catalog
 import validate_tool_catalog
+from structured_data import load_mapping
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,8 +44,8 @@ def validate() -> list[str]:
     errors.extend(validate_tool_catalog.validate())
     asset_path = ROOT / "assets" / "catalogs" / "soul-assets.yaml"
     try:
-        assets = json.loads(asset_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        assets = load_mapping(asset_path)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
         errors.append(f"invalid derived asset catalog: {exc}")
     else:
         if len(assets.get("assets", [])) != 19:
@@ -55,8 +56,8 @@ def validate() -> list[str]:
             errors.append("source identity fields must be excluded")
     tool_asset_path = ROOT / "assets" / "catalogs" / "tool-assets.yaml"
     try:
-        tool_assets = json.loads(tool_asset_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        tool_assets = load_mapping(tool_asset_path)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
         errors.append(f"invalid derived tool asset catalog: {exc}")
     else:
         if tool_assets.get("source_count") != 82:
