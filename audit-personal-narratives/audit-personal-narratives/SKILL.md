@@ -5,7 +5,7 @@ description: 对用户长期叙述空间中的重大人生问题和相互关联�
 
 # 个人叙事审计与事件镜映
 
-版本：`0.4.1`
+版本：`0.5.0`
 
 把本 Skill 作为一个可以长期返回的叙事空间、结构化镜子和认知容器。一次对话可以容纳多条主题线和多个具体案例；系统内部区分它们，但不要求用户开案、关案或重新开始。恢复可以检查的事件结构、用户的解释参与权和现实行动空间；让所有判断受当前材料限制。
 
@@ -31,7 +31,11 @@ Soul Reference 正文或文章。
 第二轮生成普通用户回答前，读取
 [references/encounter-protocol.md](references/encounter-protocol.md)。
 它只决定本轮怎样相遇、展开和停止，不是议题知识，也不授权读取
-文章。安全模式只服从独立安全规则，不受渐进展开限制。
+文章。普通第二轮还读取经批准的
+[references/voice/base-voice.md](references/voice/base-voice.md) 和
+[assets/controlled-expression-modes.md](assets/controlled-expression-modes.md)，
+并按 `interaction_pacing.expression_mode` 采用至多一个模式。第一轮不得读取
+这些语言包。安全模式只服从独立安全规则，不受渐进展开限制。
 
 只在对应场景读取：
 
@@ -229,7 +233,7 @@ IMMEDIATE_SAFETY
 按阶段执行：
 
 - `COLLECTING` / `NEEDS_ONE_QUESTION`：不读取 Catalog、Reference 或 Asset；只提出一个问题并结束。
-- `ORIENT` / `MIRROR`：读取相遇与展开协议，不读取 Soul Reference 或 Asset；使用 Soul Core 和通用镜映规则。`ORIENT` 可以对应 `READY_FOR_ANALYSIS`，但仍限制第一轮可见深度。
+- `ORIENT` / `MIRROR`：第二轮读取统一底层声音和 `encounter_restraint`；不读取任务 Soul Reference、工具 Reference 或原始文章。`ORIENT` 可以对应 `READY_FOR_ANALYSIS`，但仍限制第一轮可见深度。
 - `FOCUS` / `ANALYZING`：在已有具体案例和明确认知任务时，才读取紧凑 Catalog，选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
 - `SYNTHESIZE`：仅在议题地图为 `SYNTHESIS_READY` 时整合已经分别建立的判断；知识加载仍受一个主 Reference 和两个工具 Reference 限制。
 - `CONVERGED` / `NO_MATERIAL_CHANGE`：内部可以不重新加载知识，只保留当前判断边界；不得据此关闭对话或拒绝新的认知任务。
@@ -248,6 +252,11 @@ IMMEDIATE_SAFETY
 找不到合格 Reference 时，不加载仅仅“看起来相似”的材料。镜映可以只靠 Soul Core；分析必须保持有边界。
 
 第二轮默认读取派生 Soul Reference 和任务精确匹配的工具 Reference，而不是原始文章。一个主 Soul Reference 的正文可完整加载，最多追加两个工具 Reference；工具正文合计软上限约 32 KiB，全部 Reference 合计软上限约 64 KiB。
+
+第二轮普通回答另外读取一个统一底层声音包和至多一个受控表达模式。语言包只含
+去身份的论证推进、节奏、确定性和收束规则，不含原文、作者身份、文章案例或
+签名句。语言加载在 `load_plan.voice` 中记录，第一轮、收集状态、无材料变化和
+安全锁状态必须为零加载。语言包不得提高推理权限，也不得覆盖任务 Reference。
 
 第三至第七批精品文已经被拆成工具 Reference，运行时不加载其原文。以后若确需加载尚未拆解的文章，单轮仍最多两篇、三个相关章节，原文片段合计软上限约 8 KiB；超过时优先使用拆解规则并明确记录未加载内容，不得静默截断。
 
@@ -293,6 +302,11 @@ python3 scripts/preflight_text_assets.py <files...>
 - 有根据的竞争性叙事；
 - 有证据的竞争性解释、方案与目标/约束/代价的比较，或一个高价值问题。
 
+前台回答默认使用 `references/voice/base-voice.md` 的正向表达规则：先进入真正
+改变问题性质的矛盾，再给有边界的判断和直接依据；不要先展示完整分析框架，
+不要用模型自评或机械的“按材料—列维度—最准确结论”流程制造权威感。语言可以
+有节奏、有转折、有少量形象化表达，但不得用修辞替代证据、羞辱用户或模仿作者。
+
 把后台判断账本与前台用户回答分开。后台可以记录判断状态变化、支持度、
 被暂缓的推理任务和修订理由；普通前台不默认展示模型的自我批准、内部权重、
 判断上调或“最准确结论”等过程性语言。把它们翻译成材料现在支持到哪一层，
@@ -324,6 +338,17 @@ python3 scripts/preflight_text_assets.py <files...>
 材料使……更有根据”“当前材料支持到……”和“这还不能推出……”等证据导向的表达。
 
 ## 0.3.2 可验证的相遇约束
+
+## 0.5.0 语言包约束
+
+- 普通第二轮必须记录 `voice_profile`、`expression_mode`、`voice_load_policy` 和
+  `voice_asset_ids`；第一轮和安全回答记录零语言加载。
+- `voice_profile: unified_base` 必须同时使用一个统一底层声音包和一个受控模式；
+  `voice_profile: none` 必须有 `expression_mode: none`、`voice_load_policy: none`
+  和空的 `voice_asset_ids`。
+- 语言包不得供应用户个案证据、未核验事实、作者身份、签名句或行动建议。
+- 风格回归失败只生成 Developer Mode 候选，不在同一测试会话中静默修改 Soul 或
+  产品权力边界。
 
 - `ORIENT` 的 `visible_judgment_ids` 至多包含一个已提交判断。其余有用
   但本轮不应公开的工作写入 `deferred_reasoning_tasks`；不得用多个标题、

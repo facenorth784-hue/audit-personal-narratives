@@ -8,7 +8,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
-SKILL_VERSION = "0.4.1"
+SKILL_VERSION = "0.5.0"
 SOUL_CORE_VERSION = "0.2.2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMPOUND_QUESTION_RE = re.compile(
@@ -79,6 +79,17 @@ JUDGMENT_REVISION_ACTIONS = {
 CANDIDATE_STATUSES = {
     "candidate", "reviewed", "accepted", "rejected", "promoted", "rolled_back",
 }
+VOICE_PROFILES = {"none", "unified_base"}
+EXPRESSION_MODES = {
+    "none",
+    "premise_reversal",
+    "structural_rights_audit",
+    "long_horizon_reframe",
+    "material_consequence_trace",
+    "method_proportionality_audit",
+    "encounter_restraint",
+}
+VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
 
 EVENT_STATE_REQUIRED_FIELDS = {
     "schema_version", "event_id", "state_version", "mode", "safety_state",
@@ -159,6 +170,10 @@ def default_interaction_pacing() -> dict[str, Any]:
         "unresolved_dependencies": [],
         "next_shared_focus": None,
         "continuation_mode": "question",
+        "voice_profile": "none",
+        "expression_mode": "none",
+        "voice_load_policy": "none",
+        "voice_asset_ids": [],
     }
 
 

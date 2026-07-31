@@ -47,8 +47,10 @@ The fixed core policy and state-model files may still be read for safety and led
 In `COLLECTING` / `NEEDS_ONE_QUESTION`, ask one high-value question from Soul
 Core and stop. No intake Reference or Asset is allowed.
 
-In `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`, use Soul Core and generic mirror
-rules only. Soul References and Asset content remain unavailable.
+In `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`, PASS_ONE uses Soul Core and generic
+mirror rules only. After the local commit, PASS_TWO may load the derived base
+voice and `encounter_restraint`; task Soul References, tools and raw Assets remain
+unavailable.
 
 ## Routing Sequence
 
@@ -68,6 +70,13 @@ Only a `READY_FOR_ANALYSIS` / `ANALYZING` route lets the deterministic router
 read compact catalogs. The second pass receives one approved primary Soul
 Reference and at most two approved tool References. Selected raw Asset content
 is a separate, exceptional permission.
+
+The ordinary second pass also receives the promoted derived voice package: one
+unified base voice and at most one controlled expression mode. This is a
+separate lane from Soul and tool References. Intake, first-pass mirror,
+unchanged-material, and all safety states must not load it; the host attaches it
+only after the second-pass route is actually entered. Tool catalogs cannot
+request or supply voice packages.
 
 `READY_FOR_ANALYSIS` authorizes knowledge selection for the bounded current
 task; it does not require an exhaustive answer. A complex first contact can use
@@ -107,6 +116,10 @@ deduplicate repeated IDs. A tool Reference cannot override the primary Soul
 Reference's constraints or any core Skill rule. The eight promoted tool
 References derived from curated articles never promote those articles into the
 Soul layer.
+
+Voice loading is independent of this Reference depth: use one base profile and
+one mode bundle, keep their combined derived text within the voice catalog's
+soft limit, and record the selected IDs and hashes in `load_plan.voice`.
 
 ## Rule Shape
 

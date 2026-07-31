@@ -52,7 +52,11 @@
     "deferred_reasoning_tasks": [],
     "unresolved_dependencies": [],
     "next_shared_focus": null,
-    "continuation_mode": "question"
+    "continuation_mode": "question",
+    "voice_profile": "none",
+    "expression_mode": "none",
+    "voice_load_policy": "none",
+    "voice_asset_ids": []
   },
   "interaction_stage": "COLLECTING",
   "information_sufficiency": "insufficient",

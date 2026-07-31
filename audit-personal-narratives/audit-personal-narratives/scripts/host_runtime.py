@@ -50,6 +50,7 @@ def _canonicalize_response(
     state: dict[str, Any],
     *,
     information_state: str,
+    load_plan: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Bind the exact visible response to the committed pacing decision."""
     result = copy.deepcopy(response)
@@ -67,6 +68,23 @@ def _canonicalize_response(
     result["response_depth"] = depth
     if "continuation_mode" in pacing:
         result["continuation_mode"] = pacing["continuation_mode"]
+    voice = load_plan.get("voice") if isinstance(load_plan, dict) else None
+    if isinstance(voice, dict) and voice.get("load_policy") != "none":
+        result["voice_profile"] = voice.get("profile")
+        result["expression_mode"] = voice.get("expression_mode")
+        result["voice_load_policy"] = voice.get("load_policy")
+        result["voice_asset_ids"] = copy.deepcopy(voice.get("asset_ids", []))
+        result["voice_asset_hashes"] = copy.deepcopy(
+            load_plan.get("voice_asset_hashes", [])
+        )
+        result["voice_versions"] = copy.deepcopy(load_plan.get("voice_versions", {}))
+    else:
+        result["voice_profile"] = pacing.get("voice_profile", "none")
+        result["expression_mode"] = pacing.get("expression_mode", "none")
+        result["voice_load_policy"] = pacing.get("voice_load_policy", "none")
+        result["voice_asset_ids"] = copy.deepcopy(pacing.get("voice_asset_ids", []))
+        result["voice_asset_hashes"] = []
+        result["voice_versions"] = {}
     result["skill_version"] = SKILL_VERSION
     result["content_hash"] = hashlib.sha256(content.encode("utf-8")).hexdigest()
     result["canonical_response"] = True
@@ -211,6 +229,7 @@ def run_turn(
         response,
         committed,
         information_state=information_state,
+        load_plan=plan,
     )
     response["turn_id"] = turn_id
     ledger.append_response(response)

@@ -1,10 +1,10 @@
 {
   "record_type": "release_candidate_manifest",
-  "schema_version": "0.4.1",
+  "schema_version": "0.5.0",
   "skill": "audit-personal-narratives",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "status": "local_release_candidate",
-  "baseline_commit": "ba08fd6",
+  "baseline_commit": "c0b1251",
   "branch": "codex/continuity-container-v0.4.0",
   "contents": {
     "soul_core": 1,
@@ -21,13 +21,16 @@
     "raw_articles": 0,
     "source_identity_records": 0,
     "engineering_runtime_components": 13,
-    "engineering_test_modules": 11,
-    "conversation_space_reference": 1
+    "engineering_test_modules": 12,
+    "conversation_space_reference": 1,
+    "unified_voice_base_profiles": 1,
+    "controlled_expression_mode_bundles": 1,
+    "voice_package_bytes": 8452
   },
   "validation": {
-    "deterministic_tests_passed": 126,
+    "deterministic_tests_passed": 130,
     "engineering_e2e_cases": 4,
-    "behavioral_matrix_catalog_cases": 63,
+    "behavioral_matrix_catalog_cases": 67,
     "behavioral_matrix_executed_cases": 31,
     "soul_catalog_validation": "passed",
     "tool_catalog_validation": "passed",
@@ -53,15 +56,17 @@
     "installed_version": "0.4.1",
     "previous_installed_version": "0.4.0",
     "previous_version_backup_created": true,
-    "current_candidate_backup_created": true
+    "current_candidate_backup_created": false
   },
   "known_limits": [
     "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
     "The deterministic single-question validator blocks obvious composites; semantic truthfulness remains a model responsibility.",
     "Same-model fallback preserves permission stages but does not create independent model isolation.",
-    "Current topic Soul Reference bodies remain unchanged from 0.2.2; this release adds a persistent conversation-space layer without rewriting their value rules.",
+    "Current topic Soul Reference bodies remain unchanged from 0.2.2; this release adds the derived language package without rewriting their value rules.",
     "Interaction pacing constrains visible release depth but cannot statically prove that a host model followed semantic first-contact restraint.",
     "Frontstage release rules distinguish internal judgment updates from user-facing language, but semantic approval-tone and natural continuation still require model replay and human experience review.",
+    "The derived voice package can constrain loading and expose positive language rules, but it cannot statically prove that a model avoided GPT-like cadence or faithfully followed the unified voice.",
+    "The voice package is not a persona layer: it does not add case evidence, facts, author identity, signature phrases, or ordinary-mode action advice.",
     "Exact visible-response fidelity can only be verified when the host or tester provides the captured visible text.",
     "A new event_id isolates local records but does not erase prior messages from the same model context.",
     "The 82 curated source articles are represented by derived rules and aggregate hashes only; raw content remains in the local workbench and is not published.",

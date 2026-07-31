@@ -11,6 +11,7 @@ import validate_release_candidate
 import validate_soul_catalog
 import validate_tool_catalog
 import validate_topic_ledger
+import validate_voice_catalog
 import generate_runtime_templates
 
 
@@ -24,6 +25,7 @@ def main() -> int:
         ("release", validate_release_candidate.validate()),
         ("soul-catalog", validate_soul_catalog.validate()),
         ("tool-catalog", validate_tool_catalog.validate()),
+        ("voice-catalog", validate_voice_catalog.validate()),
         ("runtime-templates", generate_runtime_templates.check_templates()),
     ]
     if args.ledger:

@@ -80,6 +80,13 @@ class HostRuntimeTests(unittest.TestCase):
             self.assertTrue((self.ledger.path / "revisions.jsonl").exists())
             self.assertFalse((self.ledger.path / "responses.jsonl").exists())
             self.assertEqual(context["load_plan"]["references"], [])
+            self.assertEqual(
+                context["load_plan"]["voice"]["profile"], "unified_base"
+            )
+            self.assertEqual(
+                context["load_plan"]["voice"]["expression_mode"],
+                "encounter_restraint",
+            )
             return self.response(context["state"])
 
         result = run_turn(
@@ -93,6 +100,13 @@ class HostRuntimeTests(unittest.TestCase):
         self.assertEqual(events, ["pass_one", "pass_two"])
         self.assertTrue(result["pass_two_invoked"])
         self.assertEqual(result["response"]["continuation_mode"], "focus_statement")
+        self.assertEqual(result["response"]["voice_profile"], "unified_base")
+        self.assertEqual(result["response"]["expression_mode"], "encounter_restraint")
+        self.assertEqual(
+            result["response"]["voice_asset_ids"],
+            ["voice.unified-base", "voice.controlled-modes"],
+        )
+        self.assertEqual(len(result["response"]["voice_asset_hashes"]), 2)
         self.assertEqual(self.ledger.validate(), [])
 
     def test_new_reasoning_task_reopens_same_space_without_new_fact(self) -> None:
@@ -296,6 +310,10 @@ class HostRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(events, ["pass_one"])
         self.assertFalse(result["pass_two_invoked"])
+        self.assertEqual(result["response"]["voice_profile"], "none")
+        self.assertEqual(result["response"]["expression_mode"], "none")
+        self.assertEqual(result["response"]["voice_asset_ids"], [])
+        self.assertEqual(result["response"]["voice_asset_hashes"], [])
         self.assertEqual(self.ledger.validate(), [])
 
     def test_rejected_load_plan_blocks_pass_two_and_response(self) -> None:

@@ -181,6 +181,12 @@ people. Permit a small set of approved expression modes to change organization,
 pacing, and explanatory density, never evidence standards or authority
 boundaries.
 
+The detailed positive language rules live in
+[references/voice/base-voice.md](voice/base-voice.md). Load that derived package
+only for an ordinary second pass. It may improve entry, rhythm, certainty and
+closure, but it cannot add user-case evidence, author imitation, signature
+phrases, or action authority.
+
 Let precision include restraint. Enter through the contradiction or condition
 that changes the problem's meaning; do not lead with an exhaustive framework
 merely because one is available. Leave space when further prose would perform

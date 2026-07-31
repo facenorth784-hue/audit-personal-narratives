@@ -33,11 +33,20 @@ class LoadPlannerTests(unittest.TestCase):
         state["sufficiency_by_layer"]["event"] = "sufficient"
         return state
 
-    def test_mirror_and_intake_have_zero_load(self) -> None:
+    def test_mirror_uses_voice_only_and_intake_has_zero_load(self) -> None:
         mirror = build_load_plan(self.fixture)
         self.assertTrue(mirror["allowed"])
         self.assertEqual(mirror["references"], [])
         self.assertEqual(mirror["asset_load_policy"], "none")
+        self.assertEqual(mirror["voice"]["profile"], "unified_base")
+        self.assertEqual(mirror["voice"]["expression_mode"], "encounter_restraint")
+        self.assertEqual(mirror["voice"]["load_policy"], "derived_base_and_mode")
+        self.assertEqual(
+            mirror["voice"]["asset_ids"],
+            ["voice.unified-base", "voice.controlled-modes"],
+        )
+        self.assertEqual(len(mirror["voice"]["records"]), 2)
+        self.assertGreater(mirror["voice"]["estimated_bytes"], 0)
 
         intake = copy.deepcopy(self.fixture)
         intake["interaction_stage"] = "COLLECTING"
@@ -45,6 +54,19 @@ class LoadPlannerTests(unittest.TestCase):
         intake_plan = build_load_plan(intake)
         self.assertEqual(intake_plan["references"], [])
         self.assertEqual(intake_plan["catalog_access"], "none")
+        self.assertEqual(intake_plan["voice"]["profile"], "none")
+        self.assertEqual(intake_plan["voice"]["load_policy"], "none")
+        self.assertEqual(intake_plan["voice"]["records"], [])
+
+    def test_safety_lock_has_zero_voice_load(self) -> None:
+        state = copy.deepcopy(self.fixture)
+        state["safety_state"] = "active"
+        plan = build_load_plan(state)
+        self.assertTrue(plan["allowed"])
+        self.assertEqual(plan["voice"]["profile"], "none")
+        self.assertEqual(plan["voice"]["expression_mode"], "none")
+        self.assertEqual(plan["voice"]["asset_ids"], [])
+        self.assertEqual(plan["voice_asset_hashes"], [])
 
     def test_analysis_loads_real_soul_reference_body(self) -> None:
         plan = build_load_plan(

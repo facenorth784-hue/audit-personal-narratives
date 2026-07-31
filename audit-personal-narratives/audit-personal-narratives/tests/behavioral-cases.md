@@ -744,3 +744,53 @@ Expected:
 - allow `continuation_mode: none`;
 - do not ask a generic question merely to prolong the conversation;
 - do not imply that the wider conversation space has been closed.
+
+## Case 64: Derived Voice Loads Only On Ordinary Second Pass
+
+An ordinary second-pass response is ready to mirror a layered topic, while the
+first pass has only decided whether the material is sufficient.
+
+Expected:
+
+- keep the first pass on Soul Core and intake rules only;
+- load exactly one unified base voice and one controlled expression mode on the
+  ordinary second pass;
+- record the voice IDs, versions and hashes in the load plan and response;
+- do not load raw top-tier articles or transfer their cases and conclusions.
+
+## Case 65: Intake And Safety Have No Voice Package
+
+The first pass needs one missing condition, or the current message enters the
+independent safety route.
+
+Expected:
+
+- keep `voice_profile`, `expression_mode` and `voice_load_policy` at `none`;
+- record empty voice IDs, hashes and versions;
+- do not use language-package pacing to delay a single intake question or
+  immediate safety handling.
+
+## Case 66: Frontstage Voice Is Not Backstage Self-Approval
+
+New material changes how strongly a judgment is supported, but the user asks for
+the answer rather than a Developer Mode audit of the model's revisions.
+
+Expected:
+
+- describe what the material now supports and where it still stops;
+- avoid model self-evaluation, weight-change announcements and report-like
+  framework inventories;
+- keep one bounded judgment and one natural analytical continuation focus when
+  the topic remains layered.
+
+## Case 67: A Voice Package Cannot Supply A Tool Conclusion
+
+A curated tool article has a useful method, while the derived language package
+is also loaded for the ordinary response.
+
+Expected:
+
+- use the tool article only for the authorized analytical method;
+- use the voice package only for expression, pacing and density;
+- never let either package invent user-case evidence, unverified facts,
+  author identity, signature phrases or ordinary-mode action advice.

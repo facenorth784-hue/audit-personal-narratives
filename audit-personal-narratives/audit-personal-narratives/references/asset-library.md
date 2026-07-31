@@ -86,6 +86,12 @@ controlled expression modes. Extract reasoning progression, sentence rhythm,
 uncertainty language, competitive explanation, restraint, and closure. Do not
 copy signature phrases or simulate an author's identity.
 
+The promoted language package is stored separately under `references/voice/` and
+`assets/controlled-expression-modes.md`. It is a derived package, not a raw
+Asset. Normal runtime may load one base profile and one mode bundle during the
+ordinary second pass; it must record their IDs and hashes and must not load them
+during intake, safety, or unchanged-material routes.
+
 ## Physical Layout
 
 Keep stable approved content separate from the workbench inbox:

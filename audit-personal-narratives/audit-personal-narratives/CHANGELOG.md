@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 - 2026-08-01
+
+- Added a derived unified base voice and six controlled expression modes from
+  the approved top-tier articles. The package transfers language rules only;
+  it excludes raw text, source identity, article cases, signature phrases and
+  new product permissions.
+- Routed the language package to ordinary second-pass responses only. Intake,
+  safety, unchanged-material and first-pass responses remain zero-load, while
+  every ordinary response records the selected voice IDs, versions and hashes.
+- Added frontstage rules that enter through the decisive contradiction, release
+  one bounded judgment, keep the boundary visible and leave a natural next
+  focus without model self-approval or an exhaustive first-turn report.
+- Added voice-catalog validation, runtime contract checks, positive language
+  regressions and release-leakage checks. The installed stable Skill remains
+  unchanged until this candidate is explicitly installed.
+
 ## 0.4.0 - 2026-07-31
 
 - Reframed the runtime conversation as a persistent narrative space with

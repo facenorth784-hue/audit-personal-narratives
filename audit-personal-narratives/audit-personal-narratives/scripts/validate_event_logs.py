@@ -132,6 +132,17 @@ CANDIDATE_STATUSES = {
     "promoted",
     "rolled_back",
 }
+VOICE_PROFILES = {"none", "unified_base"}
+EXPRESSION_MODES = {
+    "none",
+    "premise_reversal",
+    "structural_rights_audit",
+    "long_horizon_reframe",
+    "material_consequence_trace",
+    "method_proportionality_audit",
+    "encounter_restraint",
+}
+VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
 
 
 def _version_at_least(value: object, minimum: tuple[int, int, int]) -> bool:
@@ -195,7 +206,71 @@ def _validate_routing(
     if safety_state in {"safety_check_pending", "active", "waiting_for_explicit_reentry"}:
         for field in ("catalog_access", "reference_access", "asset_load_policy"):
             if routing.get(field) != "none":
-                errors.append(f"{prefix}: pending safety requires {field} none")
+                    errors.append(f"{prefix}: pending safety requires {field} none")
+
+
+def _validate_voice_fields(
+    record: dict[str, Any],
+    prefix: str,
+    errors: list[str],
+    *,
+    require_for_current_version: bool,
+) -> None:
+    fields = {
+        "voice_profile",
+        "expression_mode",
+        "voice_load_policy",
+        "voice_asset_ids",
+        "voice_asset_hashes",
+        "voice_versions",
+    }
+    present = fields & set(record)
+    if not present and not require_for_current_version:
+        return
+    missing = sorted(fields - set(record))
+    if missing:
+        errors.append(f"{prefix}: voice fields missing {missing}")
+        return
+    profile = record.get("voice_profile")
+    mode = record.get("expression_mode")
+    policy = record.get("voice_load_policy")
+    if profile not in VOICE_PROFILES:
+        errors.append(f"{prefix}: invalid voice_profile")
+    if mode not in EXPRESSION_MODES:
+        errors.append(f"{prefix}: invalid expression_mode")
+    if policy not in VOICE_LOAD_POLICIES:
+        errors.append(f"{prefix}: invalid voice_load_policy")
+    ids = record.get("voice_asset_ids")
+    if not isinstance(ids, list) or any(not _is_nonempty_string(value) for value in ids):
+        errors.append(f"{prefix}: voice_asset_ids must be a string list")
+    hashes = record.get("voice_asset_hashes")
+    if not isinstance(hashes, list) or any(
+        not isinstance(value, str) or not SHA256_RE.fullmatch(value) for value in hashes
+    ):
+        errors.append(f"{prefix}: voice_asset_hashes must contain lowercase SHA-256 strings")
+    versions = record.get("voice_versions")
+    if not isinstance(versions, dict) or any(
+        not _is_nonempty_string(key) or not _is_nonempty_string(value)
+        for key, value in versions.items()
+    ):
+        errors.append(f"{prefix}: voice_versions must map string IDs to versions")
+    if profile == "none":
+        if mode != "none" or policy != "none" or ids or hashes or versions:
+            errors.append(f"{prefix}: voice_profile none requires zero voice loading")
+    elif profile == "unified_base":
+        if mode == "none":
+            errors.append(f"{prefix}: unified_base requires an expression_mode")
+        if policy != "derived_base_and_mode":
+            errors.append(f"{prefix}: unified_base requires derived_base_and_mode")
+        if (
+            not isinstance(ids, list)
+            or not isinstance(hashes, list)
+            or not isinstance(versions, dict)
+            or len(ids) != 2
+            or len(hashes) != 2
+            or len(versions) != 2
+        ):
+            errors.append(f"{prefix}: unified_base requires one base and one mode package")
 
 
 def validate_record(
@@ -427,6 +502,13 @@ def validate_record(
             errors.append(f"{prefix}: invalid continuation_mode")
         if continuation_mode == "question" and interaction_route == "HOLD":
             errors.append(f"{prefix}: HOLD cannot expose question continuation")
+
+        _validate_voice_fields(
+            record,
+            prefix,
+            errors,
+            require_for_current_version=is_032 and _version_at_least(record.get("skill_version"), (0, 5, 0)),
+        )
 
         reference_versions = record.get("reference_versions")
         if not isinstance(reference_versions, dict) or any(
