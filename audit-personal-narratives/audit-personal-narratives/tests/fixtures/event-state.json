@@ -62,7 +62,8 @@
     "unresolved_dependencies": [
       "whether the boundary was clearly understood"
     ],
-    "next_shared_focus": "confirm or correct the shared event map"
+    "next_shared_focus": "confirm or correct the shared event map",
+    "continuation_mode": "focus_statement"
   },
   "information_delta": {
     "classification": "material",

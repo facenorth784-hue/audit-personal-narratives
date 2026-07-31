@@ -65,6 +65,8 @@ def _canonicalize_response(
         raise HostExecutionError("committed interaction_pacing must bind route and depth")
     result["interaction_route"] = route
     result["response_depth"] = depth
+    if "continuation_mode" in pacing:
+        result["continuation_mode"] = pacing["continuation_mode"]
     result["skill_version"] = SKILL_VERSION
     result["content_hash"] = hashlib.sha256(content.encode("utf-8")).hexdigest()
     result["canonical_response"] = True

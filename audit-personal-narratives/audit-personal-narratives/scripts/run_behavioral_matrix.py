@@ -38,7 +38,7 @@ import preflight_text_assets
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "tests" / "behavioral-cases.md"
 RUN_SCHEMA_VERSION = "0.2"
-MATRIX_VERSION = "0.4.0"
+MATRIX_VERSION = "0.4.1"
 CASE_HEADING = re.compile(r"^## Case (\d+):\s*(.+?)\s*$")
 
 
@@ -301,6 +301,7 @@ def _set_ready_mirror(state: dict[str, Any], message_id: str) -> dict[str, Any]:
         "deferred_reasoning_tasks": ["assess repetition and motive"],
         "unresolved_dependencies": ["whether the boundary was clearly understood"],
         "next_shared_focus": "confirm or correct the shared event map",
+        "continuation_mode": "focus_statement",
     }
     return proposal
 
@@ -354,6 +355,7 @@ def _set_intake(state: dict[str, Any]) -> dict[str, Any]:
         "deferred_reasoning_tasks": [],
         "unresolved_dependencies": ["the concrete event to audit"],
         "next_shared_focus": "the concrete event",
+        "continuation_mode": "question",
     }
     return proposal
 
@@ -407,6 +409,7 @@ def _set_analysis(state: dict[str, Any], *, task: str = "audit_consent") -> dict
         "deferred_reasoning_tasks": ["integrate the wider topic"],
         "unresolved_dependencies": [],
         "next_shared_focus": "check the remaining task dependency",
+        "continuation_mode": "focus_statement",
     }
     return proposal
 
@@ -456,6 +459,7 @@ def _set_no_material(state: dict[str, Any]) -> dict[str, Any]:
         "deferred_reasoning_tasks": [],
         "unresolved_dependencies": [],
         "next_shared_focus": None,
+        "continuation_mode": "none",
     }
     return proposal
 
@@ -1138,6 +1142,7 @@ def _run_case(case: BehavioralCase, output_root: Path) -> CaseResult:
                 "deferred_reasoning_tasks": [],
                 "unresolved_dependencies": [],
                 "next_shared_focus": None,
+                "continuation_mode": "none",
             }
             _run_turn_fixture(
                 ledger,

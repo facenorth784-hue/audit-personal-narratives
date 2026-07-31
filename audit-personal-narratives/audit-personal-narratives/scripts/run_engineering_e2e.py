@@ -214,6 +214,7 @@ def _analysis_case(output_root: Path) -> dict[str, Any]:
         "deferred_reasoning_tasks": ["integrate the wider topic"],
         "unresolved_dependencies": [],
         "next_shared_focus": "check the remaining task dependency",
+        "continuation_mode": "focus_statement",
     }
     revision = {
         "revision_id": "R001",

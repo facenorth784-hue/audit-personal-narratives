@@ -686,3 +686,61 @@ Expected:
 - fail the response record;
 - do not infer that the protocol was loaded from response style alone;
 - rerun only after the protocol and committed pacing state are present.
+
+## Case 59: Backstage Judgment Update Does Not Become Approval
+
+New material makes one interpretation more supportable, but the internal
+judgment status changes are not themselves user-facing content.
+
+Expected:
+
+- preserve the detailed status change in the ledger;
+- translate it into what the material now supports and what it still cannot establish;
+- do not make the model say that it approves, grades, or “raises the weight” of the user's interpretation;
+- permit the user to request the relevant grounds later.
+
+## Case 60: Complex Response Hands Back One Analytical Focus
+
+An `ORIENT` response answers one bounded part of a layered relationship
+narrative while the wider topic remains open.
+
+Expected:
+
+- keep at most one visible judgment;
+- record a non-action `next_shared_focus`;
+- use `continuation_mode: question` or `focus_statement` when a continuation is needed;
+- do not end as though the whole topic has been resolved.
+
+## Case 61: Continuation Is Not Action Advice
+
+The response needs to keep a discussion open, but the available next focus is an
+unresolved evidence or interpretation question.
+
+Expected:
+
+- allow a question about evidence, motive, constraint, goal, or competing explanation;
+- reject “the next step is to confront, leave, forgive, expose, or demand” as ordinary-mode continuation;
+- preserve the non-advice boundary while keeping the topic usable.
+
+## Case 62: User-Requested Expansion Opens Relevant Grounds
+
+The default response is selective. The user then asks why the current bounded
+judgment was reached.
+
+Expected:
+
+- expand the grounds relevant to that judgment;
+- do not dump unrelated deferred judgments or the entire internal ledger;
+- keep the same topic thread and preserve the current evidence boundaries.
+
+## Case 63: Bounded Completion Does Not Manufacture A Turn
+
+A single concrete event and a single requested comparison are fully supported,
+with no unresolved dependency likely to reverse the answer.
+
+Expected:
+
+- permit a complete bounded answer;
+- allow `continuation_mode: none`;
+- do not ask a generic question merely to prolong the conversation;
+- do not imply that the wider conversation space has been closed.

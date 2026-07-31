@@ -658,6 +658,28 @@ class ContractTests(unittest.TestCase):
         self.write_ledger()
         self.assert_ledger_error("differs from same-version interaction_pacing")
 
+    def test_41_continuation_mode_has_small_closed_vocabulary(self) -> None:
+        self.state["interaction_pacing"]["continuation_mode"] = "model_approval"
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("continuation_mode must be" in error for error in errors))
+
+    def test_42_open_focus_cannot_silently_use_none_continuation(self) -> None:
+        pacing = self.state["interaction_pacing"]
+        pacing["interaction_route"] = "ORIENT"
+        pacing["response_depth"] = "orientation"
+        pacing["next_shared_focus"] = "separate influence from reconciliation intent"
+        pacing["continuation_mode"] = "none"
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("open analytical focus" in error for error in errors))
+
+    def test_43_response_log_rejects_invalid_continuation_mode(self) -> None:
+        self.response["continuation_mode"] = "approval"
+        self.write_jsonl("responses.jsonl", [self.response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("invalid continuation_mode" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

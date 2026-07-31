@@ -20,6 +20,26 @@ The first contact should let the user see that the product has entered the
 actual problem without closing the problem before the user has participated in
 forming its map.
 
+## Frontstage Release And Backstage Ledger
+
+The internal ledger may be more detailed than the answer shown to the user.
+It may contain judgment revisions, evidence-status changes, deferred reasoning
+tasks, competing explanations, and reasons for changing confidence. Ordinary
+user-facing prose should not narrate that bookkeeping as if the model were
+approving or grading the user's interpretation.
+
+Translate internal updates into evidence-led language: say what the current
+material makes more or less supportable, what remains outside the evidence, and
+which distinction is still open. Avoid self-approval and process telemetry such
+as “我认可你的判断”“我把判断上调了” or “证据权重上涨”, except when the user
+explicitly asks for a Developer Mode diagnosis or the phrase is being quoted.
+
+Default release is selective rather than artificially short. For a layered
+first contact, release the central tension, one bounded judgment, its immediate
+ground or boundary, and one usable continuation point. Keep adjacent judgments
+in the ledger until the user asks to open them or the route authorizes them.
+Do not use a fixed word count as a substitute for this semantic release rule.
+
 This protocol is a derived operating and expression rule. It contains no facts
 about a user's case, does not imitate an article author, and cannot change
 evidence standards, safety authority, ordinary-mode non-advice, or user
@@ -197,6 +217,9 @@ Apply the following moves derived from approved top-tier sources:
 - release analysis in the order the shared inquiry can use it;
 - let the next turn grow from the present judgment rather than append a
   questionnaire;
+- translate internal judgment updates into material-led language rather than
+  model-approval language;
+- leave one natural analytical handoff when the wider topic remains open;
 - stop when further prose would display completeness rather than improve
   understanding.
 
@@ -221,6 +244,7 @@ interaction_pacing:
   deferred_reasoning_tasks: []
   unresolved_dependencies: []
   next_shared_focus:
+  continuation_mode: question | focus_statement | none
 ```
 
 This additive record is required for new Skill runs but optional when replaying
@@ -229,8 +253,11 @@ not rewrite historical ledgers to add it.
 
 `next_shared_focus` names the next analytical uncertainty, distinction, or
 piece of the shared map. It must not become disguised ordinary-mode advice.
+`continuation_mode` records whether the current response hands that focus back
+as one analytical question, a focus statement, or no ordinary continuation.
 Prefer language such as “the remaining issue is whether the earlier commitment
-was conditional” over “the user should now confront the other party.”
+was conditional” over “the user should now confront the other party.” A complex
+topic may remain open even when the current bounded task has been answered.
 
 ## Ledger Isolation And Context Isolation
 

@@ -46,6 +46,9 @@ state pending. Clear danger moves to `active`.
 Version `0.3.2` extends the backward-compatible `interaction_pacing` object for new
 event states. Historical `0.2` ledgers may omit it; new runs must include it.
 Validators check the object whenever present and must not rewrite old ledgers.
+Skill `0.4.1` adds the optional-compatible `continuation_mode` field to new
+records so the host can distinguish an analytical handoff from a bounded answer
+with no ordinary continuation.
 
 ```json
 {
@@ -60,7 +63,8 @@ Validators check the object whenever present and must not rewrite old ledgers.
   "visible_judgment_ids": ["J001"],
   "deferred_reasoning_tasks": ["compare the remaining competing accounts"],
   "unresolved_dependencies": [],
-  "next_shared_focus": "one natural continuation point"
+  "next_shared_focus": "one natural continuation point",
+  "continuation_mode": "focus_statement"
 }
 ```
 
@@ -80,6 +84,12 @@ to the committed state. If `explicit_one_shot_request` is true,
 `one_shot_basis.source_message_id` must resolve to `messages.jsonl` and
 `source_quote` must be an exact substring of that message. The boolean records
 an explicit interaction request, not merely a narrow question.
+
+`continuation_mode` is one of `question`, `focus_statement`, or `none`. For a
+new complex `ORIENT`, `MIRROR`, or `FOCUS` turn with a non-null
+`next_shared_focus`, `none` is allowed only for an explicit one-shot request or
+a genuinely bounded task. `question` and `focus_statement` must name an
+analytical focus, not an action the user should take.
 
 `SYNTHESIZE` additionally requires `topic_map_maturity: SYNTHESIS_READY` and
 `task_sufficiency: integration_sufficient`. An explicit one-shot request never

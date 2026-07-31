@@ -356,6 +356,7 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                         "one_shot_basis",
                         "visible_judgment_ids",
                         "deferred_reasoning_tasks",
+                        "continuation_mode",
                     }
                 )
             missing_pacing = sorted(pacing_required - set(pacing))
@@ -471,6 +472,30 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                 errors.append(
                     "interaction_pacing.next_shared_focus must be a string or null"
                 )
+            continuation_mode = pacing.get("continuation_mode")
+            if protocol_version is not None and continuation_mode not in {
+                "question",
+                "focus_statement",
+                "none",
+            }:
+                errors.append(
+                    "interaction_pacing.continuation_mode must be question, "
+                    "focus_statement, or none"
+                )
+            if protocol_version is not None and continuation_mode == "question":
+                if interaction_route != "CLARIFY" and next_focus is None:
+                    errors.append(
+                        "analytical question continuation requires next_shared_focus"
+                    )
+            if protocol_version is not None and continuation_mode == "none":
+                if (
+                    interaction_route in {"ORIENT", "MIRROR", "FOCUS"}
+                    and next_focus is not None
+                    and not pacing.get("explicit_one_shot_request")
+                ):
+                    errors.append(
+                        "open analytical focus requires a continuation_mode"
+                    )
 
             information_state = (
                 intake.get("information_state") if isinstance(intake, dict) else None

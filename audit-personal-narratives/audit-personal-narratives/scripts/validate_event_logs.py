@@ -418,6 +418,15 @@ def validate_record(
             errors.append(
                 f"{prefix}: Skill 0.3.2+ response requires interaction_route and response_depth"
             )
+        continuation_mode = record.get("continuation_mode")
+        if continuation_mode is not None and continuation_mode not in {
+            "question",
+            "focus_statement",
+            "none",
+        }:
+            errors.append(f"{prefix}: invalid continuation_mode")
+        if continuation_mode == "question" and interaction_route == "HOLD":
+            errors.append(f"{prefix}: HOLD cannot expose question continuation")
 
         reference_versions = record.get("reference_versions")
         if not isinstance(reference_versions, dict) or any(

@@ -1,8 +1,8 @@
 {
   "record_type": "release_candidate_manifest",
-  "schema_version": "0.4.0",
+  "schema_version": "0.4.1",
   "skill": "audit-personal-narratives",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "status": "local_release_candidate",
   "baseline_commit": "ba08fd6",
   "branch": "codex/continuity-container-v0.4.0",
@@ -25,9 +25,9 @@
     "conversation_space_reference": 1
   },
   "validation": {
-    "deterministic_tests_passed": 122,
+    "deterministic_tests_passed": 126,
     "engineering_e2e_cases": 4,
-    "behavioral_matrix_catalog_cases": 58,
+    "behavioral_matrix_catalog_cases": 63,
     "behavioral_matrix_executed_cases": 31,
     "soul_catalog_validation": "passed",
     "tool_catalog_validation": "passed",
@@ -41,7 +41,7 @@
   "forward_testing": {
     "inherited_0_3_0_clean_agents": 0,
     "interaction_pacing_clean_agents": 0,
-    "interaction_pacing_cases_pending": 16,
+    "interaction_pacing_cases_pending": 21,
     "status": "pending_clean_agent_and_product_owner_experience_review"
   },
   "release_gate": {
@@ -53,7 +53,7 @@
     "installed_version": "0.4.0",
     "previous_installed_version": "0.3.3",
     "previous_version_backup_created": true,
-    "current_candidate_backup_created": true
+    "current_candidate_backup_created": false
   },
   "known_limits": [
     "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
@@ -61,6 +61,7 @@
     "Same-model fallback preserves permission stages but does not create independent model isolation.",
     "Current topic Soul Reference bodies remain unchanged from 0.2.2; this release adds a persistent conversation-space layer without rewriting their value rules.",
     "Interaction pacing constrains visible release depth but cannot statically prove that a host model followed semantic first-contact restraint.",
+    "Frontstage release rules distinguish internal judgment updates from user-facing language, but semantic approval-tone and natural continuation still require model replay and human experience review.",
     "Exact visible-response fidelity can only be verified when the host or tester provides the captured visible text.",
     "A new event_id isolates local records but does not erase prior messages from the same model context.",
     "The 82 curated source articles are represented by derived rules and aggregate hashes only; raw content remains in the local workbench and is not published.",

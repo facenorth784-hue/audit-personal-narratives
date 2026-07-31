@@ -92,6 +92,7 @@ class HostRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(events, ["pass_one", "pass_two"])
         self.assertTrue(result["pass_two_invoked"])
+        self.assertEqual(result["response"]["continuation_mode"], "focus_statement")
         self.assertEqual(self.ledger.validate(), [])
 
     def test_new_reasoning_task_reopens_same_space_without_new_fact(self) -> None:

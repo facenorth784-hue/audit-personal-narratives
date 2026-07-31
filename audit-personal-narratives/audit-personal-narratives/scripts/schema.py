@@ -8,7 +8,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
-SKILL_VERSION = "0.4.0"
+SKILL_VERSION = "0.4.1"
 SOUL_CORE_VERSION = "0.2.2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMPOUND_QUESTION_RE = re.compile(
@@ -158,6 +158,7 @@ def default_interaction_pacing() -> dict[str, Any]:
         "deferred_reasoning_tasks": [],
         "unresolved_dependencies": [],
         "next_shared_focus": None,
+        "continuation_mode": "question",
     }
 
 

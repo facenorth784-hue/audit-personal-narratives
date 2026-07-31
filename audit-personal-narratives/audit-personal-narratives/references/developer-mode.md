@@ -55,6 +55,12 @@ When one message mixes topic material and product feedback, segment it and route
 
 In Developer Mode, expose concise diagnostics rather than private chain-of-thought: current mode and Skill version, input classification, information delta, affected judgment layers, safety state, routing/load decision, and candidate status. Keep ordinary user responses at `diagnostic_visibility: standard`.
 
+When reviewing an ordinary answer, diagnose frontstage release separately from
+backstage reasoning. Record whether internal judgment updates leaked into
+approval or process language, whether the answer released more than the route
+allowed, and whether a non-action `next_shared_focus` was handed back. Do not
+turn these observations into a stable rule change in the same exploration turn.
+
 Accept explicit natural-language transitions such as:
 
 ```text
@@ -93,6 +99,7 @@ Include:
 - interaction experience observations;
 - system successes and failures;
 - mode and routing issues;
+- frontstage release, backstage leakage, and continuation quality;
 - candidate insights and counterexamples;
 - proposed product changes;
 - candidate tests;

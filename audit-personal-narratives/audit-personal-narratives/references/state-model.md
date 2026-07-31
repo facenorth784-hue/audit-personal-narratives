@@ -50,6 +50,7 @@ interaction_pacing:
   deferred_reasoning_tasks: []
   unresolved_dependencies: []
   next_shared_focus: string | null
+  continuation_mode: question | focus_statement | none
 ```
 
 The information state answers whether the current task can proceed. Interaction
@@ -247,7 +248,10 @@ Store unresolved conditions that affect the wider topic in
 `unresolved_dependencies` even when they do not block the current bounded task.
 Use `next_shared_focus` to preserve one natural analytical continuation point
 without turning the response into a questionnaire or an instruction about what
-the user should do.
+the user should do. `continuation_mode` records whether that point is handed
+back as one analytical question, a focus statement, or no ordinary continuation.
+It does not authorize action advice and does not mean that the wider topic is
+closed when the current task is answered.
 
 For every topic state and append-only message/response record, store a `safety_retention` or `safety_sensitive` marker. A safety trace uses `trace_policy: complete_local`, `developer_mode_access: explicit_only`, and `cross_topic_reuse: false`. A normal trace uses the same complete local policy with `developer_mode_access: normal`; it never inherits safety content from another topic.
 
