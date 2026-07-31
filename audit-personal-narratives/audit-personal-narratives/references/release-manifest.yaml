@@ -50,8 +50,8 @@
     "public_visibility_decided": "existing_repository_setting",
     "license_decided": false,
     "replace_installed_stable_authorized": true,
-    "installed_version": "0.3.3",
-    "previous_installed_version": "0.3.2",
+    "installed_version": "0.4.0",
+    "previous_installed_version": "0.3.3",
     "previous_version_backup_created": true,
     "current_candidate_backup_created": true
   },
