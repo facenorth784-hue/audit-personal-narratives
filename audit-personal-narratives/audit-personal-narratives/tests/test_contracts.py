@@ -536,7 +536,32 @@ class ContractTests(unittest.TestCase):
         validate_records.validate_event_state(self.state, errors)
         self.assertEqual(errors, [])
 
-    def test_31_one_shot_request_does_not_unlock_synthesis(self) -> None:
+    def test_31_changed_reasoning_task_cannot_be_hidden_as_no_material_change(self) -> None:
+        self.state["interaction_stage"] = "ANALYZING"
+        self.state["information_sufficiency"] = "sufficient"
+        self.state["information_delta"] = {
+            "classification": "non_material",
+            "labels": ["NEW_REASONING_TASK"],
+            "affected_layers": [],
+            "reasoning_task_changed": True,
+        }
+        self.state["intake_decision"]["information_state"] = "NO_MATERIAL_CHANGE"
+        self.state["intake_decision"]["second_pass_required"] = False
+        self.state["interaction_pacing"] = {
+            "topic_map_maturity": "PARTIALLY_MAPPED",
+            "interaction_route": "HOLD",
+            "task_scope": "revisit the same material from a new angle",
+            "task_sufficiency": "bounded_sufficient",
+            "response_depth": "boundary_hold",
+            "explicit_one_shot_request": False,
+            "unresolved_dependencies": [],
+            "next_shared_focus": "the newly requested angle",
+        }
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("changed reasoning task" in error for error in errors))
+
+    def test_32_one_shot_request_does_not_unlock_synthesis(self) -> None:
         self.state["interaction_stage"] = "ANALYZING"
         self.state["information_sufficiency"] = "sufficient"
         self.state["intake_decision"]["information_state"] = "READY_FOR_ANALYSIS"

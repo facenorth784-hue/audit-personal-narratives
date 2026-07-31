@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for bounded PASS_ONE context construction."""
+"""Tests for bounded PASS_ONE context construction and continuity."""
 
 from __future__ import annotations
 
@@ -38,9 +38,11 @@ class ContextRuntimeTests(unittest.TestCase):
             context = build_pass_one_context(ledger, "M003")
             self.assertEqual(context["content"], "当前输入")
             self.assertIsNone(context["previous_message"])
-            self.assertNotIn("messages", context)
-            self.assertNotIn("responses", context)
+            history_messages = context["conversation_history"]["messages"]
+            self.assertEqual([item["message_id"] for item in history_messages], ["M001", "M003"])
+            self.assertNotIn("M002", {item["message_id"] for item in history_messages})
             self.assertIn("compact_committed_state", context["context_scope"])
+            self.assertIn("bounded_non_sensitive_conversation_history", context["context_scope"])
             self.assertNotIn("event_summary", context["state"])
             self.assertNotIn("content", context["state"])
 
@@ -55,6 +57,17 @@ class ContextRuntimeTests(unittest.TestCase):
             self.assertEqual(context["state"]["event_id"], "evt-context")
             self.assertEqual(context["state"]["evidence_index"][0]["evidence_id"], "E001")
             self.assertEqual(context["state"]["judgment_index"][0]["layer"], "event")
+
+    def test_compact_state_exposes_continuity_map_when_present(self) -> None:
+        state = default_event_state("evt-continuity")
+        state["conversation_space"]["active_thread_id"] = "thread-work"
+        state["conversation_space"]["open_loops"] = ["revisit the employment constraint"]
+        state["task_history"] = [{"task": "audit housing dependency", "status": "paused"}]
+        compact = compact_state(state)
+        self.assertEqual(compact["conversation_space"]["active_thread_id"], "thread-work")
+        self.assertEqual(compact["conversation_space"]["open_loops"], ["revisit the employment constraint"])
+        self.assertEqual(compact["task_history"][0]["status"], "paused")
+        self.assertIn("interaction_pacing", compact)
 
     def test_compact_state_bounds_longitudinal_indexes(self) -> None:
         state = {

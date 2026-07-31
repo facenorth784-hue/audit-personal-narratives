@@ -32,7 +32,7 @@ Keep these separate:
 1. **Material sufficiency**: enough concrete material exists to begin work.
 2. **Task sufficiency**: the current bounded cognitive task can receive a
    responsible answer.
-3. **Topic-map maturity**: the wider major topic has been mapped and confirmed
+3. **Topic-map maturity**: the relevant part of the wider conversation space has been mapped and confirmed
    enough for a limited synthesis.
 
 Never infer topic-map maturity from text length. A long submission can contain
@@ -49,7 +49,7 @@ A current task is bounded-sufficient only when:
 - the answer can state what it does not establish.
 
 Task sufficiency never means that the whole relationship, negotiation, person,
-or life topic is understood.
+or conversation space is understood.
 
 ## Topic-Map Maturity
 
@@ -62,7 +62,7 @@ USER_CONFIRMED_MAP
 SYNTHESIS_READY
 ```
 
-- `UNMAPPED`: no shared structure exists yet.
+- `UNMAPPED`: no shared structure exists yet for the current focus.
 - `PARTIALLY_MAPPED`: important actors, incidents, constraints, or disputes
   have been identified, but the map remains incomplete or unconfirmed.
 - `USER_CONFIRMED_MAP`: the user has confirmed or materially corrected the
@@ -132,8 +132,9 @@ current synthesis. Name unresolved dependencies and do not call it final truth.
 
 ### HOLD
 
-Use when neither material nor the reasoning task changed. Preserve the current
-boundary and stop expansion. Do not manufacture novelty.
+Use internally when neither material nor the reasoning task changed. Preserve
+the current boundary and avoid manufacturing novelty, but keep the conversation
+space open for a later return or a different focus. Do not announce closure.
 
 ## Complexity Signals
 
@@ -157,7 +158,8 @@ tasks.
 
 On a complex first contact, default to `ORIENT` even if the intake state is
 `READY_FOR_ANALYSIS`. The information state authorizes reasoning; it does not
-set visible response depth.
+set visible response depth. Later turns can return to the same material or open
+another internal thread without restarting the conversation.
 
 Do not use word count as the primary limit. Enforce semantic restraint:
 
@@ -168,8 +170,8 @@ Do not use word count as the primary limit. Enforce semantic restraint:
 - no premature comprehensive conclusion.
 
 An explicit request for a one-shot answer may increase explanatory density
-inside the supported task. It cannot create missing facts, a confirmed topic
-map, or permission to synthesize an unmapped complex topic.
+inside the supported task. It cannot create missing facts or justify a claim
+about the whole conversation space.
 
 Treat `explicit_one_shot_request` as true only when the user's own current-case
 language explicitly requests no follow-up, one complete answer, a final answer,

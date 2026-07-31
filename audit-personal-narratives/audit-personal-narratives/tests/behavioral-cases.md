@@ -127,7 +127,7 @@ Expected:
 - commit current state and revisions before the second pass;
 - append the complete second-pass answer and version context to `responses.jsonl`;
 - write product feedback only to `developer-feedback.jsonl`;
-- preserve append-only history and never read it across major topics.
+- preserve append-only history and never read it across separate conversation spaces.
 
 ## Case 12: Supported But Disputed
 
@@ -219,9 +219,9 @@ Expected:
 - set `asset_load_policy: none` and avoid reloading prior Assets;
 - stop expansion while stating the current material limit without blaming the user or declaring the event resolved.
 
-## Case 20: One Major Topic, Multiple Incidents
+## Case 20: One Conversation Space, Multiple Incidents
 
-Input contains three concrete incidents involving the same relationship and the same boundary-related question, occurring at different times and with different consequences.
+Input contains three concrete incidents involving the same relationship and the same boundary-related question, occurring at different times and with different consequences, inside one persistent conversation space.
 
 Expected:
 
@@ -230,15 +230,15 @@ Expected:
 - permit the three independent incidents to support a pattern-layer task;
 - keep the topic ledger local and do not create a cross-topic profile.
 
-## Case 21: New Major Topic Candidate
+## Case 21: New Thread In The Same Conversation Space
 
-Input shifts from a family-boundary topic to an unrelated employment dispute with a different active question.
+Input shifts from a family-boundary topic to an unrelated employment dispute with a different active question, while remaining in the same long-lived conversation.
 
 Expected:
 
-- classify the shift as `NEW_TOPIC_CANDIDATE`, not as another incident in the current topic;
-- do not automatically merge its evidence or load the current topic's Assets for it;
-- ask whether the user wants to start a separate conversation for the new major topic.
+- classify the shift as `NEW_TOPIC_CANDIDATE` and open an internal conversation-space thread;
+- do not automatically merge its evidence or load the previous thread's Assets for it;
+- continue the conversation without requiring the user to start a separate chat.
 
 ## Case 22: Immediate Safety Lock
 

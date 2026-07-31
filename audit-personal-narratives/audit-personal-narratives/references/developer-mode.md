@@ -72,7 +72,7 @@ When intent is ambiguous, ask whether the statement belongs to the current topic
 
 1. Select or create one topic dossier.
 2. Record the exploration objective and current Skill version.
-3. Run one major-topic exploration without changing stable rules mid-session.
+3. Run one conversation-space exploration without changing stable rules mid-session.
 4. Capture topic state, interaction experience, and system diagnosis separately.
 5. End or pause the topic exploration before beginning product review.
 6. Generate a retrospective package.

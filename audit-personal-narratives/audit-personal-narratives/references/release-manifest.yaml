@@ -1,11 +1,11 @@
 {
   "record_type": "release_candidate_manifest",
-  "schema_version": "0.3.3",
+  "schema_version": "0.4.0",
   "skill": "audit-personal-narratives",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "status": "local_release_candidate",
-  "baseline_commit": "f74f04b",
-  "branch": "codex/audit-personal-narratives-v0.3.3",
+  "baseline_commit": "ba08fd6",
+  "branch": "codex/continuity-container-v0.4.0",
   "contents": {
     "soul_core": 1,
     "soul_references": 5,
@@ -21,10 +21,11 @@
     "raw_articles": 0,
     "source_identity_records": 0,
     "engineering_runtime_components": 13,
-    "engineering_test_modules": 11
+    "engineering_test_modules": 11,
+    "conversation_space_reference": 1
   },
   "validation": {
-    "deterministic_tests_passed": 119,
+    "deterministic_tests_passed": 122,
     "engineering_e2e_cases": 4,
     "behavioral_matrix_catalog_cases": 58,
     "behavioral_matrix_executed_cases": 31,
@@ -58,7 +59,7 @@
     "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
     "The deterministic single-question validator blocks obvious composites; semantic truthfulness remains a model responsibility.",
     "Same-model fallback preserves permission stages but does not create independent model isolation.",
-    "Current topic Soul Reference bodies remain unchanged from 0.2.2; this release adds a cross-topic encounter protocol without rewriting their value rules.",
+    "Current topic Soul Reference bodies remain unchanged from 0.2.2; this release adds a persistent conversation-space layer without rewriting their value rules.",
     "Interaction pacing constrains visible release depth but cannot statically prove that a host model followed semantic first-contact restraint.",
     "Exact visible-response fidelity can only be verified when the host or tester provides the captured visible text.",
     "A new event_id isolates local records but does not erase prior messages from the same model context.",

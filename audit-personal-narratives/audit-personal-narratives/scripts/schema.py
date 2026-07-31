@@ -8,7 +8,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
-SKILL_VERSION = "0.3.3"
+SKILL_VERSION = "0.4.0"
 SOUL_CORE_VERSION = "0.2.2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMPOUND_QUESTION_RE = re.compile(
@@ -133,9 +133,9 @@ def default_intake_decision() -> dict[str, Any]:
         "active_reasoning_task": None,
         "information_state": "NEEDS_ONE_QUESTION",
         "material_delta": "initial",
-        "key_missing_condition": "a concrete event or question",
-        "single_question": "你想先厘清哪一个具体事件？",
-        "question_slot": "topic",
+        "key_missing_condition": "a current focus",
+        "single_question": "你现在最想先看清哪一部分？",
+        "question_slot": "focus",
         "second_pass_required": False,
         "second_pass_load_profile": "none",
         "model_tier": "fast_low_cost",
@@ -149,7 +149,7 @@ def default_interaction_pacing() -> dict[str, Any]:
         "protocol_version": "0.1.0",
         "topic_map_maturity": "UNMAPPED",
         "interaction_route": "CLARIFY",
-        "task_scope": "identify the first concrete event or question",
+        "task_scope": "identify the current focus",
         "task_sufficiency": "insufficient",
         "response_depth": "question_only",
         "explicit_one_shot_request": False,
@@ -161,6 +161,15 @@ def default_interaction_pacing() -> dict[str, Any]:
     }
 
 
+def default_conversation_space() -> dict[str, Any]:
+    """Return the light-weight continuity map for a long-lived conversation."""
+    return {
+        "active_thread_id": None,
+        "threads": [],
+        "open_loops": [],
+    }
+
+
 def default_event_state(event_id: str = "evt_replace_me") -> dict[str, Any]:
     """Build a valid, zero-evidence event state for a fresh ledger."""
     return {
@@ -169,6 +178,8 @@ def default_event_state(event_id: str = "evt_replace_me") -> dict[str, Any]:
         "event_id": event_id,
         "state_version": 1,
         "turn_history": [],
+        "conversation_space": default_conversation_space(),
+        "task_history": [],
         "mode": "TOPIC_AUDIT",
         "safety_state": "none",
         "safety_mode": None,

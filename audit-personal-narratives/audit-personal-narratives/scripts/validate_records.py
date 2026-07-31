@@ -536,6 +536,19 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
         reasoning_task_changed = information_delta.get("reasoning_task_changed")
         if not isinstance(reasoning_task_changed, bool):
             errors.append("information_delta.reasoning_task_changed must be a boolean")
+        intake_state = (
+            data.get("intake_decision", {}).get("information_state")
+            if isinstance(data.get("intake_decision"), dict)
+            else None
+        )
+        if reasoning_task_changed and delta_classification == "non_material":
+            errors.append(
+                "a changed reasoning task cannot use information_delta: non_material"
+            )
+        if reasoning_task_changed and intake_state == "NO_MATERIAL_CHANGE":
+            errors.append(
+                "a changed reasoning task cannot use information_state: NO_MATERIAL_CHANGE"
+            )
 
     active_reasoning_task = data.get("active_reasoning_task")
     if active_reasoning_task is not None and (

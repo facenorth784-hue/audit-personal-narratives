@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 - 2026-07-31
+
+- Reframed the runtime conversation as a persistent narrative space with
+  lightweight internal threads, rather than a user-visible single-topic case.
+- Kept local conclusions reopenable and made bounded non-material pauses an
+  internal cost decision instead of a conversation-closing response.
+- Added bounded non-sensitive conversation history and continuity fields so a
+  later question can resume an earlier thread without replaying the whole log.
+- Added regressions for new reasoning tasks without new facts and for opening a
+  new internal thread inside the same conversation space.
+- Preserved Soul, Reference, safety and ordinary-mode no-advice rules.
+
 ## 0.3.3 - 2026-07-29
 
 - Added the transactional ledger, recovery, replay, host orchestration,

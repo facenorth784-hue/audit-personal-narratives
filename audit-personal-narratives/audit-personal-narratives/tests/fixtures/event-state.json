@@ -3,6 +3,18 @@
   "schema_version": "0.2",
   "event_id": "evt_example",
   "state_version": 1,
+  "conversation_space": {
+    "active_thread_id": "thread-default",
+    "threads": [
+      {
+        "thread_id": "thread-default",
+        "label": "current event",
+        "status": "active"
+      }
+    ],
+    "open_loops": []
+  },
+  "task_history": [],
   "mode": "TOPIC_AUDIT",
   "safety_state": "none",
   "safety_mode": null,

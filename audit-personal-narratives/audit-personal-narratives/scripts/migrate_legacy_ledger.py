@@ -4,7 +4,7 @@
 Historical runs are never rewritten in place.  Semantic migrations are refused
 when fields such as judgment scope or source identity cannot be recovered
 without inventing evidence; the report becomes the explicit handoff for a
-fresh 0.3.3 run.
+fresh 0.4.0 run.
 """
 
 from __future__ import annotations

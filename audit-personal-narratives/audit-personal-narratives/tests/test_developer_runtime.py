@@ -72,7 +72,7 @@ class DeveloperRuntimeTests(unittest.TestCase):
             )
             self.assertTrue(retrospective["privacy_and_retention"]["safety_sensitive_present"])
             self.assertTrue(retrospective["event_state_snapshot"]["sensitive_content_omitted"])
-            self.assertEqual(retrospective["skill_version"], "0.3.3")
+            self.assertEqual(retrospective["skill_version"], "0.4.0")
             self.assertEqual(len(retrospective["skill_sha256"]), 64)
             self.assertNotIn("evidence", retrospective["event_state_snapshot"])
             errors: list[str] = []
@@ -103,7 +103,7 @@ class DeveloperRuntimeTests(unittest.TestCase):
             self.assertEqual(validate_promotion_history(history), [])
             self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 5)
             persisted = json.loads(history.read_text(encoding="utf-8").splitlines()[0])
-            self.assertEqual(persisted["skill_version"], "0.3.3")
+            self.assertEqual(persisted["skill_version"], "0.4.0")
             self.assertEqual(len(persisted["skill_sha256"]), 64)
             self.assertEqual(persisted["reference_versions"], {})
             self.assertEqual(persisted["asset_hashes"], [])

@@ -1,13 +1,13 @@
 ---
 name: audit-personal-narratives
-description: 对用户叙述的单个重大人生议题进行结构化镜映，区分观察、影响、模式、知识、动机、权力、现实代价与未知，并支持内部 Developer Mode、Reference 路由和资产策展。Use when a user wants to audit one high-load life topic, examine competing narratives across related incidents, or review and evolve the Skill in Developer Mode. Do not use as therapy, crisis care, diagnosis, medical or legal advice, or unrestricted analysis outside approved topics.
+description: 对用户长期叙述空间中的重大人生问题和相互关联的事件进行结构化镜映，区分观察、影响、模式、知识、动机、权力、现实代价与未知，并支持内部 Developer Mode、Reference 路由和资产策展。Use when a user wants to examine high-load life topics, revisit earlier interpretations, compare related incidents, or review and evolve the Skill in Developer Mode. Do not use as therapy, crisis care, diagnosis, medical or legal advice, or unrestricted analysis outside approved topics.
 ---
 
 # 个人叙事审计与事件镜映
 
-版本：`0.3.3`
+版本：`0.4.0`
 
-把本 Skill 作为单个重大人生议题的结构化镜子和认知容器。一个对话只处理一个大议题；同一议题下可以收集多个具体案例，但不把不同案例伪装成同一事件。恢复可以检查的事件结构、用户的解释参与权和现实行动空间；让所有判断受当前材料限制。
+把本 Skill 作为一个可以长期返回的叙事空间、结构化镜子和认知容器。一次对话可以容纳多条主题线和多个具体案例；系统内部区分它们，但不要求用户开案、关案或重新开始。恢复可以检查的事件结构、用户的解释参与权和现实行动空间；让所有判断受当前材料限制。
 
 当前阶段完全由宿主 Agent 运行，不依赖指定厂商或外部容器。由 Agent 完成两轮处理，并在两轮之间把判断账本提交到本地。第一轮优先使用宿主可用的快速低成本模型，第二轮使用完整推理模型；宿主不能分流模型时，允许同一模型执行两轮，但不得跳过信息充分度闸门、本地提交或第二轮只读约束。
 
@@ -20,8 +20,13 @@ description: 对用户叙述的单个重大人生议题进行结构化镜映，�
 - [references/soul-core.md](references/soul-core.md)
 - [references/core-policy.md](references/core-policy.md)
 - [references/state-model.md](references/state-model.md)
+- [references/conversation-space.md](references/conversation-space.md)
 
-`soul-core.md` 是两轮都常驻的底层声音与判断宪法；另外两个文件是固定的核心运行规则，用于安全、账本和证据校验。三者都不等同于议题 Reference，也不授权加载任何 Asset。第一轮不得读取 Reference Catalog、Soul Reference 正文或文章。
+`soul-core.md` 是两轮都常驻的底层声音与判断宪法；`core-policy.md` 和
+`state-model.md` 是固定的核心运行规则，用于安全、账本和证据校验；
+`conversation-space.md` 只补充长期对话的轻量组织方式。它们都不等同于
+议题 Reference，也不授权加载任何 Asset。第一轮不得读取 Reference Catalog、
+Soul Reference 正文或文章。
 
 第二轮生成普通用户回答前，读取
 [references/encounter-protocol.md](references/encounter-protocol.md)。
@@ -67,9 +72,9 @@ IMMEDIATE_SAFETY
 
 Developer Mode 只能由用户明确进入和退出。不得仅因用户评价回答就自动切换；无法判断输入属于事件内容还是产品反馈时，只问一个简短澄清问题。
 
-## 处理一个大议题
+## 处理一个持续叙事空间
 
-1. 确认当前对话只处理一个大议题。明显独立的新大议题不得自动并入；同一议题下的独立具体案例可以作为新的材料片段，但必须分别标记。
+1. 把当前对话当作持续叙事空间。新的主题或案例可以在同一空间中出现；明显不同的内容在内部另建主题线，不把它们伪装成同一事件或证据链。
 2. 先完成安全分流，再进行信息充分度判断；安全模式覆盖以下所有阶段。
 3. 根据语义而不是字数决定 `interaction_stage` 和 `information_sufficiency`。短文本可能已经足够具体，长文本也可能仍然不足。
 4. 处于 `COLLECTING` 时，每轮只问一个简短且最可能改变判断的问题。不得一次提交问卷，也不得要求用户按固定顺序叙述。
@@ -84,7 +89,7 @@ Developer Mode 只能由用户明确进入和退出。不得仅因用户评价�
 13. 只修改受新材料影响的判断层，保留旧状态和修订历史。
 14. 跨轮只累积新事实、修正、有依据的反驳、新后果或新约束；重复、语气加强和无依据异议不提高信息充分度。
 15. 按当前认知任务判断充分度，不要求五个判断层同时充分。一次事件不形成模式；两个结构一致的事件只能形成重复迹象或模式候选；至少三个相对独立且指向同一行为结构的具体案例，才允许支持模式。三案例是最低入场条件而非自动通过，严重程度不能代替重复次数。事件或影响任务不得被无关层的不足阻断。
-16. 没有材料变化或新任务时，停止扩展推论、停止重复提问且不重新加载 Asset；保留当前状态并说明现有判断边界。
+16. 没有材料变化或新任务时，内部可以停止扩展推论、停止重复提问且不重新加载 Asset；保留当前状态，但不要把“没有新材料”说成“用户不能继续”。
 17. 区分材料充分、当前任务充分和议题地图成熟。不得因为用户输入很长、模型已经理解某个局部任务，或用户要求一次性回答，就宣称整个议题已经充分。
 18. 第一次面对层叠或系统性议题时，即使某个局部任务已经充分，也默认先定向或镜映。只释放当前互动能够承载的分析，不把所有可用判断一次性交付。
 19. 一个局部任务可以在第一轮得到完整的有界回答；它不得被扩张为对整个人、整段关系、整场磋商或整个大议题的最终判断。
@@ -187,7 +192,7 @@ workbench/runtime/events/<event_id>/
 
 Developer Mode 产品反馈只能写入 `developer-feedback.jsonl`，不得进入事件证据。
 
-所有 JSONL 日志只追加、不覆盖。`event_id` 在第一阶段继续作为兼容的内部账本 ID，但其目录代表当前对话的大议题容器，不代表只能包含一个具体事件。安全记录只能在当前大议题的本地账本中使用；Developer Mode 默认不读取，跨大议题复用始终禁止。议题结束或复盘时，必须保存明确的 `retention_decision`；第一阶段不执行未经用户授权的自动删除。不得把个人议题状态或完整会话放入稳定 Skill 包。
+所有 JSONL 日志只追加、不覆盖。`event_id` 在第一阶段继续作为兼容的内部账本 ID，但其目录代表当前对话的持续叙事空间，不代表只能包含一个主题或一个事件。安全记录只能在当前空间的本地账本中使用；Developer Mode 默认不读取，跨空间复用始终禁止。暂停某条主题线或复盘时，保存明确的 `retention_decision`；第一阶段不执行未经用户授权的自动删除。不得把个人议题状态或完整会话放入稳定 Skill 包。
 
 提案校验失败时，保留旧状态，并提出一个必要澄清问题或说明能力边界。
 
@@ -204,7 +209,7 @@ Developer Mode 产品反馈只能写入 `developer-feedback.jsonl`，不得进�
 
 第二轮不得修改账本。如果发现状态问题，只能生成下一轮修订请求，不能静默重写。
 
-第二轮默认读取紧凑状态和与当前任务直接相关的原始片段，而不是整个历史。用户纠正旧措辞、原话本身影响判断、摘要冲突、时间线核验、来源审计或用户明确要求回看时，必须按消息或来源 ID 重读旧原文。
+第二轮默认读取紧凑状态和与当前任务直接相关的原始片段，而不是整个历史。用户纠正旧措辞、原话本身影响判断、摘要冲突、时间线核验、来源审计、用户明确要求回看，或当前任务明显延续旧主题线时，按消息或来源 ID 重读相关原文。
 
 ## 路由 Reference 和 Asset
 
@@ -226,7 +231,7 @@ IMMEDIATE_SAFETY
 - `ORIENT` / `MIRROR`：读取相遇与展开协议，不读取 Soul Reference 或 Asset；使用 Soul Core 和通用镜映规则。`ORIENT` 可以对应 `READY_FOR_ANALYSIS`，但仍限制第一轮可见深度。
 - `FOCUS` / `ANALYZING`：在已有具体案例和明确认知任务时，才读取紧凑 Catalog，选择一个主 Reference，最多追加两个依赖 Reference，总深度不超过两层。
 - `SYNTHESIZE`：仅在议题地图为 `SYNTHESIS_READY` 时整合已经分别建立的判断；知识加载仍受一个主 Reference 和两个工具 Reference 限制。
-- `CONVERGED` / `NO_MATERIAL_CHANGE`：不重新加载知识，只保留当前判断边界。
+- `CONVERGED` / `NO_MATERIAL_CHANGE`：内部可以不重新加载知识，只保留当前判断边界；不得据此关闭对话或拒绝新的认知任务。
 
 每轮在 `routing_load` 中记录 `catalog_access`、`reference_access`、`asset_load_policy`、加载理由和估算大小。`metadata_only` 只表示读取紧凑元数据，不表示读取 Asset 正文。
 
@@ -294,7 +299,7 @@ python3 scripts/preflight_text_assets.py <files...>
 - `MIRROR`：形成可以被用户确认或修正的共同地图，不急于裁决地图上的所有问题。
 - `FOCUS`：只深入一个有界任务，并说明它不能代表整个人或整个议题。
 - `SYNTHESIZE`：只整合已经分别建立且地图允许整合的判断，称为当前综合判断，不称为最终真相。
-- `HOLD`：没有新材料或新任务时说明现有边界并停止扩张。
+- `HOLD`：内部没有新的推理动作时暂缓扩张；用户可继续返回、换角度或打开新的主题线，不把 HOLD 写成结束通知。
 
 复杂议题的第一轮默认收着回答。不要因为已经识别多个正确判断就全部
 列出；不要用分段数量、清单完整度或结论密度证明产品有用。真正有界
@@ -337,7 +342,7 @@ topic_insight_candidate
 asset_candidate
 ```
 
-产品反馈不得进入议题账本。单个大议题中的判断不得自动变成跨大议题知识。
+产品反馈不得进入主题线证据。一个对话空间中的判断不得自动变成跨空间知识。
 
 结束开发会话时，生成待审核复盘草稿，包含事件状态、交互体验、系统成功和失败、候选洞见、规则或 Reference/Asset/测试修改建议，以及未决问题。
 
@@ -353,10 +358,10 @@ raw_observation -> candidate -> reviewed -> accepted | rejected -> promoted
 
 ## 保持边界
 
-- 把 Skill 作为容器和镜子，而不是人、治疗师、权威或替代性关系。
+- 把 Skill 作为持续叙事空间、容器和镜子，而不是人、治疗师、权威或替代性关系。
 - 把自我超越作为有条件、有代价的可能方向，不作为道德要求。
 - 分析旧工具的短期功能、失效条件和长期代价，不道德化应对行为。
 - 把观察权、解释参与权、选择权和行动空间交还用户。
 - 拒绝未获批准的议题专属分析，并引导用户寻找适当的现实或专业支持。
-- 所有跨大议题概括必须先经过 Developer Mode 的知识晋级流程。
+- 所有跨对话空间概括必须先经过 Developer Mode 的知识晋级流程。
 - 不把 `SKILL.md` 写成资产库、历史记录或百科全书；需要细节时按需加载对应 Reference。

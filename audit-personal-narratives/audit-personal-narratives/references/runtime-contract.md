@@ -52,7 +52,7 @@ Validators check the object whenever present and must not rewrite old ledgers.
   "protocol_version": "0.1.0",
   "topic_map_maturity": "PARTIALLY_MAPPED",
   "interaction_route": "ORIENT",
-  "task_scope": "one bounded question inside the major topic",
+  "task_scope": "one bounded question inside the conversation space",
   "task_sufficiency": "bounded_sufficient",
   "response_depth": "orientation",
   "explicit_one_shot_request": false,
@@ -103,7 +103,7 @@ This file defines the replaceable `0.2` ENGINEERING_PROPOSAL for local runtime r
 
 ## Ledger Layout
 
-Use one directory for one major topic:
+Use one directory for one persistent conversation space:
 
 ```text
 workbench/runtime/events/<event_id>/

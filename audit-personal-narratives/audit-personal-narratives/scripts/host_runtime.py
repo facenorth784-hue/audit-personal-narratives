@@ -8,7 +8,7 @@ import hashlib
 from pathlib import Path
 from typing import Any, Callable
 
-from context_runtime import build_pass_one_context
+from context_runtime import bounded_conversation_history, build_pass_one_context
 from ledger_runtime import Ledger, LedgerError
 from load_planner import build_load_plan
 from schema import SKILL_VERSION
@@ -197,6 +197,7 @@ def run_turn(
         "message_id": message_id,
         "content": content,
         "state": copy.deepcopy(committed),
+        "conversation_history": bounded_conversation_history(ledger, message_id),
         "load_plan": copy.deepcopy(plan),
     }
     response = pass_two(second_context)

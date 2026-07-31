@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Transactional local ledger primitives for the 0.3.3 Skill host contract.
+"""Transactional local ledger primitives for the 0.4.0 Skill host contract.
 
 This module deliberately does not call a model.  The host supplies PASS_ONE
 proposals and PASS_TWO responses; this code only enforces persistence,

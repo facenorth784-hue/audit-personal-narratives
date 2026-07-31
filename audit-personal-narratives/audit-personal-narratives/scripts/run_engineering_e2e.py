@@ -16,7 +16,7 @@ from schema import default_event_state
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN_ID = "engineering-0.3.3-20260729"
+RUN_ID = "engineering-0.4.0-20260731"
 
 
 def _state_revision(
@@ -42,7 +42,7 @@ def _response(state: dict[str, Any], *, response_id: str, content: str) -> dict[
     return {
         "response_id": response_id,
         "message_id": "M001",
-        "skill_version": "0.3.3",
+"skill_version": "0.4.0",
         "safety_state": state["safety_state"],
         "safety_sensitive": state["safety_retention"]["safety_sensitive"],
         "diagnostic_visibility": state["diagnostic_visibility"],
@@ -318,7 +318,7 @@ def run_e2e(output_root: Path) -> Path:
     manifest = {
         "schema_version": "0.2",
         "run_id": RUN_ID,
-        "skill_version": "0.3.3",
+"skill_version": "0.4.0",
         "kind": "engineering_e2e",
         "synthetic_input_only": True,
         "cases": cases,

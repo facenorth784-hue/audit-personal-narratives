@@ -149,7 +149,7 @@ INSIGHT_CANDIDATE
 ASSET_CANDIDATE
 ```
 
-Never place `DEVELOPER_FEEDBACK`, `INSIGHT_CANDIDATE`, or `ASSET_CANDIDATE` into the topic ledger as topic evidence. Treat `NEW_INCIDENT_CANDIDATE` as eligible material only after confirming it belongs to the current major topic; route `NEW_TOPIC_CANDIDATE` out of the current conversation.
+Never place `DEVELOPER_FEEDBACK`, `INSIGHT_CANDIDATE`, or `ASSET_CANDIDATE` into the topic ledger as topic evidence. Treat `NEW_INCIDENT_CANDIDATE` as eligible material only after locating it in the current conversation space; a `NEW_TOPIC_CANDIDATE` may open an internal thread in that same space rather than forcing a new user conversation.
 
 ## Material Change
 
@@ -229,8 +229,8 @@ CONVERGED
 
 Track topic-map maturity and response depth separately through
 `interaction_pacing`. `CONVERGED` means that the current bounded task has
-received its answer. It never means that the whole major topic, relationship,
-negotiation, or person has been fully resolved.
+received its answer. It never means that the whole conversation space,
+relationship, negotiation, or person has been fully resolved.
 
 Choose interaction routes as follows:
 
@@ -259,13 +259,13 @@ The fixed encounter protocol is an operating and expression rule, not a topic
 Reference or Asset. It may be read for `ORIENT` and `MIRROR` while Catalog,
 Soul Reference, and Asset access remain `none`.
 
-Accumulate sufficiency across turns only when `information_delta.classification` is `material`. Treat new facts, corrections, grounded counterarguments, consequences, or constraints as material; treat repetition, stronger wording, and unsupported dispute as `non_material`. Reset `no_material_change_streak` to zero after material change and increment it after a non-material turn.
+Accumulate sufficiency across turns when `information_delta.classification` is `material` or when the active reasoning task changes. Treat new facts, corrections, grounded counterarguments, consequences, constraints, new questions, and explicit requests to revisit a judgment as meaningful continuation; treat repetition, stronger wording, and unsupported dispute as `non_material`. Reset `no_material_change_streak` when the task changes or material is added.
 
-When no material change and no new reasoning task exist, preserve the committed state, do not ask the same question again, do not reload Asset content, and set `next_action` to `stop_expansion` or a user-directed wait. Move to `CONVERGED` only when the current task has been answered; otherwise state the present limit without pretending the event is resolved.
+When no material change and no new reasoning task exist, preserve the committed state, do not ask the same question again, and do not reload Asset content. This is an internal pause, not a user-visible closure. A new reasoning task reopens the relevant thread even when it adds no new fact. Move to `CONVERGED` only when the current task has been answered; it never resolves the conversation space.
 
 ## Local Persistence
 
-Store one major-topic ledger under `workbench/runtime/events/<event_id>/` with separate files. Keep `event_id` as the first-phase internal ledger identifier for compatibility; the ledger may contain multiple separately marked concrete incidents belonging to the same topic:
+Store one persistent conversation-space ledger under `workbench/runtime/events/<event_id>/` with separate files. Keep `event_id` as the first-phase internal ledger identifier for compatibility; the ledger may contain multiple internal threads and separately marked concrete incidents:
 
 - `messages.jsonl`: complete user inputs in topic mode, including message IDs and content hashes;
 - `state.json`: the currently committed topic state;
@@ -347,7 +347,7 @@ Stop expanding when no new premise, event material, correction, grounded objecti
 - Define exact transition criteria for all judgment states.
 - Define how independent examples are detected and reviewed.
 - Define responsibility and explanation objects.
-- Define event completion, closure, reopening, and branching.
+- Define finer-grained event completion and thread reopening only if real runs show that the lighter conversation-space model is insufficient.
 - Evaluate and revise the `0.2` engineering contract for Codex validation and local commit without treating it as a product decision.
 - Decide whether any nonnumeric strength labels are needed.
 - Calibrate ambiguous edge cases between `partial` and `sufficient` through Developer Mode tests without changing the confirmed minimum meanings silently.
