@@ -50,10 +50,10 @@
     "public_visibility_decided": "existing_repository_setting",
     "license_decided": false,
     "replace_installed_stable_authorized": true,
-    "installed_version": "0.4.0",
-    "previous_installed_version": "0.3.3",
+    "installed_version": "0.4.1",
+    "previous_installed_version": "0.4.0",
     "previous_version_backup_created": true,
-    "current_candidate_backup_created": false
+    "current_candidate_backup_created": true
   },
   "known_limits": [
     "The Skill is a prompt-and-contract package; host adherence cannot be proven by static files alone.",
