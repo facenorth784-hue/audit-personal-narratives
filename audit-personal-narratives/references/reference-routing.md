@@ -2,7 +2,7 @@
 
 ## Status
 
-Reference as a routing rule, Asset as content, Catalog as an index, and an information-sufficiency gate before knowledge loading are CONFIRMED. The exact ranking algorithm and operational capacity thresholds remain PROVISIONAL.
+Reference as a routing rule, Asset as content, Catalog as an index, the information-sufficiency gate, one-primary-plus-two-tool limit, depth-two ceiling, deterministic ranking, and 0.3.0 capacity thresholds are CONFIRMED.
 
 ## Vocabulary
 
@@ -10,7 +10,14 @@ Reference as a routing rule, Asset as content, Catalog as an index, and an infor
 - `Asset`: a selected article, response exemplar, concept note, or other internal content.
 - `Catalog`: compact metadata used to find References and Assets without loading their full text.
 
-Do not treat an article's conclusion as a Reference decision. Do not treat an Asset as evidence about the user's event.
+Do not treat an article's conclusion as an automatic Reference decision.
+Product-owner-designated curated articles may supply product-believed tool-rule
+candidates. Only product-owner-designated top-tier articles may additionally
+supply Soul-rule or style candidates. Decompose each candidate into explicit
+claims, scope, prerequisites, exceptions, prohibited deductions, and misuse
+risks. Language characteristics are extracted only from top-tier candidates.
+Require the appropriate closed review before normal routing. Do not treat an
+Asset as evidence about the user's event.
 
 ## Information Sufficiency Gate
 
@@ -25,7 +32,7 @@ ANALYZING
 CONVERGED
 ```
 
-Before `ANALYZING`, default to:
+The first-pass model never reads the Catalog. Before `ANALYZING`, use:
 
 - `catalog_access: none`;
 - `reference_access: none`;
@@ -33,37 +40,59 @@ Before `ANALYZING`, default to:
 
 The fixed core policy and state-model files may still be read for safety and ledger integrity; they are operational rules, not topic knowledge and not Asset content.
 
-In `COLLECTING`, ask one high-value question from the core rules. Use at most one lightweight `intake_only` Reference when the topic is clear and a topic-specific question is necessary. An intake Reference cannot load Assets.
+In `COLLECTING` / `NEEDS_ONE_QUESTION`, ask one high-value question from Soul
+Core and stop. No intake Reference or Asset is allowed.
 
-In `STRUCTURED_MIRROR`, rule-only References may be loaded after the raw material has been parsed, but Asset content remains unavailable until a concrete reasoning task exists.
+In `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`, use Soul Core and generic mirror
+rules only. Soul References and Asset content remain unavailable.
 
 ## Routing Sequence
 
 ```text
-first-pass event analysis and information gate
-→ topic and reasoning-task detection
-→ primary Reference selection
-→ dependency Reference expansion
+first-pass semantic task and information gate (no Catalog)
+→ committed task and routing hints
+→ deterministic Catalog router
+→ one primary Soul Reference selection
+→ zero to two task-tool Reference selections
 → ID, scope, constraint, and permission validation
 → selected Asset loading
 → second-pass response generation
 ```
 
-Only an `ANALYZING` pass reads the compact catalogs. The second pass receives only approved Reference rules and selected Asset content. A `COLLECTING` pass must not read the whole catalog merely to decide what to ask.
+Only a `READY_FOR_ANALYSIS` / `ANALYZING` route lets the deterministic router
+read compact catalogs. The second pass receives one approved primary Soul
+Reference and at most two approved tool References. Selected raw Asset content
+is a separate, exceptional permission.
+
+Rank eligible References in this exact order:
+
+1. exact semantic task match;
+2. all prerequisites present;
+3. no exclusion present;
+4. the Reference would materially change analysis;
+5. lower load cost;
+6. narrower task scope.
+
+If no Reference qualifies, do not load a merely similar one. A mirror can use
+Soul Core alone; an analysis must remain bounded.
 
 If `information_delta.classification` is `non_material` and the reasoning task did not change, skip Catalog lookup, Reference expansion, and Asset loading. Preserve the prior routing record for auditability, but record the current turn's access as `none` rather than pretending cached knowledge was newly loaded.
 
 ## Reference Depth
 
-Load one primary Reference and at most two dependency References. Keep total Reference depth at two levels:
+Load one primary Soul Reference and at most two task-tool References. Keep total Reference depth at two levels:
 
 ```text
-primary Reference
-├── dependency Reference A
-└── dependency Reference B
+primary Soul Reference
+├── tool Reference A
+└── tool Reference B
 ```
 
-Do not load a third dependency level. Detect cycles and deduplicate repeated IDs. A dependency cannot override the primary Reference's constraints or any core Skill rule.
+Do not load a third tool or another dependency level. Detect cycles and
+deduplicate repeated IDs. A tool Reference cannot override the primary Soul
+Reference's constraints or any core Skill rule. The eight promoted tool
+References derived from curated articles never promote those articles into the
+Soul layer.
 
 ## Rule Shape
 
@@ -104,15 +133,25 @@ safety and user sovereignty
 
 When approved References conflict, preserve the conflict, apply the higher-priority constraint, and avoid pretending that one Asset settled the user's event.
 
+When approved article-derived rules conflict at the same priority, preserve
+them as competing frameworks unless the product owner has approved a narrower
+scope or priority rule. User-specific source evidence decides whether a
+framework's prerequisites are present; an article never supplies missing case
+facts.
+
 ## Loading Limits
 
 Do not load the whole library. Initial engineering proposals:
 
 - inspect metadata before content;
-- load at most two cognitive sources and one response exemplar per second pass;
-- keep selected raw text within a conservative combined soft limit of 128 KiB;
+- load at most two raw articles and three relevant sections per second pass;
+- keep raw excerpts within a combined soft limit of about 8 KiB;
+- load one full primary Soul Reference and up to two task-exact tool References;
+- keep combined tool Reference text within a soft limit of about 32 KiB;
+- keep combined Soul Reference text within a soft limit of about 64 KiB;
 - use section maps for longer sources;
 - run capacity preflight before adding large text to context;
-- stop on any capacity block rather than silently dropping required rules.
+- prefer the derived rule package when raw text exceeds the soft limit;
+- record omitted sections and never silently truncate an article.
 
 Calibrate these limits through Developer Mode tests. Never treat a hard platform limit as a target.

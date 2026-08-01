@@ -1,0 +1,12 @@
+{
+  "id": "truth-maturity-learning",
+  "version": "0.2.2",
+  "kind": "soul_reference",
+  "tasks": ["audit_truth", "judge_maturity", "judge_rigor", "analyze_protected_benefit", "analyze_learning", "judge_proportionality"],
+  "requirements": ["specific_claim_method_or_learning_process"],
+  "exclusions": ["immediate_safety", "medical_diagnosis", "academic_answer_generation_only"],
+  "dependencies": [],
+  "estimated_bytes": 20000,
+  "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "body": "body.md"
+}

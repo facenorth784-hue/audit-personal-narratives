@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.3.0",
+  "kind": "tool_reference_catalog",
+  "selection_order": [
+    "exact_task_match",
+    "requirements_satisfied",
+    "no_exclusion",
+    "material_to_analysis",
+    "lower_cost",
+    "narrower_scope"
+  ],
+  "limits": {
+    "tool_references_per_turn": 2,
+    "combined_tool_reference_soft_bytes": 32768,
+    "raw_articles_per_turn": 0,
+    "raw_sections_per_turn": 0
+  },
+  "references": [
+    {"id": "evidence-inference", "path": "evidence-inference/route.yaml"},
+    {"id": "consent-boundaries-privacy", "path": "consent-boundaries-privacy/route.yaml"},
+    {"id": "relationship-dynamics-repair", "path": "relationship-dynamics-repair/route.yaml"},
+    {"id": "power-dependence-institutions", "path": "power-dependence-institutions/route.yaml"},
+    {"id": "learning-capability-practice", "path": "learning-capability-practice/route.yaml"},
+    {"id": "roles-groups-public-communication", "path": "roles-groups-public-communication/route.yaml"},
+    {"id": "narrative-meaning-uncertainty", "path": "narrative-meaning-uncertainty/route.yaml"},
+    {"id": "risk-safety-evidence-hygiene", "path": "risk-safety-evidence-hygiene/route.yaml"}
+  ]
+}

@@ -1,8 +1,20 @@
 # Developer Mode
 
+## 0.2.2 Soul Correction Rule
+
+External Agent anomalies enter Developer Mode as immutable reproduction
+packets, not as immediate Soul edits. First reproduce the behavior, then
+separate implementation, routing, documentation, model-variance, and host
+capability causes. Every accepted correction requires a regression test.
+
+Ordinary engineering repairs that preserve an already confirmed rule may be
+implemented without a new product decision. Any change to value direction,
+ordinary-mode advice authority, safety authority, product scope, Soul/tool
+membership, or publication permissions returns to the product owner.
+
 ## Status
 
-The separation of interaction streams, human-reviewed promotion, workbench isolation, internal execution, and safety override is CONFIRMED. The example commands, exact retrospective fields, automatic generation behavior, and approval mechanics are ENGINEERING_PROPOSAL until the product owner confirms them.
+The separation of interaction streams, explicit entry and exit, concise diagnostic visibility, post-test retrospective drafts, human-reviewed promotion, workbench isolation, internal execution, and safety override is CONFIRMED. Example commands, exact retrospective record fields, and their automation remain ENGINEERING_PROPOSAL.
 
 ## Contents
 
@@ -13,6 +25,7 @@ The separation of interaction streams, human-reviewed promotion, workbench isola
 5. Retrospective package
 6. Knowledge promotion
 7. Invariants
+8. Cross-Agent review
 
 ## Purpose
 
@@ -126,6 +139,11 @@ Do not promote a candidate from the same exploration turn in which it was create
 - at least one relevant behavioral test for a rule, Reference, Asset, prompt, or schema change;
 - explicit product-owner approval and the target Skill/Reference/content version.
 
+Promotion records also carry the originating exploration session and the
+separate review session. The origin session must be closed and the review
+session must differ from it; a same-session `accepted -> promoted` transition
+is invalid. Promotion history append/recovery is durable and append-only.
+
 Use the global Skill version for core behavior, the independent Reference version for routing-rule changes, and `asset_id + content_hash` for Asset identity. A promotion must state which versioning path it uses.
 
 Use `promotion-record.yaml` for each status transition. A rejection remains in history and is not silently deleted. Rollback appends a new record with `to_status: rolled_back`, identifies the disabled version and rollback target, and leaves prior records and response version context unchanged. Normal runtime loads only the currently promoted, non-rolled-back target.
@@ -155,3 +173,12 @@ Never use one personal topic or incident as automatic cross-topic doctrine. Abst
 - Keep raw sessions and personal data outside the publishable Skill.
 - Keep safety-sensitive traces out of default Developer Mode inspection and all cross-topic reuse.
 - Load only promoted knowledge during normal runtime.
+
+## Cross-Agent Review
+
+When the product owner returns an output from another Agent, read
+[cross-agent-audit.md](cross-agent-audit.md). Grade the audit from the artifacts
+actually supplied, preserve the original output, and keep case correction,
+system attribution, and stable change candidates separate. Do not describe
+input/output-only review as full compatibility, and do not change stable rules
+from one anomaly without the normal approval and regression gates.

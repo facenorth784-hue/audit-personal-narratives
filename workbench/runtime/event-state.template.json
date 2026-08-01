@@ -1,8 +1,9 @@
 {
   "record_type": "event_state",
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "event_id": "evt_replace_me",
   "state_version": 1,
+  "turn_history": [],
   "mode": "TOPIC_AUDIT",
   "safety_state": "none",
   "safety_mode": null,
@@ -19,6 +20,19 @@
   "developer_transition": "none",
   "developer_transition_message_id": null,
   "diagnostic_visibility": "standard",
+  "intake_decision": {
+    "route": "topic_audit",
+    "active_reasoning_task": null,
+    "information_state": "NEEDS_ONE_QUESTION",
+    "material_delta": "initial",
+    "key_missing_condition": "a concrete event or question",
+    "single_question": "你想先厘清哪一个具体事件？",
+    "question_slot": "topic",
+    "second_pass_required": false,
+    "second_pass_load_profile": "none",
+    "model_tier": "fast_low_cost",
+    "soul_core_version": "0.2.2"
+  },
   "interaction_stage": "COLLECTING",
   "information_sufficiency": "insufficient",
   "information_delta": {
@@ -42,7 +56,7 @@
     "reference_access": "none",
     "asset_load_policy": "none",
     "estimated_input_bytes": 0,
-    "rationale": ""
+    "rationale": "No material has been submitted yet."
   },
   "event_summary": "",
   "emotion_state": {

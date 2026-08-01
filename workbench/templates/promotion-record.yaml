@@ -1,4 +1,4 @@
-schema_version: "0.1"
+schema_version: "0.2"
 promotion_id: "promotion.example"
 candidate_id: ""
 from_status: "candidate"
@@ -15,5 +15,12 @@ approved_by: ""
 approved_at: ""
 target_version: ""
 runtime_effect: "candidate"
+skill_version: "0.3.0"
+skill_sha256: ""
+reference_versions: {}
+asset_hashes: []
+origin_session_id: ""
+review_session_id: ""
+source_session_closed: false
 rollback_target: null
 rollback_reason: ""

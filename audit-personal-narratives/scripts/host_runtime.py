@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Host-side two-pass orchestration around the transactional ledger runtime."""
+
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+from typing import Any, Callable
+
+from context_runtime import build_pass_one_context
+from ledger_runtime import Ledger, LedgerError
+from load_planner import build_load_plan
+
+
+PassOne = Callable[[dict[str, Any]], dict[str, Any]]
+PassTwo = Callable[[dict[str, Any]], dict[str, Any]]
+
+
+class HostExecutionError(LedgerError):
+    """Raised when host orchestration cannot safely continue to PASS_TWO."""
+
+
+def _routing_matches_plan(state: dict[str, Any], plan: dict[str, Any]) -> bool:
+    routing = state.get("routing_load", {})
+    return all(
+        routing.get(field) == plan.get(field)
+        for field in ("catalog_access", "reference_access", "asset_load_policy")
+    )
+
+
+def _response_for_first_pass(
+    value: dict[str, Any] | None,
+    *,
+    information_state: str,
+) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise HostExecutionError(
+            f"{information_state} requires a first-pass user-visible response"
+        )
+    response = copy.deepcopy(value)
+    if information_state == "NEEDS_ONE_QUESTION":
+        response.setdefault("response_stage", "intake_gate")
+    return response
+
+
+def run_turn(
+    ledger: Ledger,
+    *,
+    message_id: str,
+    content: str,
+    turn_id: str | None = None,
+    pass_one: PassOne,
+    pass_two: PassTwo | None = None,
+    mode: str = "TOPIC_AUDIT",
+    safety_sensitive: bool = False,
+    skill_root: Path | None = None,
+) -> dict[str, Any]:
+    """Execute one host turn and return committed state plus replay metadata.
+
+    The callbacks receive structured context only. They do not receive a
+    mutable ledger object, so PASS_TWO cannot update state through this API.
+    """
+    ledger.recover()
+    turn_id = turn_id or message_id
+    existing_response = next(
+        (
+            item
+            for item in ledger.replay()["responses"]
+            if item.get("turn_id") == turn_id
+        ),
+        None,
+    )
+    if existing_response is not None:
+        bound_message = next(
+            (
+                item
+                for item in ledger.replay()["messages"]
+                if item.get("message_id") == existing_response.get("message_id")
+            ),
+            None,
+        )
+        if (
+            existing_response.get("message_id") != message_id
+            or not isinstance(bound_message, dict)
+            or bound_message.get("content") != content
+        ):
+            raise HostExecutionError(
+                f"conflicting retry input for completed turn_id: {turn_id}"
+            )
+        return {
+            "pass_two_invoked": existing_response.get("response_stage") != "intake_gate",
+            "state": ledger.state(),
+            "response": existing_response,
+            "load_plan": None,
+            "replayed": True,
+        }
+    bound_message = ledger.turn_message(turn_id)
+    if bound_message is not None and bound_message.get("message_id") != message_id:
+        raise HostExecutionError(f"conflicting retry message for turn_id: {turn_id}")
+    ledger.append_user_message(
+        message_id,
+        content,
+        turn_id=turn_id,
+        mode=mode,
+        safety_sensitive=safety_sensitive,
+    )
+    first_context = build_pass_one_context(ledger, message_id)
+    first_result = pass_one(first_context)
+    if not isinstance(first_result, dict):
+        raise HostExecutionError("PASS_ONE must return an object")
+    proposal = first_result.get("proposal")
+    revisions = first_result.get("revisions", [])
+    if not isinstance(proposal, dict) or not isinstance(revisions, list):
+        raise HostExecutionError("PASS_ONE must return proposal and revisions")
+    message_record = next(
+        item for item in ledger.messages() if item.get("message_id") == message_id
+    )
+    committed = ledger.commit_pass_one(
+        proposal,
+        revisions,
+        turn_id=turn_id,
+        message_id=message_id,
+        message_content_hash=message_record["content_hash"],
+    )
+    information_state = committed["intake_decision"]["information_state"]
+
+    if information_state in {"NEEDS_ONE_QUESTION", "NO_MATERIAL_CHANGE"}:
+        response = _response_for_first_pass(
+            first_result.get("response"),
+            information_state=information_state,
+        )
+        response["turn_id"] = turn_id
+        ledger.append_response(response)
+        return {
+            "pass_two_invoked": False,
+            "state": committed,
+            "response": response,
+            "load_plan": None,
+        }
+
+    if information_state not in {"READY_FOR_MIRROR", "READY_FOR_ANALYSIS"}:
+        raise HostExecutionError(f"unsupported information_state: {information_state}")
+    if pass_two is None:
+        raise HostExecutionError("PASS_TWO callback is required for this route")
+
+    plan = build_load_plan(committed, skill_root=skill_root or Path(__file__).resolve().parents[1])
+    if not plan["allowed"] or plan["errors"]:
+        raise HostExecutionError(
+            "load plan rejected: " + "; ".join(str(error) for error in plan["errors"])
+        )
+    if not _routing_matches_plan(committed, plan):
+        raise HostExecutionError("committed routing_load differs from deterministic load plan")
+
+    state_before = ledger.state_hash()
+    second_context = {
+        "message_id": message_id,
+        "content": content,
+        "state": copy.deepcopy(committed),
+        "load_plan": copy.deepcopy(plan),
+    }
+    response = pass_two(second_context)
+    if not isinstance(response, dict):
+        raise HostExecutionError("PASS_TWO must return a response object")
+    if ledger.state_hash() != state_before:
+        raise HostExecutionError("PASS_TWO changed the committed state")
+    response["turn_id"] = turn_id
+    ledger.append_response(response)
+    if ledger.state_hash() != state_before:
+        raise HostExecutionError("response append changed the committed state")
+    return {
+        "pass_two_invoked": True,
+        "state": committed,
+        "response": response,
+        "load_plan": plan,
+    }

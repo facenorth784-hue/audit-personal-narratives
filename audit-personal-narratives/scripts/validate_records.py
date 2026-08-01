@@ -9,48 +9,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-
-REQUIRED_FIELDS = {
-    "event_state": {
-        "event_id",
-        "state_version",
-        "mode",
-        "safety_state",
-        "safety_mode",
-        "safety_reentry_message_id",
-        "safety_retention",
-        "developer_mode_state",
-        "developer_transition",
-        "developer_transition_message_id",
-        "diagnostic_visibility",
-        "interaction_stage",
-        "information_sufficiency",
-        "information_delta",
-        "active_reasoning_task",
-        "no_material_change_streak",
-        "next_action",
-        "sufficiency_by_layer",
-        "routing_load",
-        "evidence",
-        "judgments",
-        "unknowns",
-        "conflicts",
-        "revision_history",
-        "reasoning_fingerprints",
-    },
-    "session_retrospective": {
-        "session_id",
-        "topic_id",
-        "skill_version",
-        "mode_history",
-        "event_state_snapshot",
-        "interaction_experience",
-        "system_diagnosis",
-        "candidates",
-        "privacy_and_retention",
-        "review_status",
-    },
-}
+from schema import (  # noqa: E402
+    COMPOUND_QUESTION_RE,
+    QUESTION_SLOT_RE,
+    QUESTION_WORD_RE,
+    REQUIRED_STATE_FIELDS as REQUIRED_FIELDS,
+    SCHEMA_VERSION,
+    SHA256_RE,
+)
 
 
 def require_object_list(data: dict[str, Any], field: str, errors: list[str]) -> None:
@@ -64,12 +30,45 @@ def require_object_list(data: dict[str, Any], field: str, errors: list[str]) -> 
 
 
 def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
+    if data.get("schema_version") != SCHEMA_VERSION:
+        errors.append(f"schema_version must be {SCHEMA_VERSION!r}")
+    if not isinstance(data.get("event_id"), str) or not data["event_id"]:
+        errors.append("event_id must be a non-empty string")
     if not isinstance(data.get("state_version"), int) or data["state_version"] < 1:
         errors.append("state_version must be an integer >= 1")
+    turn_history = data.get("turn_history")
+    if turn_history is not None:
+        if not isinstance(turn_history, list):
+            errors.append("turn_history must be a list")
+        else:
+            for index, item in enumerate(turn_history):
+                if not isinstance(item, dict):
+                    errors.append(f"turn_history[{index}] must be an object")
+                    continue
+                if not isinstance(item.get("turn_id"), str) or not item["turn_id"]:
+                    errors.append(f"turn_history[{index}].turn_id must be non-empty")
+                fingerprint = item.get("fingerprint")
+                if not isinstance(fingerprint, str) or not SHA256_RE.fullmatch(fingerprint):
+                    errors.append(f"turn_history[{index}].fingerprint must be SHA-256")
+                if not isinstance(item.get("state_version"), int) or item["state_version"] < 1:
+                    errors.append(f"turn_history[{index}].state_version must be >= 1")
+
+    mode = data.get("mode")
+    if mode not in {
+        "TOPIC_AUDIT",
+        "DEVELOPER_MODE",
+        "DEVELOPER_REVIEW",
+        "OUT_OF_SCOPE",
+        "IMMEDIATE_SAFETY",
+        "EMOTIONAL_STABILIZATION",
+        "SAFETY_CHECK",
+    }:
+        errors.append(f"mode is invalid: {mode!r}")
 
     safety_state = data.get("safety_state")
     if safety_state not in {
         "none",
+        "safety_check_pending",
         "active",
         "waiting_for_explicit_reentry",
         "reentered_by_user",
@@ -77,7 +76,7 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
         errors.append(f"safety_state is invalid: {safety_state!r}")
 
     safety_mode = data.get("safety_mode")
-    if safety_mode not in {None, "IMMEDIATE_SAFETY", "EMOTIONAL_STABILIZATION"}:
+    if safety_mode not in {None, "IMMEDIATE_SAFETY", "EMOTIONAL_STABILIZATION", "SAFETY_CHECK"}:
         errors.append(f"safety_mode is invalid: {safety_mode!r}")
 
     safety_reentry_message_id = data.get("safety_reentry_message_id")
@@ -91,6 +90,11 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
             errors.append("safety_state none requires safety_mode: null")
         if safety_reentry_message_id is not None:
             errors.append("safety_state none requires safety_reentry_message_id: null")
+    elif safety_state == "safety_check_pending":
+        if safety_mode != "SAFETY_CHECK" or data.get("mode") != "SAFETY_CHECK":
+            errors.append("safety_check_pending requires mode and safety_mode SAFETY_CHECK")
+        if safety_reentry_message_id is not None:
+            errors.append("safety_check_pending requires safety_reentry_message_id: null")
     elif safety_state in {"active", "waiting_for_explicit_reentry"}:
         if safety_mode not in {"IMMEDIATE_SAFETY", "EMOTIONAL_STABILIZATION"}:
             errors.append(
@@ -148,6 +152,7 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                 errors.append("normal state requires retention_decision: not_applicable")
         elif safety_state in {
             "active",
+            "safety_check_pending",
             "waiting_for_explicit_reentry",
             "reentered_by_user",
         }:
@@ -203,11 +208,80 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
         "DEVELOPER_REVIEW",
     }:
         errors.append("inactive developer_mode_state cannot use a developer mode")
-    if safety_state in {"active", "waiting_for_explicit_reentry"}:
+    if safety_state in {"safety_check_pending", "active", "waiting_for_explicit_reentry"}:
         if developer_mode_state != "inactive":
             errors.append("pending safety re-entry requires developer_mode_state: inactive")
         if diagnostic_visibility != "standard":
             errors.append("pending safety re-entry requires diagnostic_visibility: standard")
+
+    intake = data.get("intake_decision")
+    if not isinstance(intake, dict):
+        errors.append("intake_decision must be an object")
+    else:
+        intake_required = {
+            "route",
+            "active_reasoning_task",
+            "information_state",
+            "material_delta",
+            "key_missing_condition",
+            "single_question",
+            "question_slot",
+            "second_pass_required",
+            "second_pass_load_profile",
+            "model_tier",
+            "soul_core_version",
+        }
+        missing_intake = sorted(intake_required - set(intake))
+        if missing_intake:
+            errors.append(f"intake_decision missing fields: {missing_intake}")
+        information_state = intake.get("information_state")
+        allowed_states = {
+            "NEEDS_ONE_QUESTION",
+            "READY_FOR_MIRROR",
+            "READY_FOR_ANALYSIS",
+            "NO_MATERIAL_CHANGE",
+        }
+        if information_state not in allowed_states:
+            errors.append("intake_decision.information_state is invalid")
+        required_second_pass = information_state in {
+            "READY_FOR_MIRROR",
+            "READY_FOR_ANALYSIS",
+        }
+        if intake.get("second_pass_required") is not required_second_pass:
+            errors.append(
+                "intake_decision.second_pass_required conflicts with information_state"
+            )
+        if information_state == "NEEDS_ONE_QUESTION":
+            question = intake.get("single_question")
+            if not isinstance(question, str) or not question:
+                errors.append("NEEDS_ONE_QUESTION requires one non-empty question")
+            elif (
+                question.count("?") + question.count("？") != 1
+                or "\n" in question
+                or COMPOUND_QUESTION_RE.search(question)
+                or len(QUESTION_WORD_RE.findall(question)) > 1
+            ):
+                errors.append("NEEDS_ONE_QUESTION must contain exactly one question")
+            question_slot = intake.get("question_slot")
+            if (
+                not isinstance(question_slot, str)
+                or not QUESTION_SLOT_RE.fullmatch(question_slot)
+            ):
+                errors.append("NEEDS_ONE_QUESTION requires one atomic question_slot")
+        elif intake.get("single_question") not in {None, ""}:
+            errors.append("only NEEDS_ONE_QUESTION may contain single_question")
+        if isinstance(intake.get("model_tier"), str) and intake.get("model_tier") not in {
+            "fast_low_cost",
+            "same_model_fallback",
+        }:
+            errors.append("intake_decision.model_tier is invalid")
+        if safety_state == "safety_check_pending":
+            if information_state != "NEEDS_ONE_QUESTION":
+                errors.append(
+                    "safety_check_pending requires NEEDS_ONE_QUESTION intake state"
+                )
+            if intake.get("second_pass_required") is not False:
+                errors.append("safety_check_pending cannot invoke second pass")
 
     interaction_stage = data.get("interaction_stage")
     if interaction_stage not in {
@@ -308,19 +382,17 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
         if interaction_stage == "COLLECTING":
             if routing_load.get("catalog_access") != "none":
                 errors.append("COLLECTING requires routing_load.catalog_access: none")
-            if routing_load.get("reference_access") not in {"none", "intake_only"}:
-                errors.append(
-                    "COLLECTING permits only none or intake_only reference access"
-                )
+            if routing_load.get("reference_access") != "none":
+                errors.append("COLLECTING requires routing_load.reference_access: none")
             if routing_load.get("asset_load_policy") != "none":
                 errors.append("COLLECTING requires routing_load.asset_load_policy: none")
 
-        if interaction_stage == "STRUCTURED_MIRROR" and routing_load.get(
-            "asset_load_policy"
-        ) != "none":
-            errors.append(
-                "STRUCTURED_MIRROR requires routing_load.asset_load_policy: none"
-            )
+        if interaction_stage == "STRUCTURED_MIRROR":
+            for field in ("catalog_access", "reference_access", "asset_load_policy"):
+                if routing_load.get(field) != "none":
+                    errors.append(
+                        f"STRUCTURED_MIRROR requires routing_load.{field}: none"
+                    )
 
         if delta_classification == "non_material" and reasoning_task_changed is False:
             if routing_load.get("asset_load_policy") != "none":
@@ -332,7 +404,7 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                     "non-material unchanged task requires stop_expansion or wait_for_user"
                 )
 
-        if safety_state in {"active", "waiting_for_explicit_reentry"}:
+        if safety_state in {"safety_check_pending", "active", "waiting_for_explicit_reentry"}:
             for field in ("catalog_access", "reference_access", "asset_load_policy"):
                 if routing_load.get(field) != "none":
                     errors.append(
@@ -368,7 +440,28 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
             errors.append(f"duplicate {label} values")
 
     known_evidence = set(evidence_ids)
+    for index, evidence in enumerate(data["evidence"]):
+        if not isinstance(evidence.get("source_message_id"), str) or not evidence.get(
+            "source_message_id"
+        ):
+            errors.append(
+                f"evidence[{index}].source_message_id must be a non-empty string"
+            )
+        if not isinstance(evidence.get("content"), str):
+            errors.append(f"evidence[{index}].content must be a string")
+        source_quote = evidence.get("source_quote")
+        if source_quote is not None and not isinstance(source_quote, str):
+            errors.append(f"evidence[{index}].source_quote must be a string or null")
+
     for index, judgment in enumerate(data["judgments"]):
+        if judgment.get("layer") not in {
+            "event",
+            "impact",
+            "pattern",
+            "knowledge",
+            "motive",
+        }:
+            errors.append(f"judgments[{index}].layer is invalid")
         evidence_status = judgment.get("evidence_status")
         if evidence_status not in {
             "provisional",
@@ -398,6 +491,11 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
 
 
 def validate_retrospective(data: dict[str, Any], errors: list[str]) -> None:
+    if data.get("schema_version") != SCHEMA_VERSION:
+        errors.append(f"schema_version must be {SCHEMA_VERSION!r}")
+    for field in ("session_id", "topic_id", "skill_version"):
+        if not isinstance(data.get(field), str) or not data[field]:
+            errors.append(f"{field} must be a non-empty string")
     for field in ("mode_history",):
         if not isinstance(data.get(field), list):
             errors.append(f"{field} must be a list")

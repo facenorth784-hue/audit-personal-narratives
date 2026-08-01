@@ -1,0 +1,10 @@
+{
+  "id": "relationship-dynamics-repair",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_relationship_pattern", "audit_repair", "audit_friendship_state", "audit_interaction_burden", "audit_reassurance_loop"],
+  "requirements": ["identified_relationship", "at_least_one_concrete_interaction"],
+  "exclusions": ["immediate_safety", "relationship_advice_only", "diagnosis_request"],
+  "estimated_bytes": 15000,
+  "body": "body.md"
+}

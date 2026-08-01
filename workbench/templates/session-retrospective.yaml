@@ -1,7 +1,8 @@
-schema_version: "0.1"
+schema_version: "0.2"
 session_id: ""
 topic_id: ""
 skill_version: ""
+skill_sha256: ""
 mode_history: []
 event_state_snapshot: null
 interaction_experience:

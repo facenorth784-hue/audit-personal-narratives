@@ -1,0 +1,10 @@
+{
+  "id": "consent-boundaries-privacy",
+  "version": "0.3.0",
+  "kind": "tool_reference",
+  "tasks": ["audit_consent", "audit_refusal", "audit_privacy", "audit_disclosure", "audit_hidden_debt", "audit_boundary_test"],
+  "requirements": ["identified_interaction", "concrete_permission_or_boundary_question"],
+  "exclusions": ["immediate_safety", "legal_advice", "medical_advice"],
+  "estimated_bytes": 15000,
+  "body": "body.md"
+}

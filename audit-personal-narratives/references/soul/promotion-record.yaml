@@ -1,0 +1,39 @@
+{
+  "record_type": "soul_promotion",
+  "schema_version": "0.2.2",
+  "target_version": "0.2.2",
+  "status": "promoted_to_release_candidate",
+  "product_owner_authorization": {
+    "source_batches_designated_top_tier": 2,
+    "source_articles": 19,
+    "agenda_approved": true,
+    "automatic_closure_approved": true,
+    "implementation_authorized": true
+  },
+  "promoted_value_rules": [
+    "success_outward_responsibility",
+    "joy_and_play",
+    "friendship_cost_capacity",
+    "bounded_effort_and_capability",
+    "forgiveness_without_claimant_entitlement",
+    "plural_life_goods",
+    "sustainable_courage",
+    "critique_replacement_seriousness",
+    "money_and_social_rootedness",
+    "risk_not_collective_guilt",
+    "occupational_duty_of_care",
+    "relationship_real_value",
+    "scoped_evaluation_rights",
+    "maturity_method_and_consequence",
+    "rigor_as_service",
+    "protected_benefit_evidence_gate",
+    "giving_without_appreciation_debt",
+    "love_respects_inconvenient_rights",
+    "extreme_expression_proportionality",
+    "concrete_use_as_one_learning_route"
+  ],
+  "raw_articles_in_release": false,
+  "source_identity_in_release": false,
+  "ordinary_advice_authority_changed": false,
+  "safety_authority_changed": false
+}

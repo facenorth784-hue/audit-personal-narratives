@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1",
+  "status": "engineering_baseline_input",
+  "source": "product_owner_supplied_github_comparison",
+  "target_skill_version": "0.3.0",
+  "borrowed_layers": {
+    "local_first_audit_source": ["memex", "logseq"],
+    "explicit_state_orchestration": ["langgraph"],
+    "retrieval_boundary_inspiration": ["khoj", "mem0"],
+    "longitudinal_reflection_shape": ["gnothi", "memex"]
+  },
+  "implemented_local_components": [
+    "scripts/ledger_runtime.py",
+    "scripts/host_runtime.py",
+    "scripts/load_planner.py",
+    "scripts/developer_runtime.py",
+    "scripts/ledger_cli.py"
+  ],
+  "explicitly_deferred": [
+    "sqlite_projection",
+    "graph_backlinks",
+    "hybrid_long_term_memory",
+    "multi_entry_application",
+    "companion_persona",
+    "automatic_cross_topic_profile"
+  ],
+  "decision_rule": "External projects may inform implementation shape, but local evidence, safety, sovereignty, and topic-boundary contracts remain authoritative."
+}
