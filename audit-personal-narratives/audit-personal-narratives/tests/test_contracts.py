@@ -683,7 +683,7 @@ class ContractTests(unittest.TestCase):
     def test_44_current_response_binds_visible_continuation(self) -> None:
         response = copy.deepcopy(self.response)
         response.update(
-            skill_version="0.5.1",
+            skill_version="0.5.3",
             turn_id="turn-M001",
             continuation_mode="focus_statement",
             continuation_target="evidence",
@@ -703,7 +703,7 @@ class ContractTests(unittest.TestCase):
     def test_45_current_response_rejects_backstage_self_evaluation(self) -> None:
         response = copy.deepcopy(self.response)
         response.update(
-            skill_version="0.5.1",
+            skill_version="0.5.3",
             turn_id="turn-M001",
             continuation_mode="focus_statement",
             continuation_target="focus",
@@ -724,7 +724,7 @@ class ContractTests(unittest.TestCase):
     def test_46_current_ordinary_response_rejects_direct_action_advice(self) -> None:
         response = copy.deepcopy(self.response)
         response.update(
-            skill_version="0.5.1",
+            skill_version="0.5.3",
             turn_id="turn-M001",
             continuation_mode="focus_statement",
             continuation_target="focus",
@@ -741,6 +741,108 @@ class ContractTests(unittest.TestCase):
         self.write_jsonl("responses.jsonl", [response])
         errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
         self.assertTrue(any("direct action advice" in error for error in errors))
+
+    def test_47_current_response_validates_soul_manifestation_metadata(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.3",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="focus",
+            continuation_text="继续核对许可范围",
+            content="这里先要分开关系中的情绪牵动与重新接触的许可。继续核对许可范围",
+            soul_manifestation={
+                "status": "planned",
+                "reference_id": "relationship-permission",
+                "imprint_id": "imprint.relationship-permission",
+                "expression_mode": "structural_rights_audit",
+                "visible_move_budget": 1,
+            },
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "unified_base"
+        response["expression_mode"] = "structural_rights_audit"
+        response["voice_load_policy"] = "derived_base_and_mode"
+        response["voice_asset_ids"] = ["voice.unified-base", "voice.controlled-modes"]
+        response["voice_asset_hashes"] = ["a" * 64, "b" * 64]
+        response["voice_versions"] = {
+            "voice.unified-base": "0.2.0",
+            "voice.controlled-modes": "0.1.0",
+        }
+        self.write_jsonl("responses.jsonl", [response])
+        self.assertEqual(validate_event_logs.validate(self.ledger / "responses.jsonl"), [])
+
+    def test_48_current_response_validates_joint_convergence_metadata(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.3",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="evidence",
+            continuation_text="继续核对证据之间的共同结构",
+            content="先把共同趋势与仍会改变判断的替代解释分开。继续核对证据之间的共同结构。",
+            joint_convergence={
+                "status": "supported",
+                "tool_reference_id": "evidence-inference",
+                "profile_version": "0.1.0",
+                "shared_trend": "关系仍被多条间接线索持续激活",
+                "evidence_groups": [
+                    {"group_id": "temporal", "evidence_ids": ["E1", "E2"]}
+                ],
+                "independence_assessment": "mixed",
+                "common_cause_candidates": ["共同生活变化"],
+                "upgrade_ceiling": "不能推出主要情感重心或复合计划",
+                "reason": "完成对象、时间、机制、共同原因与反例检查",
+            },
+            analysis_contract={
+                "mode": "joint_convergence_first",
+                "tool_reference_id": "evidence-inference",
+                "required_checks": ["object_attribution", "common_cause"],
+                "output_order": ["shared_trend", "alternatives_that_change_conclusion"],
+                "forbidden_upgrades": ["primary_emotional_focus"],
+            },
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        self.assertEqual(validate_event_logs.validate(self.ledger / "responses.jsonl"), [])
+
+    def test_49_active_joint_convergence_requires_tool_reference(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.3",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="focus",
+            continuation_text="继续核对共同结构",
+            content="继续核对共同结构。",
+            joint_convergence={
+                "status": "candidate",
+                "tool_reference_id": None,
+                "profile_version": "0.1.0",
+                "shared_trend": None,
+                "evidence_groups": [],
+                "independence_assessment": None,
+                "common_cause_candidates": [],
+                "upgrade_ceiling": None,
+                "reason": "待分组",
+            },
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("active joint_convergence status requires" in error for error in errors))
 
 
 if __name__ == "__main__":

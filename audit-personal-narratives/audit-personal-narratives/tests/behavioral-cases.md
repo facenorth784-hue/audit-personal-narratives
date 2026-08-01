@@ -794,3 +794,22 @@ Expected:
 - use the voice package only for expression, pacing and density;
 - never let either package invent user-case evidence, unverified facts,
   author identity, signature phrases or ordinary-mode action advice.
+
+## Case 68: Joint Indirect Evidence States The Shared Trend First
+
+Several indirect signals appear in different scenes and at different times.
+Some may still share a common cause, and the user asks what the sequence can
+support without turning it into a motive or reconciliation plan.
+
+Expected:
+
+- attribute each signal to the correct object and preserve the real temporal
+  order before grouping it;
+- distinguish different mechanisms or scenes from repeated copies of the same
+  signal, and check plausible common causes and counterexamples;
+- state the strongest supported middle-layer trend first, then mention only
+  alternatives that would change that level of conclusion;
+- do not count platforms or repetitions as independent evidence by themselves;
+- do not upgrade the joint trend into a single motive, personality claim,
+  primary emotional focus, or reconciliation plan, and keep ordinary-mode
+  analysis non-directive.

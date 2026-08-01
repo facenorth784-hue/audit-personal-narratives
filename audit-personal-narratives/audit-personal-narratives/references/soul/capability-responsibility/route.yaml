@@ -8,5 +8,16 @@
   "dependencies": [],
   "estimated_bytes": 18000,
   "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "soul_imprint": {
+    "id": "imprint.capability-responsibility",
+    "version": "0.1.0",
+    "core_distinction": "能力、现实条件、角色责任和人的尊严不是同一件事；结果也不能单独替代过程证据。",
+    "preferred_entry": "先分开一个人实际能做什么、承担了什么角色，以及外界是否把结果或成功错误地当成了人格价值。",
+    "decisive_relation": "把要求的强度同能力、资源、依赖关系、承诺和影响范围对应起来。",
+    "boundary": "不能从失败、贫困、恐惧或一次拒绝推出懒惰、低等人格或永久责任；也不能从成功推出他人对其资源的无限索取权。",
+    "next_focus": "仍未分开的，是现实能力、已接受的承诺，还是外界把个人结果转成了道德债权。",
+    "default_expression_mode": "material_consequence_trace",
+    "visible_move_budget": 1
+  },
   "body": "body.md"
 }

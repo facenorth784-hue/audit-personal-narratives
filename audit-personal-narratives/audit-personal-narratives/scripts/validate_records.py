@@ -34,6 +34,7 @@ EXPRESSION_MODES = {
     "encounter_restraint",
 }
 VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
+JOINT_CONVERGENCE_STATUSES = {"not_applicable", "candidate", "supported", "blocked"}
 
 REQUIRED_FIELDS = {
     "event_state": {
@@ -127,6 +128,34 @@ def _validate_voice_pacing(pacing: dict[str, Any], errors: list[str]) -> None:
             errors.append("unified_base requires derived_base_and_mode")
         if not isinstance(asset_ids, list) or len(asset_ids) != 2:
             errors.append("unified_base requires one base and one mode asset")
+
+
+def _validate_joint_convergence(value: object, errors: list[str]) -> None:
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        errors.append("joint_convergence must be an object")
+        return
+    status = value.get("status")
+    if status not in JOINT_CONVERGENCE_STATUSES:
+        errors.append("joint_convergence.status is invalid")
+    tool_id = value.get("tool_reference_id")
+    if tool_id is not None and (not isinstance(tool_id, str) or not tool_id):
+        errors.append("joint_convergence.tool_reference_id must be a string or null")
+    for field in ("shared_trend", "independence_assessment", "upgrade_ceiling"):
+        item = value.get(field)
+        if item is not None and (not isinstance(item, str) or not item):
+            errors.append(f"joint_convergence.{field} must be a string or null")
+    groups = value.get("evidence_groups")
+    if not isinstance(groups, list) or any(not isinstance(item, dict) for item in groups):
+        errors.append("joint_convergence.evidence_groups must be an object list")
+    causes = value.get("common_cause_candidates")
+    if not isinstance(causes, list) or any(
+        not isinstance(item, str) or not item for item in causes
+    ):
+        errors.append("joint_convergence.common_cause_candidates must be a string list")
+    if status in {"candidate", "supported", "blocked"} and not tool_id:
+        errors.append("active joint_convergence status requires a tool reference")
 
 
 def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
@@ -547,6 +576,7 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                     )
 
             _validate_voice_pacing(pacing, errors)
+            _validate_joint_convergence(data.get("joint_convergence"), errors)
 
             information_state = (
                 intake.get("information_state") if isinstance(intake, dict) else None

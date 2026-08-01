@@ -84,6 +84,16 @@ class SoulContractTests(unittest.TestCase):
                 path.name,
             )
 
+    def test_08_every_route_exposes_one_bounded_soul_imprint(self) -> None:
+        _, routes = self.router.load_catalog()
+        self.assertEqual(len(routes), 5)
+        for route_id, route in routes.items():
+            imprint = route["soul_imprint"]
+            self.assertEqual(imprint["id"], f"imprint.{route_id}")
+            self.assertEqual(imprint["visible_move_budget"], 1)
+            self.assertTrue(imprint["core_distinction"])
+            self.assertTrue(imprint["boundary"])
+
 
 if __name__ == "__main__":
     unittest.main()

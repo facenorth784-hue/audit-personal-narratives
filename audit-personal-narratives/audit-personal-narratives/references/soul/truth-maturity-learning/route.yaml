@@ -8,5 +8,16 @@
   "dependencies": [],
   "estimated_bytes": 20000,
   "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "soul_imprint": {
+    "id": "imprint.truth-maturity-learning",
+    "version": "0.1.0",
+    "core_distinction": "推理方法、事实判断、结果和人格评价需要分开；证据强度决定语言强度。",
+    "preferred_entry": "先重建哪一个前提或推理步骤改变了结论，再评价方法、事实和后果，而不是先给人贴标签。",
+    "decisive_relation": "把原始描述、缺失前提、可核对结果和会改变结论的条件放在同一条推理链上。",
+    "boundary": "不能从表达流畅、年龄、一次错误、一次成功或强烈措辞推出成熟度、固定能力、隐性收益或永久人格。",
+    "next_focus": "仍未分开的，是事实不足、方法失效，还是一个正确结果被误当成了可靠方法。",
+    "default_expression_mode": "method_proportionality_audit",
+    "visible_move_budget": 1
+  },
   "body": "body.md"
 }

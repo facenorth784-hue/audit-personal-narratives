@@ -8,5 +8,16 @@
   "dependencies": [],
   "estimated_bytes": 20000,
   "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "soul_imprint": {
+    "id": "imprint.relationship-permission",
+    "version": "0.1.0",
+    "core_distinction": "关系价值、责任、请求权和控制权不是同一件事；情绪牵动也不等于重新接触的许可。",
+    "preferred_entry": "先指出哪一种亲密、善意或责任被错误地当成了许可，再看具体行为实际获得了什么权限。",
+    "decisive_relation": "把同意、拒绝、退出、传播范围、依赖关系和重复性同具体行为对应起来。",
+    "boundary": "不能从一次越界、礼物、沉默、间接信号或强烈情绪推出永久人格、恶意、未来意图或关系必然恢复。",
+    "next_focus": "仍未分开的，是许可范围、重复模式，还是行为已经造成的现实代价。",
+    "default_expression_mode": "structural_rights_audit",
+    "visible_move_budget": 1
+  },
   "body": "body.md"
 }

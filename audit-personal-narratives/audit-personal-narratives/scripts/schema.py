@@ -8,7 +8,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
-SKILL_VERSION = "0.5.1"
+SKILL_VERSION = "0.5.3"
 SOUL_CORE_VERSION = "0.2.2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMPOUND_QUESTION_RE = re.compile(
@@ -90,6 +90,7 @@ EXPRESSION_MODES = {
     "encounter_restraint",
 }
 VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
+JOINT_CONVERGENCE_STATUSES = {"not_applicable", "candidate", "supported", "blocked"}
 CAPTURE_MODES = {
     "verbatim_user_input",
     "imported_transcript",
@@ -192,6 +193,21 @@ def default_conversation_space() -> dict[str, Any]:
     }
 
 
+def default_joint_convergence() -> dict[str, Any]:
+    """Return the optional evidence-aggregation state for indirect-signal tasks."""
+    return {
+        "status": "not_applicable",
+        "tool_reference_id": None,
+        "profile_version": None,
+        "shared_trend": None,
+        "evidence_groups": [],
+        "independence_assessment": None,
+        "common_cause_candidates": [],
+        "upgrade_ceiling": None,
+        "reason": "not_an_indirect_evidence_task",
+    }
+
+
 def default_event_state(event_id: str = "evt_replace_me") -> dict[str, Any]:
     """Build a valid, zero-evidence event state for a fresh ledger."""
     return {
@@ -201,6 +217,7 @@ def default_event_state(event_id: str = "evt_replace_me") -> dict[str, Any]:
         "state_version": 1,
         "turn_history": [],
         "conversation_space": default_conversation_space(),
+        "joint_convergence": default_joint_convergence(),
         "task_history": [],
         "mode": "TOPIC_AUDIT",
         "safety_state": "none",

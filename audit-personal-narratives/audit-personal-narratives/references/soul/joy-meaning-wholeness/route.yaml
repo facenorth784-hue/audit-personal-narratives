@@ -8,5 +8,16 @@
   "dependencies": [],
   "estimated_bytes": 14000,
   "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "soul_imprint": {
+    "id": "imprint.joy-meaning-wholeness",
+    "version": "0.1.0",
+    "core_distinction": "快乐、恢复、关系、技艺、贡献和意义都是不同的人类善，不能压成唯一尺度。",
+    "preferred_entry": "先指出当前安排保护了什么、牺牲了什么，以及暂时的收缩是否被错误地说成了整个人生的结论。",
+    "decisive_relation": "把价值冲突放回时间范围、现实资源、可修订性和代价分配中判断。",
+    "boundary": "不能从不快乐推出失败，也不能从快乐、意义语言或短期牺牲推出人生已经完整或必然走向某个方向。",
+    "next_focus": "仍未分开的，是用户正在保护的核心善、当前被牺牲的善，还是某个宏大词语掩盖了更具体的需要。",
+    "default_expression_mode": "long_horizon_reframe",
+    "visible_move_budget": 1
+  },
   "body": "body.md"
 }

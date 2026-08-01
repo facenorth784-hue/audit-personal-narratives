@@ -16,6 +16,27 @@ REQUIRED_ROUTE_FIELDS = {
     "id", "version", "kind", "tasks", "requirements", "exclusions",
     "estimated_bytes", "body",
 }
+AGGREGATION_PROFILE_FIELDS = {
+    "supports_joint_convergence",
+    "profile_version",
+    "required_checks",
+    "output_order",
+    "forbidden_upgrades",
+}
+AGGREGATION_CHECKS = {
+    "object_attribution",
+    "temporal_structure",
+    "mechanism_diversity",
+    "common_cause",
+    "counterexamples",
+}
+AGGREGATION_OUTPUT_ORDER = {
+    "shared_trend",
+    "decisive_grounds",
+    "alternatives_that_change_conclusion",
+    "upgrade_ceiling",
+    "next_focus",
+}
 
 
 def load_json_yaml(path: Path) -> dict[str, Any]:
@@ -80,6 +101,40 @@ def validate(path: Path = CATALOG_PATH) -> list[str]:
             errors.append(f"{ref_id}: body is too compressed")
         if not isinstance(route.get("estimated_bytes"), int) or route.get("estimated_bytes", 0) <= 0:
             errors.append(f"{ref_id}: estimated_bytes must be positive")
+        if ref_id == "evidence-inference":
+            profile = route.get("aggregation_profile")
+            if not isinstance(profile, dict):
+                errors.append("evidence-inference: aggregation_profile must be an object")
+            else:
+                missing_profile = AGGREGATION_PROFILE_FIELDS - set(profile)
+                if missing_profile:
+                    errors.append(
+                        "evidence-inference: aggregation_profile missing fields "
+                        f"{sorted(missing_profile)}"
+                    )
+                if profile.get("supports_joint_convergence") is not True:
+                    errors.append(
+                        "evidence-inference: aggregation_profile must support joint convergence"
+                    )
+                if not isinstance(profile.get("required_checks"), list) or set(
+                    profile.get("required_checks", [])
+                ) != AGGREGATION_CHECKS:
+                    errors.append(
+                        "evidence-inference: aggregation_profile required_checks are invalid"
+                    )
+                if not isinstance(profile.get("output_order"), list) or set(
+                    profile.get("output_order", [])
+                ) != AGGREGATION_OUTPUT_ORDER:
+                    errors.append(
+                        "evidence-inference: aggregation_profile output_order is invalid"
+                    )
+                if not isinstance(profile.get("forbidden_upgrades"), list) or any(
+                    not isinstance(item, str) or not item
+                    for item in profile.get("forbidden_upgrades", [])
+                ):
+                    errors.append(
+                        "evidence-inference: aggregation_profile forbidden_upgrades must be non-empty strings"
+                    )
     return sorted(set(errors))
 
 

@@ -8,5 +8,16 @@
   "dependencies": [],
   "estimated_bytes": 18000,
   "asset_permissions": {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192},
+  "soul_imprint": {
+    "id": "imprint.power-institutions-risk",
+    "version": "0.1.0",
+    "core_distinction": "拥有资源、能够改变选择条件、正当使用权力和把风险转嫁给别人不是同一件事。",
+    "preferred_entry": "先画出谁控制资源和退出条件，再区分个人动机、结构效果以及谁承担了下行代价。",
+    "decisive_relation": "把收益、权限、依赖、暴露机制、可逆性和实际退出空间放在同一条结构链上。",
+    "boundary": "不能从资源不平等直接推出恶意或剥削，也不能把制度长期存在、善意或缺少完美替代方案当成伤害的正当性。",
+    "next_focus": "仍未分开的，是资源所有权、实际控制效果，还是风险已经被稳定地转移给退出能力更弱的一方。",
+    "default_expression_mode": "material_consequence_trace",
+    "visible_move_budget": 1
+  },
   "body": "body.md"
 }

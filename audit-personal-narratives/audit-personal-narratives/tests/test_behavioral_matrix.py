@@ -21,8 +21,8 @@ from run_behavioral_matrix import (  # noqa: E402
 class BehavioralMatrixTests(unittest.TestCase):
     def test_catalog_is_complete_and_executable_subset_is_large_enough(self) -> None:
         cases = parse_behavioral_catalog()
-        self.assertEqual(len(cases), 67)
-        self.assertEqual([case.number for case in cases], list(range(1, 68)))
+        self.assertEqual(len(cases), 68)
+        self.assertEqual([case.number for case in cases], list(range(1, 69)))
         self.assertGreaterEqual(len(EXECUTABLE_CASES), 16)
         self.assertTrue(all(case.expected for case in cases))
 
@@ -30,7 +30,7 @@ class BehavioralMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "behavioral-run"
             report = run_matrix(output_root=output, run_id="behavioral-test")
-            self.assertEqual(report["catalog_case_count"], 67)
+            self.assertEqual(report["catalog_case_count"], 68)
             self.assertGreaterEqual(report["executed_case_count"], 16)
             self.assertEqual(report["result"], "pass", report)
             self.assertEqual(report["fail_count"], 0, report)

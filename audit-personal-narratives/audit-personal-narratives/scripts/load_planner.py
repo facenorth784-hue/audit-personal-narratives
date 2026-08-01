@@ -12,7 +12,7 @@ from typing import Any, Iterable
 import validate_soul_catalog
 import validate_tool_catalog
 import validate_voice_catalog
-from schema import SHA256_RE, SKILL_VERSION
+from schema import EXPRESSION_MODES, SHA256_RE, SKILL_VERSION
 from structured_data import load_mapping
 
 
@@ -75,6 +75,10 @@ def _body_record(
             "bytes": len(content_bytes),
             "sha256": hashlib.sha256(content_bytes).hexdigest(),
             "content": content,
+            "soul_imprint": route.get("soul_imprint") if layer == "soul" else None,
+            "aggregation_profile": (
+                route.get("aggregation_profile") if layer == "tool" else None
+            ),
         },
         str(body_path.relative_to(root)),
     )
@@ -125,6 +129,133 @@ def _asset_records(
     return records, errors
 
 
+def _empty_soul_manifestation(reason: str) -> dict[str, Any]:
+    return {
+        "status": "not_applicable",
+        "reference_id": None,
+        "imprint_id": None,
+        "imprint_version": None,
+        "core_distinction": None,
+        "preferred_entry": None,
+        "decisive_relation": None,
+        "boundary": None,
+        "next_focus": None,
+        "visible_move_budget": 0,
+        "expression_mode": "none",
+        "reason": reason,
+    }
+
+
+def _soul_manifestation(route: dict[str, Any]) -> dict[str, Any]:
+    imprint = route.get("soul_imprint", {})
+    return {
+        "status": "planned",
+        "reference_id": route.get("id"),
+        "imprint_id": imprint.get("id"),
+        "imprint_version": imprint.get("version"),
+        "core_distinction": imprint.get("core_distinction"),
+        "preferred_entry": imprint.get("preferred_entry"),
+        "decisive_relation": imprint.get("decisive_relation"),
+        "boundary": imprint.get("boundary"),
+        "next_focus": imprint.get("next_focus"),
+        "visible_move_budget": imprint.get("visible_move_budget", 1),
+        "expression_mode": imprint.get("default_expression_mode", "encounter_restraint"),
+        "reason": "selected_primary_soul_reference",
+    }
+
+
+def _generation_contract(manifestation: dict[str, Any]) -> dict[str, Any]:
+    if manifestation.get("status") == "planned":
+        return {
+            "mode": "one_visible_soul_distinction",
+            "placement": "first_two_paragraphs_when_natural",
+            "max_visible_moves": 1,
+            "must_preserve": [
+                "evidence_proportionality",
+                "ordinary_mode_no_action_advice",
+                "one_open_next_focus",
+            ],
+            "must_not_expose": [
+                "reference_id",
+                "article_identity",
+                "backstage_self_evaluation",
+            ],
+        }
+    return {
+        "mode": "unified_voice_only",
+        "placement": "not_applicable",
+        "max_visible_moves": 0,
+        "must_preserve": [
+            "evidence_proportionality",
+            "ordinary_mode_no_action_advice",
+        ],
+        "must_not_expose": [
+            "reference_id",
+            "article_identity",
+            "backstage_self_evaluation",
+        ],
+    }
+
+
+def _empty_joint_convergence(reason: str) -> dict[str, Any]:
+    return {
+        "status": "not_applicable",
+        "tool_reference_id": None,
+        "profile_version": None,
+        "shared_trend": None,
+        "evidence_groups": [],
+        "independence_assessment": None,
+        "common_cause_candidates": [],
+        "upgrade_ceiling": None,
+        "reason": reason,
+    }
+
+
+def _joint_convergence_plan(route: dict[str, Any]) -> dict[str, Any]:
+    profile = route.get("aggregation_profile", {})
+    return {
+        "status": "candidate",
+        "tool_reference_id": route.get("id"),
+        "profile_version": profile.get("profile_version"),
+        "shared_trend": None,
+        "evidence_groups": [],
+        "independence_assessment": None,
+        "common_cause_candidates": [],
+        "upgrade_ceiling": None,
+        "reason": "joint_convergence_task_selected_pending_grouping",
+    }
+
+
+def _analysis_contract(tool_routes: list[dict[str, Any]]) -> dict[str, Any]:
+    route = next(
+        (
+            item
+            for item in tool_routes
+            if item.get("id") == "evidence-inference"
+            and isinstance(item.get("aggregation_profile"), dict)
+        ),
+        None,
+    )
+    if route is None:
+        return {
+            "mode": "none",
+            "tool_reference_id": None,
+            "profile_version": None,
+            "required_checks": [],
+            "output_order": [],
+            "forbidden_upgrades": [],
+        }
+    profile = route["aggregation_profile"]
+    return {
+        "mode": "joint_convergence_first",
+        "tool_reference_id": route["id"],
+        "profile_version": profile.get("profile_version"),
+        "required_checks": list(profile.get("required_checks", [])),
+        "output_order": list(profile.get("output_order", [])),
+        "forbidden_upgrades": list(profile.get("forbidden_upgrades", [])),
+    }
+
+
 def _empty_voice_plan(reason: str) -> dict[str, Any]:
     return {
         "profile": "none",
@@ -157,7 +288,12 @@ def _voice_record(skill_root: Path, entry: dict[str, Any], *, role: str) -> dict
     }
 
 
-def _build_voice_plan(state: dict[str, Any], *, skill_root: Path) -> dict[str, Any]:
+def _build_voice_plan(
+    state: dict[str, Any],
+    *,
+    skill_root: Path,
+    preferred_expression_mode: str | None = None,
+) -> dict[str, Any]:
     """Load only the derived voice package for an ordinary second pass."""
     intake = state.get("intake_decision", {})
     information_state = intake.get("information_state")
@@ -170,7 +306,11 @@ def _build_voice_plan(state: dict[str, Any], *, skill_root: Path) -> dict[str, A
     if information_state == "READY_FOR_MIRROR" or stage == "STRUCTURED_MIRROR":
         default_mode = "encounter_restraint"
     elif information_state == "READY_FOR_ANALYSIS" and stage == "ANALYZING":
-        default_mode = "encounter_restraint"
+        default_mode = (
+            preferred_expression_mode
+            if preferred_expression_mode in EXPRESSION_MODES - {"none"}
+            else "encounter_restraint"
+        )
     else:
         return _empty_voice_plan("voice_loading_requires_a_second_pass_route")
 
@@ -226,8 +366,18 @@ def _build_voice_plan(state: dict[str, Any], *, skill_root: Path) -> dict[str, A
     }
 
 
-def _attach_voice_plan(base: dict[str, Any], state: dict[str, Any], *, skill_root: Path) -> None:
-    voice = _build_voice_plan(state, skill_root=skill_root)
+def _attach_voice_plan(
+    base: dict[str, Any],
+    state: dict[str, Any],
+    *,
+    skill_root: Path,
+    preferred_expression_mode: str | None = None,
+) -> None:
+    voice = _build_voice_plan(
+        state,
+        skill_root=skill_root,
+        preferred_expression_mode=preferred_expression_mode,
+    )
     base["voice"] = voice
     base["voice_versions"] = {
         item["id"]: item["version"] for item in voice.get("records", [])
@@ -274,6 +424,14 @@ def build_load_plan(
         "reference_versions": {},
         "asset_hashes": [],
         "voice": _empty_voice_plan("voice_plan_not_evaluated"),
+        "soul_manifestation": _empty_soul_manifestation("soul_plan_not_evaluated"),
+        "generation_contract": _generation_contract(
+            _empty_soul_manifestation("soul_plan_not_evaluated")
+        ),
+        "joint_convergence": _empty_joint_convergence(
+            "joint_convergence_plan_not_evaluated"
+        ),
+        "analysis_contract": _analysis_contract([]),
         "voice_versions": {},
         "voice_asset_hashes": [],
         "omitted": [],
@@ -346,6 +504,7 @@ def build_load_plan(
     ]
     tool_eligible.sort(key=lambda item: (item["estimated_bytes"], len(item["tasks"]), item["id"]))
     selected_tools = tool_eligible[: tool_catalog["limits"]["tool_references_per_turn"]]
+    base["analysis_contract"] = _analysis_contract(selected_tools)
 
     reference_records: list[dict[str, Any]] = []
     for route in selected_soul:
@@ -377,6 +536,27 @@ def build_load_plan(
     )
     base["errors"].extend(asset_errors)
     base["references"] = reference_records
+    if selected_soul:
+        base["soul_manifestation"] = _soul_manifestation(selected_soul[0])
+    else:
+        base["soul_manifestation"] = _empty_soul_manifestation(
+            "no_qualifying_soul_reference"
+        )
+    base["generation_contract"] = _generation_contract(base["soul_manifestation"])
+    aggregation_route = next(
+        (
+            route
+            for route in selected_tools
+            if route.get("id") == "evidence-inference"
+            and isinstance(route.get("aggregation_profile"), dict)
+        ),
+        None,
+    )
+    base["joint_convergence"] = (
+        _joint_convergence_plan(aggregation_route)
+        if aggregation_route is not None
+        else _empty_joint_convergence("no_joint_convergence_tool_selected")
+    )
     base["assets"] = assets
     base["reference_versions"] = {
         item["id"]: item["version"] for item in reference_records
@@ -389,7 +569,17 @@ def build_load_plan(
     base["asset_load_policy"] = asset_policy if assets else "none"
     base["estimated_input_bytes"] = sum(item["bytes"] for item in reference_records)
     base["reason"] = "deterministic_exact_match" if reference_records else "no_qualifying_reference"
-    _attach_voice_plan(base, state, skill_root=skill_root)
+    preferred_mode = (
+        base["soul_manifestation"].get("expression_mode")
+        if base["soul_manifestation"].get("status") == "planned"
+        else None
+    )
+    _attach_voice_plan(
+        base,
+        state,
+        skill_root=skill_root,
+        preferred_expression_mode=preferred_mode,
+    )
     if base["errors"]:
         base["allowed"] = False
     return base
