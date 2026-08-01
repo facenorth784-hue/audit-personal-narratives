@@ -95,6 +95,30 @@ class ToolContractTests(unittest.TestCase):
                 body_path.name,
             )
 
+    def test_09_evidence_inference_declares_joint_aggregation_contract(self) -> None:
+        routes = self.validator.load_catalog(self.tool_root / "catalog.yaml")[1]
+        route = routes["evidence-inference"]
+        profile = route["aggregation_profile"]
+        self.assertTrue(profile["supports_joint_convergence"])
+        self.assertEqual(
+            profile["required_checks"],
+            [
+                "object_attribution",
+                "temporal_structure",
+                "mechanism_diversity",
+                "common_cause",
+                "counterexamples",
+            ],
+        )
+        self.assertEqual(profile["output_order"][0], "shared_trend")
+        self.assertIn("primary_emotional_focus", profile["forbidden_upgrades"])
+        body = (self.tool_root / "evidence-inference" / "body.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("联合证据与累积判断", body)
+        self.assertIn("共同原因", body)
+        self.assertIn("反例", body)
+
 
 if __name__ == "__main__":
     unittest.main()

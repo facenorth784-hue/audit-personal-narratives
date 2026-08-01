@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.3 - 2026-08-01
+
+- Added a tool-layer joint-evidence profile for indirect-signal tasks. It groups evidence by object, time, mechanism, common-cause and counterexample checks before releasing a shared middle-layer trend.
+- Added an analysis contract and non-user-facing joint-convergence state to the load plan, canonical response metadata and event-state validation; these records are not confidence scores and cannot upgrade motive, personality, primary emotional focus or reconciliation plans.
+- Added route-catalog, runtime, contract and behavioral regression coverage while leaving the Soul layer and ordinary safety permissions unchanged.
+
+## 0.5.2 - 2026-08-01
+
+- Added a bounded `soul_imprint` to each approved Soul Reference so its central distinction can appear in ordinary analysis prose instead of remaining only in routing metadata.
+- Coupled each Soul Reference to a default controlled expression mode for analysis, while keeping first-pass, mirror, unchanged-material, and safety routes lightweight or locked.
+- Recorded Soul manifestation metadata in load plans and canonical responses without exposing backstage routing language to users.
+- Added frontstage guidance and regression coverage for one visible, non-template Soul distinction per applicable analysis response.
+
 ## 0.5.1 - 2026-08-01
 
 - Preserve exact user input with explicit capture provenance; summaries are no longer allowed to masquerade as source material.

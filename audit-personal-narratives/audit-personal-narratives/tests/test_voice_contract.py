@@ -53,6 +53,19 @@ class VoiceContractTests(unittest.TestCase):
         self.assertIn("does not tell the", text)
         self.assertIn("what action to take", text)
 
+    def test_base_voice_requires_one_bounded_visible_soul_distinction(self) -> None:
+        text = (ROOT / "references" / "voice" / "base-voice.md").read_text(
+            encoding="utf-8"
+        )
+        for marker in (
+            "soul_imprint.core_distinction",
+            "前一到两段",
+            "一个主要 Soul 区分",
+            "我认可你的判断",
+            "不能为了“体现灵魂”扩写成完整报告",
+        ):
+            self.assertIn(marker, text)
+
 
 if __name__ == "__main__":
     unittest.main()

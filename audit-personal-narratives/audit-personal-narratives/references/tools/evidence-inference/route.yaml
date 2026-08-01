@@ -1,11 +1,35 @@
 {
   "id": "evidence-inference",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "kind": "tool_reference",
   "tasks": ["audit_evidence", "separate_observation_and_inference", "compare_competing_explanations", "audit_prediction", "audit_claim_source"],
   "task_aliases": ["audit_indirect_evidence", "analyze_relationship_signals", "assess_relationship_intent", "evaluate_emotional_inference"],
   "requirements": ["concrete_claim_or_interpretation", "identified_evidence_question"],
   "exclusions": ["immediate_safety", "medical_diagnosis", "legal_advice", "public_affairs_analysis"],
   "estimated_bytes": 16000,
+  "aggregation_profile": {
+    "supports_joint_convergence": true,
+    "profile_version": "0.1.0",
+    "required_checks": [
+      "object_attribution",
+      "temporal_structure",
+      "mechanism_diversity",
+      "common_cause",
+      "counterexamples"
+    ],
+    "output_order": [
+      "shared_trend",
+      "decisive_grounds",
+      "alternatives_that_change_conclusion",
+      "upgrade_ceiling",
+      "next_focus"
+    ],
+    "forbidden_upgrades": [
+      "single_motive",
+      "personality_or_diagnosis",
+      "primary_emotional_focus",
+      "reconciliation_plan"
+    ]
+  },
   "body": "body.md"
 }

@@ -16,6 +16,16 @@ REQUIRED_ROUTE_FIELDS = {
     "id", "version", "kind", "tasks", "requirements", "exclusions",
     "dependencies", "estimated_bytes", "asset_permissions", "body",
 }
+SOUL_IMPRINT_FIELDS = {
+    "id", "version", "core_distinction", "preferred_entry",
+    "decisive_relation", "boundary", "next_focus",
+    "default_expression_mode", "visible_move_budget",
+}
+VALID_EXPRESSION_MODES = {
+    "premise_reversal", "structural_rights_audit", "long_horizon_reframe",
+    "material_consequence_trace", "method_proportionality_audit",
+    "encounter_restraint",
+}
 
 
 def load_json_yaml(path: Path) -> dict[str, Any]:
@@ -77,6 +87,26 @@ def validate(path: Path = CATALOG_PATH) -> list[str]:
         expected = {"max_articles": 2, "max_sections": 3, "raw_excerpt_soft_bytes": 8192}
         if permissions != expected:
             errors.append(f"{ref_id}: asset permissions differ from 0.2.2 limits")
+        imprint = route.get("soul_imprint")
+        if not isinstance(imprint, dict):
+            errors.append(f"{ref_id}: soul_imprint must be an object")
+        else:
+            missing_imprint = SOUL_IMPRINT_FIELDS - set(imprint)
+            if missing_imprint:
+                errors.append(
+                    f"{ref_id}: soul_imprint missing fields {sorted(missing_imprint)}"
+                )
+            if imprint.get("id") != f"imprint.{ref_id}":
+                errors.append(f"{ref_id}: soul_imprint ID must be imprint.{ref_id}")
+            if imprint.get("default_expression_mode") not in VALID_EXPRESSION_MODES:
+                errors.append(f"{ref_id}: soul_imprint default expression mode is invalid")
+            if imprint.get("visible_move_budget") != 1:
+                errors.append(f"{ref_id}: visible_move_budget must equal 1")
+            for field in SOUL_IMPRINT_FIELDS - {"visible_move_budget", "default_expression_mode"}:
+                if field in imprint and (
+                    not isinstance(imprint[field], str) or not imprint[field].strip()
+                ):
+                    errors.append(f"{ref_id}: soul_imprint.{field} must be non-empty text")
         for dep in route.get("dependencies", []):
             if dep not in routes:
                 errors.append(f"{ref_id}: missing dependency {dep}")

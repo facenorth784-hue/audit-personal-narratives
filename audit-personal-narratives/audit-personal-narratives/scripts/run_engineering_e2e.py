@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a fresh synthetic 0.5.1 host-runtime test run."""
+"""Generate a fresh synthetic 0.5.3 host-runtime test run."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from schema import SKILL_VERSION, default_event_state
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN_ID = "engineering-0.5.1-20260801"
+RUN_ID = "engineering-0.5.3-20260801"
 
 
 def _state_revision(

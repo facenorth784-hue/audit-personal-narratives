@@ -86,6 +86,15 @@ class LoadPlannerTests(unittest.TestCase):
             plan["reference_versions"]["relationship-permission"], "0.2.2"
         )
         self.assertIn("普通模式不得给出行动建议", plan["references"][0]["content"])
+        imprint = plan["soul_manifestation"]
+        self.assertEqual(imprint["reference_id"], "relationship-permission")
+        self.assertEqual(imprint["imprint_id"], "imprint.relationship-permission")
+        self.assertEqual(imprint["status"], "planned")
+        self.assertEqual(imprint["visible_move_budget"], 1)
+        self.assertEqual(imprint["expression_mode"], "structural_rights_audit")
+        self.assertEqual(
+            plan["voice"]["expression_mode"], "structural_rights_audit"
+        )
 
     def test_analysis_loads_real_tool_reference_body(self) -> None:
         state = self.analysis_state()
@@ -117,6 +126,17 @@ class LoadPlannerTests(unittest.TestCase):
         self.assertTrue(plan["allowed"], plan["errors"])
         self.assertIn("evidence-inference", [item["id"] for item in plan["references"]])
         self.assertEqual(plan["catalog_access"], "metadata_only")
+        evidence = next(
+            item for item in plan["references"] if item["id"] == "evidence-inference"
+        )
+        self.assertEqual(evidence["version"], "0.4.0")
+        self.assertEqual(plan["joint_convergence"]["status"], "candidate")
+        self.assertEqual(
+            plan["joint_convergence"]["tool_reference_id"], "evidence-inference"
+        )
+        self.assertEqual(plan["analysis_contract"]["mode"], "joint_convergence_first")
+        self.assertEqual(plan["analysis_contract"]["output_order"][0], "shared_trend")
+        self.assertIn("common_cause", plan["analysis_contract"]["required_checks"])
 
     def test_analysis_without_a_matching_reference_is_explicitly_metadata_only(self) -> None:
         state = self.analysis_state()
@@ -130,6 +150,14 @@ class LoadPlannerTests(unittest.TestCase):
         self.assertEqual(plan["references"], [])
         self.assertEqual(plan["catalog_access"], "metadata_only")
         self.assertEqual(plan["reason"], "no_qualifying_reference")
+        self.assertEqual(plan["soul_manifestation"]["status"], "not_applicable")
+        self.assertEqual(
+            plan["soul_manifestation"]["reason"],
+            "no_qualifying_soul_reference",
+        )
+        self.assertEqual(plan["voice"]["expression_mode"], "encounter_restraint")
+        self.assertEqual(plan["joint_convergence"]["status"], "not_applicable")
+        self.assertEqual(plan["analysis_contract"]["mode"], "none")
 
     def test_safety_lock_blocks_load(self) -> None:
         state = self.analysis_state()

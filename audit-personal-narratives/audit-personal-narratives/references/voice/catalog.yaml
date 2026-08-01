@@ -19,11 +19,11 @@
   "base_profiles": [
     {
       "id": "voice.unified-base",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "kind": "base_voice",
       "path": "references/voice/base-voice.md",
-      "content_hash": "c60848c81703b154aa68c6e9186c8731d66da7a7fdcdf14d60ce0fcd05ae4c21",
-      "estimated_bytes": 5580,
+      "content_hash": "552d82cd6b1c8f06a1e981ee89fb2c51a12348b8aae36026b73061f69953e91b",
+      "estimated_bytes": 6614,
       "source_asset_ids": [
         "asset.batch01.001", "asset.batch01.002", "asset.batch01.003",
         "asset.batch01.004", "asset.batch01.005", "asset.batch01.006",

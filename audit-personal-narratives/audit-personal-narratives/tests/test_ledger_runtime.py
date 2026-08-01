@@ -129,7 +129,7 @@ class LedgerRuntimeTests(unittest.TestCase):
     def test_message_provenance_keeps_exact_text_and_marks_derived_input(self) -> None:
         original = self.ledger.messages()[0]
         self.assertEqual(original["capture_mode"], "verbatim_user_input")
-        self.assertEqual(original["skill_version"], "0.5.1")
+        self.assertEqual(original["skill_version"], "0.5.3")
         imported = self.ledger.append_user_message(
             "M-imported",
             "这是对原始长文的摘要，不是原文。",

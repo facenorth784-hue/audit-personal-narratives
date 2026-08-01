@@ -78,6 +78,15 @@ unchanged-material, and all safety states must not load it; the host attaches it
 only after the second-pass route is actually entered. Tool catalogs cannot
 request or supply voice packages.
 
+When a primary Soul Reference is selected, its route carries a compact
+`soul_imprint`. The imprint is a frontstage translation of that Reference's core
+distinction, preferred entry, decisive relation, boundary, and next focus. PASS_TWO
+should make one of those distinctions perceptible in ordinary prose, usually within
+the first two paragraphs, while keeping the full article and its identity backstage.
+The imprint is a bounded expression obligation, not a keyword list or a fixed
+template. If no Soul Reference qualifies, do not invent an imprint; use the unified
+base voice alone and record `no_qualifying_soul_reference`.
+
 `READY_FOR_ANALYSIS` authorizes knowledge selection for the bounded current
 task; it does not require an exhaustive answer. A complex first contact can use
 `ORIENT` with `READY_FOR_ANALYSIS`: select only knowledge that materially
@@ -126,6 +135,13 @@ deduplicate repeated IDs. A tool Reference cannot override the primary Soul
 Reference's constraints or any core Skill rule. The eight promoted tool
 References derived from curated articles never promote those articles into the
 Soul layer.
+
+For the `evidence-inference` tool, the load plan may also carry an
+`analysis_contract` and an optional `joint_convergence` record. This applies only
+to indirect-evidence tasks. It requires the response to examine object
+attribution, time structure, mechanism diversity, common causes, and
+counterexamples before releasing a joint trend. The record is a pending
+analytical state, not user-case evidence and not a numeric confidence score.
 
 Voice loading is independent of this Reference depth: use one base profile and
 one mode bundle, keep their combined derived text within the voice catalog's

@@ -13,7 +13,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
-CURRENT_SKILL_VERSION = "0.5.1"
+CURRENT_SKILL_VERSION = "0.5.3"
 CAPTURE_MODES = {
     "verbatim_user_input",
     "imported_transcript",
@@ -324,6 +324,107 @@ def _validate_frontstage_language(
         )
 
 
+def _validate_soul_manifestation(
+    record: dict[str, Any], prefix: str, errors: list[str]
+) -> None:
+    manifestation = record.get("soul_manifestation")
+    if manifestation is None:
+        return
+    if not isinstance(manifestation, dict):
+        errors.append(f"{prefix}: soul_manifestation must be an object")
+        return
+    status = manifestation.get("status")
+    if status not in {"not_applicable", "planned", "present", "deferred"}:
+        errors.append(f"{prefix}: invalid soul_manifestation.status")
+    reference_id = manifestation.get("reference_id")
+    imprint_id = manifestation.get("imprint_id")
+    if reference_id is not None and not _is_nonempty_string(reference_id):
+        errors.append(f"{prefix}: soul_manifestation.reference_id must be a string or null")
+    if imprint_id is not None and not _is_nonempty_string(imprint_id):
+        errors.append(f"{prefix}: soul_manifestation.imprint_id must be a string or null")
+    mode = manifestation.get("expression_mode")
+    if mode not in EXPRESSION_MODES:
+        errors.append(f"{prefix}: soul_manifestation.expression_mode is invalid")
+    budget = manifestation.get("visible_move_budget")
+    if not isinstance(budget, int) or budget not in {0, 1}:
+        errors.append(f"{prefix}: soul_manifestation.visible_move_budget must be 0 or 1")
+    if status == "not_applicable" and (reference_id is not None or budget != 0):
+        errors.append(
+            f"{prefix}: not_applicable Soul manifestation requires no reference and zero budget"
+        )
+    if status in {"planned", "present"} and (
+        not reference_id or not imprint_id or budget != 1
+    ):
+        errors.append(
+            f"{prefix}: planned/present Soul manifestation requires a reference, imprint, and one-move budget"
+        )
+
+
+def _validate_joint_convergence(
+    record: dict[str, Any], prefix: str, errors: list[str]
+) -> None:
+    value = record.get("joint_convergence")
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        errors.append(f"{prefix}: joint_convergence must be an object")
+        return
+    status = value.get("status")
+    if status not in {"not_applicable", "candidate", "supported", "blocked"}:
+        errors.append(f"{prefix}: invalid joint_convergence.status")
+    tool_id = value.get("tool_reference_id")
+    if tool_id is not None and not _is_nonempty_string(tool_id):
+        errors.append(f"{prefix}: joint_convergence.tool_reference_id must be a string or null")
+    profile_version = value.get("profile_version")
+    if profile_version is not None and not _is_nonempty_string(profile_version):
+        errors.append(f"{prefix}: joint_convergence.profile_version must be a string or null")
+    for field in ("shared_trend", "independence_assessment", "upgrade_ceiling"):
+        item = value.get(field)
+        if item is not None and not _is_nonempty_string(item):
+            errors.append(f"{prefix}: joint_convergence.{field} must be a string or null")
+    groups = value.get("evidence_groups")
+    if not isinstance(groups, list) or any(not isinstance(item, dict) for item in groups):
+        errors.append(f"{prefix}: joint_convergence.evidence_groups must be an object list")
+    causes = value.get("common_cause_candidates")
+    if not isinstance(causes, list) or any(
+        not _is_nonempty_string(item) for item in causes
+    ):
+        errors.append(
+            f"{prefix}: joint_convergence.common_cause_candidates must be a string list"
+        )
+    if status in {"candidate", "supported", "blocked"} and not tool_id:
+        errors.append(
+            f"{prefix}: active joint_convergence status requires a tool reference"
+        )
+
+
+def _validate_analysis_contract(
+    record: dict[str, Any], prefix: str, errors: list[str]
+) -> None:
+    value = record.get("analysis_contract")
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        errors.append(f"{prefix}: analysis_contract must be an object")
+        return
+    mode = value.get("mode")
+    if mode not in {"none", "joint_convergence_first"}:
+        errors.append(f"{prefix}: analysis_contract.mode is invalid")
+    tool_id = value.get("tool_reference_id")
+    if tool_id is not None and not _is_nonempty_string(tool_id):
+        errors.append(f"{prefix}: analysis_contract.tool_reference_id must be a string or null")
+    for field in ("required_checks", "output_order", "forbidden_upgrades"):
+        if field in value and (
+            not isinstance(value[field], list)
+            or any(not _is_nonempty_string(item) for item in value[field])
+        ):
+            errors.append(f"{prefix}: analysis_contract.{field} must be a string list")
+    if mode == "joint_convergence_first" and tool_id != "evidence-inference":
+        errors.append(
+            f"{prefix}: joint_convergence_first requires evidence-inference"
+        )
+
+
 def validate_record(
     record: dict[str, Any],
     line_number: int,
@@ -381,7 +482,7 @@ def validate_record(
         if "capture_mode" in record and not _version_at_least(
             record.get("skill_version"), (0, 5, 1)
         ):
-            errors.append(f"{prefix}: capture provenance requires Skill 0.5.1 or later")
+            errors.append(f"{prefix}: capture provenance requires Skill 0.5.3 or later")
         if _version_at_least(record.get("skill_version"), (0, 5, 1)):
             if not _is_nonempty_string(record.get("turn_id")):
                 errors.append(f"{prefix}: current user message requires turn_id")
@@ -608,6 +709,9 @@ def validate_record(
             errors,
             require_for_current_version=is_032 and _version_at_least(record.get("skill_version"), (0, 5, 0)),
         )
+        _validate_soul_manifestation(record, prefix, errors)
+        _validate_joint_convergence(record, prefix, errors)
+        _validate_analysis_contract(record, prefix, errors)
         _validate_frontstage_language(record, prefix, errors)
 
         reference_versions = record.get("reference_versions")

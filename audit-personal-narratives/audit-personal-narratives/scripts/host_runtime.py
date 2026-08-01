@@ -95,6 +95,72 @@ def _canonicalize_response(
         result["continuation_text"] = None
         result["continuation_target"] = None
     voice = load_plan.get("voice") if isinstance(load_plan, dict) else None
+    soul_manifestation = (
+        load_plan.get("soul_manifestation")
+        if isinstance(load_plan, dict)
+        else None
+    )
+    if isinstance(soul_manifestation, dict):
+        result["soul_manifestation"] = copy.deepcopy(soul_manifestation)
+        if isinstance(load_plan, dict) and isinstance(
+            load_plan.get("generation_contract"), dict
+        ):
+            result["generation_contract"] = copy.deepcopy(
+                load_plan["generation_contract"]
+            )
+    else:
+        result["soul_manifestation"] = {
+            "status": "not_applicable",
+            "reference_id": None,
+            "imprint_id": None,
+            "expression_mode": "none",
+            "visible_move_budget": 0,
+            "reason": "no_load_plan",
+        }
+        result["generation_contract"] = {
+            "mode": "core_only_or_first_pass",
+            "placement": "not_applicable",
+            "max_visible_moves": 0,
+        }
+    if isinstance(load_plan, dict):
+        result["joint_convergence"] = copy.deepcopy(
+            load_plan.get(
+                "joint_convergence",
+                {
+                    "status": "not_applicable",
+                    "tool_reference_id": None,
+                    "profile_version": None,
+                    "shared_trend": None,
+                    "evidence_groups": [],
+                    "independence_assessment": None,
+                    "common_cause_candidates": [],
+                    "upgrade_ceiling": None,
+                    "reason": "no_joint_convergence_plan",
+                },
+            )
+        )
+        result["analysis_contract"] = copy.deepcopy(
+            load_plan.get(
+                "analysis_contract",
+                {"mode": "none", "tool_reference_id": None},
+            )
+        )
+    else:
+        result["joint_convergence"] = {
+            "status": "not_applicable",
+            "tool_reference_id": None,
+            "profile_version": None,
+            "shared_trend": None,
+            "evidence_groups": [],
+            "independence_assessment": None,
+            "common_cause_candidates": [],
+            "upgrade_ceiling": None,
+            "reason": "first_pass_or_no_load_plan",
+        }
+        result["analysis_contract"] = {
+            "mode": "none",
+            "tool_reference_id": None,
+        }
     if isinstance(voice, dict) and voice.get("load_policy") != "none":
         result["voice_profile"] = voice.get("profile")
         result["expression_mode"] = voice.get("expression_mode")
