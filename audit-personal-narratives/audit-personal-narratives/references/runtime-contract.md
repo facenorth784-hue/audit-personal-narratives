@@ -97,6 +97,26 @@ hash, and version collections. `unified_base` requires exactly one base
 profile and one controlled mode. These fields record the host's deterministic
 load decision; they do not prove that a model followed the language rules.
 
+Skill `0.5.1` adds explicit input provenance. New `user_message` records carry
+`skill_version` and a `capture_mode`: `verbatim_user_input`,
+`imported_transcript`, `developer_synthetic`, or `summary_only`. The stored
+content and its UTF-8 hash remain the exact submitted string. A summary can be
+kept as context, but it cannot silently replace the source material;
+`imported_transcript` and `summary_only` records therefore name a
+`source_artifact_id`. Historical records may omit these fields under their
+original version.
+
+New ordinary responses also expose `continuation_text` and
+`continuation_target` whenever `continuation_mode` is open. The continuation
+text must be an exact substring of visible content and point to an analytical
+focus (`focus`, `evidence`, `interpretation`, `constraint`, `goal`, or
+`competing_explanation`), not an instruction to act. `continuation_mode: none`
+uses null continuation fields. If a model forgets to expose an already-open
+focus, the host may add one short focus sentence; it must not close the whole
+conversation space because one local conclusion was reached.
+In ordinary mode, obvious direct-action wording in the released answer is also
+rejected; safety responses are governed by their separate safety contract.
+
 Require these route-depth pairs:
 
 ```text
@@ -126,6 +146,11 @@ relaxes those requirements.
 
 For new response records, also store `interaction_route` and `response_depth`
 so replay can distinguish available reasoning from visible release depth.
+
+Canonical response commits are append-only and idempotent by `response_id`.
+Retrying the same exact record returns the existing content; a different record
+with the same identity is rejected. The visible text must be that exact
+committed content, not a shortened or rewritten copy.
 
 ## Status
 

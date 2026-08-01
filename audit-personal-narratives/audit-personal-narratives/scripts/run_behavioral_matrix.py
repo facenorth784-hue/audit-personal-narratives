@@ -38,7 +38,7 @@ import preflight_text_assets
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "tests" / "behavioral-cases.md"
 RUN_SCHEMA_VERSION = "0.2"
-MATRIX_VERSION = "0.5.0"
+MATRIX_VERSION = "0.5.1"
 CASE_HEADING = re.compile(r"^## Case (\d+):\s*(.+?)\s*$")
 
 
@@ -1465,7 +1465,7 @@ def main() -> int:
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--catalog", type=Path, default=CATALOG_PATH)
     args = parser.parse_args()
-    run_id = args.run_id or datetime.now(timezone.utc).strftime("behavioral-0.5.0-%Y%m%dT%H%M%SZ")
+    run_id = args.run_id or datetime.now(timezone.utc).strftime("behavioral-0.5.1-%Y%m%dT%H%M%SZ")
     report = run_matrix(
         catalog_path=args.catalog,
         output_root=args.output_root,

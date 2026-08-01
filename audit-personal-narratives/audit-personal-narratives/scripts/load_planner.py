@@ -46,8 +46,9 @@ def _route_matches(
     requirements: set[str],
     exclusions: set[str],
 ) -> bool:
+    route_tasks = set(route.get("tasks", [])) | set(route.get("task_aliases", []))
     return (
-        task in route.get("tasks", [])
+        task in route_tasks
         and set(route.get("requirements", [])).issubset(requirements)
         and not (set(route.get("exclusions", [])) & exclusions)
     )

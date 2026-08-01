@@ -46,6 +46,19 @@ class ContextRuntimeTests(unittest.TestCase):
             self.assertNotIn("event_summary", context["state"])
             self.assertNotIn("content", context["state"])
 
+    def test_context_marks_summary_as_non_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Ledger.create(Path(directory), "evt-context", default_event_state("evt-context"))
+            ledger.append_user_message(
+                "M-summary",
+                "摘要文本",
+                capture_mode="summary_only",
+                source_artifact_id="source-001",
+            )
+            context = build_pass_one_context(ledger, "M-summary")
+            self.assertEqual(context["content_provenance"]["capture_mode"], "summary_only")
+            self.assertFalse(context["content_provenance"]["evidence_eligible"])
+
     def test_context_preserves_operational_judgment_indexes(self) -> None:
         state = json.loads(
             (ROOT / "tests" / "fixtures" / "event-state.json").read_text(encoding="utf-8")

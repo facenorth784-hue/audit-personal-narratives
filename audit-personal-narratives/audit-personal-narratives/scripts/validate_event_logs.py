@@ -13,6 +13,13 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
+CURRENT_SKILL_VERSION = "0.5.1"
+CAPTURE_MODES = {
+    "verbatim_user_input",
+    "imported_transcript",
+    "developer_synthetic",
+    "summary_only",
+}
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMPOUND_QUESTION_RE = re.compile(
     r"\b(?:and|or)\s+(?:how|why|what|when|where|who|whether|do|did|are|is)\b"
@@ -143,6 +150,26 @@ EXPRESSION_MODES = {
     "encounter_restraint",
 }
 VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
+CONTINUATION_TARGETS = {
+    "focus",
+    "evidence",
+    "interpretation",
+    "constraint",
+    "goal",
+    "competing_explanation",
+}
+FRONTSTAGE_PROCESS_PATTERNS = (
+    "我认可你的判断",
+    "我部分认可",
+    "我把判断上调",
+    "证据权重上涨",
+    "最准确的结论是",
+    "这次更准确的结论是",
+    "按你提供的材料，可以从几个维度判断",
+)
+ORDINARY_ACTION_ADVICE_RE = re.compile(
+    r"(?:^|[。！？!؟?\n])\s*(?:你应该|你需要(?:去|先|立即)?|建议你|不建议你|最好(?:先|去|做)|明确劝阻)"
+)
 
 
 def _version_at_least(value: object, minimum: tuple[int, int, int]) -> bool:
@@ -273,6 +300,30 @@ def _validate_voice_fields(
             errors.append(f"{prefix}: unified_base requires one base and one mode package")
 
 
+def _validate_frontstage_language(
+    record: dict[str, Any], prefix: str, errors: list[str]
+) -> None:
+    """Keep model self-evaluation in the ledger, not in ordinary user text."""
+    if record.get("safety_state") != "none":
+        return
+    if record.get("diagnostic_visibility") != "standard":
+        return
+    if not _version_at_least(record.get("skill_version"), (0, 5, 1)):
+        return
+    content = record.get("content")
+    if not isinstance(content, str):
+        return
+    for phrase in FRONTSTAGE_PROCESS_PATTERNS:
+        if phrase in content:
+            errors.append(
+                f"{prefix}: ordinary frontstage text exposes backstage evaluation phrase {phrase!r}"
+            )
+    if record.get("response_stage") != "intake_gate" and ORDINARY_ACTION_ADVICE_RE.search(content):
+        errors.append(
+            f"{prefix}: ordinary frontstage text contains direct action advice"
+        )
+
+
 def validate_record(
     record: dict[str, Any],
     line_number: int,
@@ -325,6 +376,28 @@ def validate_record(
             expected_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
             if record.get("content_hash") != expected_hash:
                 errors.append(f"{prefix}: content_hash does not match exact UTF-8 content")
+        # Historical ledgers predate provenance fields. New records must state
+        # whether the stored text is the user's exact input or a derived import.
+        if "capture_mode" in record and not _version_at_least(
+            record.get("skill_version"), (0, 5, 1)
+        ):
+            errors.append(f"{prefix}: capture provenance requires Skill 0.5.1 or later")
+        if _version_at_least(record.get("skill_version"), (0, 5, 1)):
+            if not _is_nonempty_string(record.get("turn_id")):
+                errors.append(f"{prefix}: current user message requires turn_id")
+            if record.get("capture_mode") not in CAPTURE_MODES:
+                errors.append(f"{prefix}: invalid capture_mode")
+            if record.get("capture_mode") == "imported_transcript" and not _is_nonempty_string(
+                record.get("source_artifact_id")
+            ):
+                errors.append(
+                    f"{prefix}: imported_transcript requires source_artifact_id"
+                )
+            if record.get("capture_mode") == "summary_only":
+                if not _is_nonempty_string(record.get("source_artifact_id")):
+                    errors.append(
+                        f"{prefix}: summary_only requires source_artifact_id pointing to the original material"
+                    )
 
     elif record_type == "revision":
         if not isinstance(record.get("state_version"), int) or record.get(
@@ -502,6 +575,32 @@ def validate_record(
             errors.append(f"{prefix}: invalid continuation_mode")
         if continuation_mode == "question" and interaction_route == "HOLD":
             errors.append(f"{prefix}: HOLD cannot expose question continuation")
+        is_051 = _version_at_least(record.get("skill_version"), (0, 5, 1))
+        if is_051 and not _is_nonempty_string(record.get("turn_id")):
+            errors.append(f"{prefix}: current response requires turn_id")
+        if is_051:
+            continuation_text = record.get("continuation_text")
+            continuation_target = record.get("continuation_target")
+            if continuation_mode == "none":
+                if continuation_text is not None or continuation_target is not None:
+                    errors.append(
+                        f"{prefix}: continuation_mode none requires null continuation fields"
+                    )
+            else:
+                if not _is_nonempty_string(continuation_text):
+                    errors.append(
+                        f"{prefix}: open continuation requires continuation_text"
+                    )
+                elif isinstance(content, str) and continuation_text not in content:
+                    errors.append(
+                        f"{prefix}: continuation_text must be an exact substring of content"
+                    )
+                if continuation_target not in CONTINUATION_TARGETS:
+                    errors.append(f"{prefix}: invalid continuation_target")
+                if continuation_target in {"goal"} and safety_state == "none":
+                    errors.append(
+                        f"{prefix}: ordinary continuation cannot direct a user toward an action goal"
+                    )
 
         _validate_voice_fields(
             record,
@@ -509,6 +608,7 @@ def validate_record(
             errors,
             require_for_current_version=is_032 and _version_at_least(record.get("skill_version"), (0, 5, 0)),
         )
+        _validate_frontstage_language(record, prefix, errors)
 
         reference_versions = record.get("reference_versions")
         if not isinstance(reference_versions, dict) or any(

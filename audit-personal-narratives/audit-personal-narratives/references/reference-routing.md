@@ -101,6 +101,16 @@ Soul Core alone; an analysis must remain bounded.
 
 If `information_delta.classification` is `non_material` and the reasoning task did not change, skip Catalog lookup, Reference expansion, and Asset loading. Preserve the prior routing record for auditability, but record the current turn's access as `none` rather than pretending cached knowledge was newly loaded.
 
+That shortcut applies only when the reasoning task is unchanged. A user may
+reopen the same conversation space with a different question even when no new
+fact was added; the local thread then remains open. For analytical tasks about
+indirect signals, accumulated evidence, independence, common causes, or
+competing motive explanations, the deterministic router should consider the
+approved `evidence-inference` tool Reference. If no approved Reference
+qualifies, record `catalog_access: metadata_only` with an explicit
+`no_qualifying_reference` rationale rather than pretending the catalog was not
+consulted.
+
 ## Reference Depth
 
 Load one primary Soul Reference and at most two task-tool References. Keep total Reference depth at two levels:

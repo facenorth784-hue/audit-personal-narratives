@@ -68,7 +68,10 @@ def render_templates() -> dict[Path, str]:
         "single_question": state["intake_decision"]["single_question"],
         "soul_core_version": state["intake_decision"]["soul_core_version"],
         "second_pass_invoked": False,
-        "content": "第一轮唯一用户可见问题",
+        "continuation_mode": "question",
+        "continuation_target": "focus",
+        "continuation_text": state["intake_decision"]["single_question"],
+        "content": state["intake_decision"]["single_question"],
     }
     return {
         STATE_TEMPLATE: _json(state),

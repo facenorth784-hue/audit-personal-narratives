@@ -1,8 +1,8 @@
 {
   "record_type": "release_candidate_manifest",
-  "schema_version": "0.5.0",
+  "schema_version": "0.5.1",
   "skill": "audit-personal-narratives",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "status": "local_release_candidate",
   "baseline_commit": "c0b1251",
   "branch": "codex/continuity-container-v0.4.0",
@@ -28,7 +28,7 @@
     "voice_package_bytes": 8452
   },
   "validation": {
-    "deterministic_tests_passed": 130,
+    "deterministic_tests_passed": 139,
     "engineering_e2e_cases": 4,
     "behavioral_matrix_catalog_cases": 67,
     "behavioral_matrix_executed_cases": 31,

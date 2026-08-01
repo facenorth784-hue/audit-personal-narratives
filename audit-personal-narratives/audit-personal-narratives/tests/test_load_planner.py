@@ -103,6 +103,34 @@ class LoadPlannerTests(unittest.TestCase):
         self.assertEqual(plan["references"][0]["layer"], "tool")
         self.assertEqual(plan["reference_access"], "analytical")
 
+    def test_indirect_evidence_alias_selects_evidence_reference(self) -> None:
+        state = self.analysis_state()
+        state["active_reasoning_task"] = "analyze_relationship_signals"
+        plan = build_load_plan(
+            state,
+            task="analyze_relationship_signals",
+            requirements={
+                "concrete_claim_or_interpretation",
+                "identified_evidence_question",
+            },
+        )
+        self.assertTrue(plan["allowed"], plan["errors"])
+        self.assertIn("evidence-inference", [item["id"] for item in plan["references"]])
+        self.assertEqual(plan["catalog_access"], "metadata_only")
+
+    def test_analysis_without_a_matching_reference_is_explicitly_metadata_only(self) -> None:
+        state = self.analysis_state()
+        state["active_reasoning_task"] = "unlisted_reasoning_task"
+        plan = build_load_plan(
+            state,
+            task="unlisted_reasoning_task",
+            requirements={"some_requirement"},
+        )
+        self.assertTrue(plan["allowed"], plan["errors"])
+        self.assertEqual(plan["references"], [])
+        self.assertEqual(plan["catalog_access"], "metadata_only")
+        self.assertEqual(plan["reason"], "no_qualifying_reference")
+
     def test_safety_lock_blocks_load(self) -> None:
         state = self.analysis_state()
         state["safety_state"] = "active"

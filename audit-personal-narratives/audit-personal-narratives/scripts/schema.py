@@ -8,7 +8,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.2"
-SKILL_VERSION = "0.5.0"
+SKILL_VERSION = "0.5.1"
 SOUL_CORE_VERSION = "0.2.2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 COMPOUND_QUESTION_RE = re.compile(
@@ -90,6 +90,12 @@ EXPRESSION_MODES = {
     "encounter_restraint",
 }
 VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
+CAPTURE_MODES = {
+    "verbatim_user_input",
+    "imported_transcript",
+    "developer_synthetic",
+    "summary_only",
+}
 
 EVENT_STATE_REQUIRED_FIELDS = {
     "schema_version", "event_id", "state_version", "mode", "safety_state",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 - 2026-08-01
+
+- Preserve exact user input with explicit capture provenance; summaries are no longer allowed to masquerade as source material.
+- Make canonical response commits append-only and idempotent, and bind every open focus to a short visible continuation.
+- Reject ordinary frontstage self-evaluation phrases and obvious action advice that belong outside ordinary analysis.
+
 ## 0.5.0 - 2026-08-01
 
 - Added a derived unified base voice and six controlled expression modes from

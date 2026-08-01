@@ -66,8 +66,34 @@ def _canonicalize_response(
         raise HostExecutionError("committed interaction_pacing must bind route and depth")
     result["interaction_route"] = route
     result["response_depth"] = depth
-    if "continuation_mode" in pacing:
-        result["continuation_mode"] = pacing["continuation_mode"]
+    continuation_mode = pacing.get("continuation_mode", "none")
+    result["continuation_mode"] = continuation_mode
+    focus = pacing.get("next_shared_focus")
+    if information_state == "NEEDS_ONE_QUESTION" and not isinstance(focus, str):
+        focus = result.get("single_question")
+    if continuation_mode != "none":
+        if not isinstance(focus, str) or not focus.strip():
+            raise HostExecutionError(
+                "an open continuation requires interaction_pacing.next_shared_focus"
+            )
+        continuation_text = result.get("continuation_text")
+        if not isinstance(continuation_text, str) or not continuation_text.strip():
+            if information_state == "NEEDS_ONE_QUESTION" and isinstance(
+                result.get("single_question"), str
+            ):
+                continuation_text = result["single_question"]
+            else:
+                continuation_text = f"可以继续核对：{focus}"
+        continuation_text = continuation_text.strip()
+        if continuation_text not in content:
+            content = content.rstrip() + "\n\n" + continuation_text
+            result["content"] = content
+        result["continuation_text"] = continuation_text
+        target = result.get("continuation_target") or "focus"
+        result["continuation_target"] = target
+    else:
+        result["continuation_text"] = None
+        result["continuation_target"] = None
     voice = load_plan.get("voice") if isinstance(load_plan, dict) else None
     if isinstance(voice, dict) and voice.get("load_policy") != "none":
         result["voice_profile"] = voice.get("profile")
@@ -109,6 +135,8 @@ def run_turn(
     pass_two: PassTwo | None = None,
     mode: str = "TOPIC_AUDIT",
     safety_sensitive: bool = False,
+    capture_mode: str = "verbatim_user_input",
+    source_artifact_id: str | None = None,
     skill_root: Path | None = None,
 ) -> dict[str, Any]:
     """Execute one host turn and return committed state plus replay metadata.
@@ -159,6 +187,8 @@ def run_turn(
         turn_id=turn_id,
         mode=mode,
         safety_sensitive=safety_sensitive,
+        capture_mode=capture_mode,
+        source_artifact_id=source_artifact_id,
     )
     first_context = build_pass_one_context(ledger, message_id)
     first_result = pass_one(first_context)

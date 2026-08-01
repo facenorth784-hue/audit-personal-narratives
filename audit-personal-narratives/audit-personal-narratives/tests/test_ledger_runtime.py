@@ -126,6 +126,21 @@ class LedgerRuntimeTests(unittest.TestCase):
         with self.assertRaises(LedgerError):
             self.ledger.append_user_message("M001", "不同的原始输入")
 
+    def test_message_provenance_keeps_exact_text_and_marks_derived_input(self) -> None:
+        original = self.ledger.messages()[0]
+        self.assertEqual(original["capture_mode"], "verbatim_user_input")
+        self.assertEqual(original["skill_version"], "0.5.1")
+        imported = self.ledger.append_user_message(
+            "M-imported",
+            "这是对原始长文的摘要，不是原文。",
+            capture_mode="summary_only",
+            source_artifact_id="source-long-transcript-001",
+        )
+        self.assertEqual(imported["content"], "这是对原始长文的摘要，不是原文。")
+        self.assertEqual(imported["capture_mode"], "summary_only")
+        self.assertEqual(imported["source_artifact_id"], "source-long-transcript-001")
+        self.assertEqual(self.ledger.validate(allow_incomplete=True), [])
+
     def test_turn_commit_is_idempotent(self) -> None:
         first = self.ledger.commit_pass_one(
             self.proposal(), [self.revision()], turn_id="turn-1"

@@ -83,6 +83,22 @@ class CanonicalResponseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs"):
             commit_canonical_response.commit(self.log, self.metadata, self.content)
 
+    def test_same_response_retry_is_idempotent_and_append_only(self) -> None:
+        first = commit_canonical_response.commit(self.log, self.metadata, self.content)
+        before = self.log.read_bytes()
+        second = commit_canonical_response.commit(self.log, self.metadata, self.content)
+        self.assertEqual(first, second)
+        self.assertEqual(before, self.log.read_bytes())
+        self.assertEqual(len(self.log.read_text(encoding="utf-8").splitlines()), 1)
+
+    def test_conflicting_response_retry_is_rejected(self) -> None:
+        commit_canonical_response.commit(self.log, self.metadata, self.content)
+        changed_metadata = json.loads(self.metadata.read_text(encoding="utf-8"))
+        changed_metadata["diagnostic_visibility"] = "developer"
+        self.metadata.write_text(json.dumps(changed_metadata), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "conflicting duplicate"):
+            commit_canonical_response.commit(self.log, self.metadata, self.content)
+
 
 if __name__ == "__main__":
     unittest.main()

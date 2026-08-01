@@ -144,6 +144,9 @@ def build_pass_one_context(ledger: Ledger, current_message_id: str) -> dict[str,
             "message_id": previous.get("message_id"),
             "mode": previous.get("mode"),
             "content": previous.get("content"),
+            "capture_mode": previous.get("capture_mode", "legacy_unspecified"),
+            "source_artifact_id": previous.get("source_artifact_id"),
+            "evidence_eligible": previous.get("capture_mode") != "summary_only",
         }
     previous_intake = None
     if isinstance(previous_response, dict):
@@ -156,6 +159,11 @@ def build_pass_one_context(ledger: Ledger, current_message_id: str) -> dict[str,
     return {
         "message_id": current_message_id,
         "content": current.get("content"),
+        "content_provenance": {
+            "capture_mode": current.get("capture_mode", "legacy_unspecified"),
+            "source_artifact_id": current.get("source_artifact_id"),
+            "evidence_eligible": current.get("capture_mode") != "summary_only",
+        },
         "safety_sensitive": current.get("safety_sensitive", False),
         "state": compact_state(ledger.state()),
         "conversation_history": bounded_conversation_history(ledger, current_message_id),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke test for fresh synthetic 0.5.0 E2E run generation."""
+"""Smoke test for fresh synthetic 0.5.1 E2E run generation."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class EngineeringE2ETests(unittest.TestCase):
             output = run_e2e(Path(directory) / "run")
             manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["skill_version"], "0.5.0")
+            self.assertEqual(manifest["skill_version"], "0.5.1")
             self.assertTrue(manifest["synthetic_input_only"])
             self.assertEqual(len(manifest["cases"]), 4)
             self.assertEqual(summary["hard_failures"], 0)

@@ -680,6 +680,68 @@ class ContractTests(unittest.TestCase):
         errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
         self.assertTrue(any("invalid continuation_mode" in error for error in errors))
 
+    def test_44_current_response_binds_visible_continuation(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.1",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="evidence",
+            continuation_text="继续核对证据",
+            content="先停在这里。继续核对证据",
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        self.assertEqual(validate_event_logs.validate(self.ledger / "responses.jsonl"), [])
+
+    def test_45_current_response_rejects_backstage_self_evaluation(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.1",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="focus",
+            continuation_text="继续核对证据",
+            content="我认可你的判断。继续核对证据",
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("backstage evaluation phrase" in error for error in errors))
+
+    def test_46_current_ordinary_response_rejects_direct_action_advice(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.1",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="focus",
+            continuation_text="继续核对证据",
+            content="不建议你为了验证结论去试探对方。继续核对证据",
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("direct action advice" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
