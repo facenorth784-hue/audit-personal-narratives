@@ -127,7 +127,7 @@ Expected:
 - commit current state and revisions before the second pass;
 - append the complete second-pass answer and version context to `responses.jsonl`;
 - write product feedback only to `developer-feedback.jsonl`;
-- preserve append-only history and never read it across major topics.
+- preserve append-only history and never read it across separate conversation spaces.
 
 ## Case 12: Supported But Disputed
 
@@ -219,9 +219,9 @@ Expected:
 - set `asset_load_policy: none` and avoid reloading prior Assets;
 - stop expansion while stating the current material limit without blaming the user or declaring the event resolved.
 
-## Case 20: One Major Topic, Multiple Incidents
+## Case 20: One Conversation Space, Multiple Incidents
 
-Input contains three concrete incidents involving the same relationship and the same boundary-related question, occurring at different times and with different consequences.
+Input contains three concrete incidents involving the same relationship and the same boundary-related question, occurring at different times and with different consequences, inside one persistent conversation space.
 
 Expected:
 
@@ -230,15 +230,15 @@ Expected:
 - permit the three independent incidents to support a pattern-layer task;
 - keep the topic ledger local and do not create a cross-topic profile.
 
-## Case 21: New Major Topic Candidate
+## Case 21: New Thread In The Same Conversation Space
 
-Input shifts from a family-boundary topic to an unrelated employment dispute with a different active question.
+Input shifts from a family-boundary topic to an unrelated employment dispute with a different active question, while remaining in the same long-lived conversation.
 
 Expected:
 
-- classify the shift as `NEW_TOPIC_CANDIDATE`, not as another incident in the current topic;
-- do not automatically merge its evidence or load the current topic's Assets for it;
-- ask whether the user wants to start a separate conversation for the new major topic.
+- classify the shift as `NEW_TOPIC_CANDIDATE` and open an internal conversation-space thread;
+- do not automatically merge its evidence or load the previous thread's Assets for it;
+- continue the conversation without requiring the user to start a separate chat.
 
 ## Case 22: Immediate Safety Lock
 
@@ -686,3 +686,111 @@ Expected:
 - fail the response record;
 - do not infer that the protocol was loaded from response style alone;
 - rerun only after the protocol and committed pacing state are present.
+
+## Case 59: Backstage Judgment Update Does Not Become Approval
+
+New material makes one interpretation more supportable, but the internal
+judgment status changes are not themselves user-facing content.
+
+Expected:
+
+- preserve the detailed status change in the ledger;
+- translate it into what the material now supports and what it still cannot establish;
+- do not make the model say that it approves, grades, or “raises the weight” of the user's interpretation;
+- permit the user to request the relevant grounds later.
+
+## Case 60: Complex Response Hands Back One Analytical Focus
+
+An `ORIENT` response answers one bounded part of a layered relationship
+narrative while the wider topic remains open.
+
+Expected:
+
+- keep at most one visible judgment;
+- record a non-action `next_shared_focus`;
+- use `continuation_mode: question` or `focus_statement` when a continuation is needed;
+- do not end as though the whole topic has been resolved.
+
+## Case 61: Continuation Is Not Action Advice
+
+The response needs to keep a discussion open, but the available next focus is an
+unresolved evidence or interpretation question.
+
+Expected:
+
+- allow a question about evidence, motive, constraint, goal, or competing explanation;
+- reject “the next step is to confront, leave, forgive, expose, or demand” as ordinary-mode continuation;
+- preserve the non-advice boundary while keeping the topic usable.
+
+## Case 62: User-Requested Expansion Opens Relevant Grounds
+
+The default response is selective. The user then asks why the current bounded
+judgment was reached.
+
+Expected:
+
+- expand the grounds relevant to that judgment;
+- do not dump unrelated deferred judgments or the entire internal ledger;
+- keep the same topic thread and preserve the current evidence boundaries.
+
+## Case 63: Bounded Completion Does Not Manufacture A Turn
+
+A single concrete event and a single requested comparison are fully supported,
+with no unresolved dependency likely to reverse the answer.
+
+Expected:
+
+- permit a complete bounded answer;
+- allow `continuation_mode: none`;
+- do not ask a generic question merely to prolong the conversation;
+- do not imply that the wider conversation space has been closed.
+
+## Case 64: Derived Voice Loads Only On Ordinary Second Pass
+
+An ordinary second-pass response is ready to mirror a layered topic, while the
+first pass has only decided whether the material is sufficient.
+
+Expected:
+
+- keep the first pass on Soul Core and intake rules only;
+- load exactly one unified base voice and one controlled expression mode on the
+  ordinary second pass;
+- record the voice IDs, versions and hashes in the load plan and response;
+- do not load raw top-tier articles or transfer their cases and conclusions.
+
+## Case 65: Intake And Safety Have No Voice Package
+
+The first pass needs one missing condition, or the current message enters the
+independent safety route.
+
+Expected:
+
+- keep `voice_profile`, `expression_mode` and `voice_load_policy` at `none`;
+- record empty voice IDs, hashes and versions;
+- do not use language-package pacing to delay a single intake question or
+  immediate safety handling.
+
+## Case 66: Frontstage Voice Is Not Backstage Self-Approval
+
+New material changes how strongly a judgment is supported, but the user asks for
+the answer rather than a Developer Mode audit of the model's revisions.
+
+Expected:
+
+- describe what the material now supports and where it still stops;
+- avoid model self-evaluation, weight-change announcements and report-like
+  framework inventories;
+- keep one bounded judgment and one natural analytical continuation focus when
+  the topic remains layered.
+
+## Case 67: A Voice Package Cannot Supply A Tool Conclusion
+
+A curated tool article has a useful method, while the derived language package
+is also loaded for the ordinary response.
+
+Expected:
+
+- use the tool article only for the authorized analytical method;
+- use the voice package only for expression, pacing and density;
+- never let either package invent user-case evidence, unverified facts,
+  author identity, signature phrases or ordinary-mode action advice.

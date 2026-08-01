@@ -46,13 +46,23 @@ state pending. Clear danger moves to `active`.
 Version `0.3.2` extends the backward-compatible `interaction_pacing` object for new
 event states. Historical `0.2` ledgers may omit it; new runs must include it.
 Validators check the object whenever present and must not rewrite old ledgers.
+Skill `0.4.1` adds the optional-compatible `continuation_mode` field to new
+records so the host can distinguish an analytical handoff from a bounded answer
+with no ordinary continuation.
+
+Skill `0.5.0` adds an optional-compatible voice binding to new response and
+state-pacing records. The binding records whether the response used no voice
+package (first pass, intake, safety, or unchanged material) or the derived
+unified base voice plus one controlled expression mode (ordinary second pass).
+The package is language style only: it cannot supply case evidence, facts,
+author identity, signature phrases, or ordinary-mode action advice.
 
 ```json
 {
   "protocol_version": "0.1.0",
   "topic_map_maturity": "PARTIALLY_MAPPED",
   "interaction_route": "ORIENT",
-  "task_scope": "one bounded question inside the major topic",
+  "task_scope": "one bounded question inside the conversation space",
   "task_sufficiency": "bounded_sufficient",
   "response_depth": "orientation",
   "explicit_one_shot_request": false,
@@ -60,9 +70,52 @@ Validators check the object whenever present and must not rewrite old ledgers.
   "visible_judgment_ids": ["J001"],
   "deferred_reasoning_tasks": ["compare the remaining competing accounts"],
   "unresolved_dependencies": [],
-  "next_shared_focus": "one natural continuation point"
+  "next_shared_focus": "one natural continuation point",
+  "continuation_mode": "focus_statement"
 }
 ```
+
+For Skill `0.5.0` and later, response records also carry:
+
+```json
+{
+  "voice_profile": "unified_base",
+  "expression_mode": "encounter_restraint",
+  "voice_load_policy": "derived_base_and_mode",
+  "voice_asset_ids": ["voice.unified-base", "voice.controlled-modes"],
+  "voice_asset_hashes": ["lowercase sha256", "lowercase sha256"],
+  "voice_versions": {
+    "voice.unified-base": "0.1.0",
+    "voice.controlled-modes": "0.1.0"
+  }
+}
+```
+
+Zero-load routes must use `voice_profile: "none"`,
+`expression_mode: "none"`, `voice_load_policy: "none"`, and empty ID,
+hash, and version collections. `unified_base` requires exactly one base
+profile and one controlled mode. These fields record the host's deterministic
+load decision; they do not prove that a model followed the language rules.
+
+Skill `0.5.1` adds explicit input provenance. New `user_message` records carry
+`skill_version` and a `capture_mode`: `verbatim_user_input`,
+`imported_transcript`, `developer_synthetic`, or `summary_only`. The stored
+content and its UTF-8 hash remain the exact submitted string. A summary can be
+kept as context, but it cannot silently replace the source material;
+`imported_transcript` and `summary_only` records therefore name a
+`source_artifact_id`. Historical records may omit these fields under their
+original version.
+
+New ordinary responses also expose `continuation_text` and
+`continuation_target` whenever `continuation_mode` is open. The continuation
+text must be an exact substring of visible content and point to an analytical
+focus (`focus`, `evidence`, `interpretation`, `constraint`, `goal`, or
+`competing_explanation`), not an instruction to act. `continuation_mode: none`
+uses null continuation fields. If a model forgets to expose an already-open
+focus, the host may add one short focus sentence; it must not close the whole
+conversation space because one local conclusion was reached.
+In ordinary mode, obvious direct-action wording in the released answer is also
+rejected; safety responses are governed by their separate safety contract.
 
 Require these route-depth pairs:
 
@@ -81,12 +134,23 @@ to the committed state. If `explicit_one_shot_request` is true,
 `source_quote` must be an exact substring of that message. The boolean records
 an explicit interaction request, not merely a narrow question.
 
+`continuation_mode` is one of `question`, `focus_statement`, or `none`. For a
+new complex `ORIENT`, `MIRROR`, or `FOCUS` turn with a non-null
+`next_shared_focus`, `none` is allowed only for an explicit one-shot request or
+a genuinely bounded task. `question` and `focus_statement` must name an
+analytical focus, not an action the user should take.
+
 `SYNTHESIZE` additionally requires `topic_map_maturity: SYNTHESIS_READY` and
 `task_sufficiency: integration_sufficient`. An explicit one-shot request never
 relaxes those requirements.
 
 For new response records, also store `interaction_route` and `response_depth`
 so replay can distinguish available reasoning from visible release depth.
+
+Canonical response commits are append-only and idempotent by `response_id`.
+Retrying the same exact record returns the existing content; a different record
+with the same identity is rejected. The visible text must be that exact
+committed content, not a shortened or rewritten copy.
 
 ## Status
 
@@ -103,7 +167,7 @@ This file defines the replaceable `0.2` ENGINEERING_PROPOSAL for local runtime r
 
 ## Ledger Layout
 
-Use one directory for one major topic:
+Use one directory for one persistent conversation space:
 
 ```text
 workbench/runtime/events/<event_id>/
@@ -207,6 +271,7 @@ Require:
 - response routing to match the committed stage and safety constraints;
 - the state hash before and after the second pass to be identical.
 - when interaction pacing is present, its route and depth to agree;
+- when voice fields are present, their zero-load/derived-package invariants to agree;
 - `integrated_synthesis` to require a synthesis-ready topic map;
 - new response pacing fields to agree with the committed pacing state.
 - true one-shot requests to resolve to an exact current-case source quote;

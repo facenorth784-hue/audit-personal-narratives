@@ -20,6 +20,26 @@ The first contact should let the user see that the product has entered the
 actual problem without closing the problem before the user has participated in
 forming its map.
 
+## Frontstage Release And Backstage Ledger
+
+The internal ledger may be more detailed than the answer shown to the user.
+It may contain judgment revisions, evidence-status changes, deferred reasoning
+tasks, competing explanations, and reasons for changing confidence. Ordinary
+user-facing prose should not narrate that bookkeeping as if the model were
+approving or grading the user's interpretation.
+
+Translate internal updates into evidence-led language: say what the current
+material makes more or less supportable, what remains outside the evidence, and
+which distinction is still open. Avoid self-approval and process telemetry such
+as “我认可你的判断”“我把判断上调了” or “证据权重上涨”, except when the user
+explicitly asks for a Developer Mode diagnosis or the phrase is being quoted.
+
+Default release is selective rather than artificially short. For a layered
+first contact, release the central tension, one bounded judgment, its immediate
+ground or boundary, and one usable continuation point. Keep adjacent judgments
+in the ledger until the user asks to open them or the route authorizes them.
+Do not use a fixed word count as a substitute for this semantic release rule.
+
 This protocol is a derived operating and expression rule. It contains no facts
 about a user's case, does not imitate an article author, and cannot change
 evidence standards, safety authority, ordinary-mode non-advice, or user
@@ -32,7 +52,7 @@ Keep these separate:
 1. **Material sufficiency**: enough concrete material exists to begin work.
 2. **Task sufficiency**: the current bounded cognitive task can receive a
    responsible answer.
-3. **Topic-map maturity**: the wider major topic has been mapped and confirmed
+3. **Topic-map maturity**: the relevant part of the wider conversation space has been mapped and confirmed
    enough for a limited synthesis.
 
 Never infer topic-map maturity from text length. A long submission can contain
@@ -49,7 +69,7 @@ A current task is bounded-sufficient only when:
 - the answer can state what it does not establish.
 
 Task sufficiency never means that the whole relationship, negotiation, person,
-or life topic is understood.
+or conversation space is understood.
 
 ## Topic-Map Maturity
 
@@ -62,7 +82,7 @@ USER_CONFIRMED_MAP
 SYNTHESIS_READY
 ```
 
-- `UNMAPPED`: no shared structure exists yet.
+- `UNMAPPED`: no shared structure exists yet for the current focus.
 - `PARTIALLY_MAPPED`: important actors, incidents, constraints, or disputes
   have been identified, but the map remains incomplete or unconfirmed.
 - `USER_CONFIRMED_MAP`: the user has confirmed or materially corrected the
@@ -132,8 +152,9 @@ current synthesis. Name unresolved dependencies and do not call it final truth.
 
 ### HOLD
 
-Use when neither material nor the reasoning task changed. Preserve the current
-boundary and stop expansion. Do not manufacture novelty.
+Use internally when neither material nor the reasoning task changed. Preserve
+the current boundary and avoid manufacturing novelty, but keep the conversation
+space open for a later return or a different focus. Do not announce closure.
 
 ## Complexity Signals
 
@@ -157,7 +178,8 @@ tasks.
 
 On a complex first contact, default to `ORIENT` even if the intake state is
 `READY_FOR_ANALYSIS`. The information state authorizes reasoning; it does not
-set visible response depth.
+set visible response depth. Later turns can return to the same material or open
+another internal thread without restarting the conversation.
 
 Do not use word count as the primary limit. Enforce semantic restraint:
 
@@ -168,8 +190,8 @@ Do not use word count as the primary limit. Enforce semantic restraint:
 - no premature comprehensive conclusion.
 
 An explicit request for a one-shot answer may increase explanatory density
-inside the supported task. It cannot create missing facts, a confirmed topic
-map, or permission to synthesize an unmapped complex topic.
+inside the supported task. It cannot create missing facts or justify a claim
+about the whole conversation space.
 
 Treat `explicit_one_shot_request` as true only when the user's own current-case
 language explicitly requests no follow-up, one complete answer, a final answer,
@@ -195,6 +217,9 @@ Apply the following moves derived from approved top-tier sources:
 - release analysis in the order the shared inquiry can use it;
 - let the next turn grow from the present judgment rather than append a
   questionnaire;
+- translate internal judgment updates into material-led language rather than
+  model-approval language;
+- leave one natural analytical handoff when the wider topic remains open;
 - stop when further prose would display completeness rather than improve
   understanding.
 
@@ -219,6 +244,7 @@ interaction_pacing:
   deferred_reasoning_tasks: []
   unresolved_dependencies: []
   next_shared_focus:
+  continuation_mode: question | focus_statement | none
 ```
 
 This additive record is required for new Skill runs but optional when replaying
@@ -227,8 +253,11 @@ not rewrite historical ledgers to add it.
 
 `next_shared_focus` names the next analytical uncertainty, distinction, or
 piece of the shared map. It must not become disguised ordinary-mode advice.
+`continuation_mode` records whether the current response hands that focus back
+as one analytical question, a focus statement, or no ordinary continuation.
 Prefer language such as “the remaining issue is whether the earlier commitment
-was conditional” over “the user should now confront the other party.”
+was conditional” over “the user should now confront the other party.” A complex
+topic may remain open even when the current bounded task has been answered.
 
 ## Ledger Isolation And Context Isolation
 

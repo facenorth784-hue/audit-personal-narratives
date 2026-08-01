@@ -80,6 +80,13 @@ class HostRuntimeTests(unittest.TestCase):
             self.assertTrue((self.ledger.path / "revisions.jsonl").exists())
             self.assertFalse((self.ledger.path / "responses.jsonl").exists())
             self.assertEqual(context["load_plan"]["references"], [])
+            self.assertEqual(
+                context["load_plan"]["voice"]["profile"], "unified_base"
+            )
+            self.assertEqual(
+                context["load_plan"]["voice"]["expression_mode"],
+                "encounter_restraint",
+            )
             return self.response(context["state"])
 
         result = run_turn(
@@ -92,6 +99,126 @@ class HostRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(events, ["pass_one", "pass_two"])
         self.assertTrue(result["pass_two_invoked"])
+        self.assertEqual(result["response"]["continuation_mode"], "focus_statement")
+        self.assertEqual(result["response"]["voice_profile"], "unified_base")
+        self.assertEqual(result["response"]["expression_mode"], "encounter_restraint")
+        self.assertEqual(
+            result["response"]["voice_asset_ids"],
+            ["voice.unified-base", "voice.controlled-modes"],
+        )
+        self.assertEqual(len(result["response"]["voice_asset_hashes"]), 2)
+        self.assertEqual(self.ledger.validate(), [])
+
+    def test_new_reasoning_task_reopens_same_space_without_new_fact(self) -> None:
+        first_proposal, first_revisions = self.mirror_proposal()
+
+        def first_pass(_: dict) -> dict:
+            return {"proposal": first_proposal, "revisions": first_revisions}
+
+        run_turn(
+            self.ledger,
+            message_id="M001",
+            content="先整理这个边界事件",
+            pass_one=first_pass,
+            pass_two=lambda context: self.response(context["state"]),
+            skill_root=ROOT,
+        )
+
+        before = self.ledger.state()
+        second_proposal = copy.deepcopy(before)
+        second_proposal["conversation_space"] = copy.deepcopy(
+            before.get(
+                "conversation_space",
+                {"active_thread_id": None, "threads": [], "open_loops": []},
+            )
+        )
+        second_proposal["active_reasoning_task"] = "revisit_the_same_event_from_impact"
+        second_proposal["information_delta"] = {
+            "classification": "material",
+            "labels": ["NEW_REASONING_TASK"],
+            "affected_layers": ["impact"],
+            "reasoning_task_changed": True,
+        }
+        second_proposal["interaction_stage"] = "STRUCTURED_MIRROR"
+        second_proposal["information_sufficiency"] = "partial"
+        second_proposal["next_action"] = "continue_current_thread"
+        second_proposal["intake_decision"] = {
+            **second_proposal["intake_decision"],
+            "active_reasoning_task": "revisit_the_same_event_from_impact",
+            "information_state": "READY_FOR_MIRROR",
+            "material_delta": "task_change",
+            "key_missing_condition": None,
+            "single_question": None,
+            "question_slot": None,
+            "second_pass_required": True,
+            "second_pass_load_profile": "soul_core_and_generic_mirror",
+        }
+        second_proposal["interaction_pacing"] = {
+            **second_proposal["interaction_pacing"],
+            "interaction_route": "MIRROR",
+            "task_scope": "revisit the same event from its reported impact",
+            "task_sufficiency": "bounded_sufficient",
+            "response_depth": "structured_mirror",
+            "next_shared_focus": "separate impact from motive",
+        }
+        second_proposal["conversation_space"]["open_loops"] = ["separate impact from motive"]
+        second_revision = {
+            "revision_id": "R002",
+            "message_id": "M002",
+            "revision_scope": "state",
+            "action": "STATE_UPDATE",
+            "affected_fields": [
+                "active_reasoning_task",
+                "information_delta",
+                "intake_decision",
+                "interaction_pacing",
+                "conversation_space",
+                "next_action",
+            ],
+            "from_state": {
+                "active_reasoning_task": before["active_reasoning_task"],
+                "information_delta": before["information_delta"],
+                "intake_decision": before["intake_decision"],
+                "interaction_pacing": before["interaction_pacing"],
+                "conversation_space": before["conversation_space"],
+                "next_action": before["next_action"],
+            },
+            "to_state": {
+                "active_reasoning_task": second_proposal["active_reasoning_task"],
+                "information_delta": second_proposal["information_delta"],
+                "intake_decision": second_proposal["intake_decision"],
+                "interaction_pacing": second_proposal["interaction_pacing"],
+                "conversation_space": second_proposal["conversation_space"],
+                "next_action": second_proposal["next_action"],
+            },
+            "reason": "用户换了一个分析焦点，继续使用同一批材料",
+        }
+
+        def second_pass(context: dict) -> dict:
+            self.assertEqual(
+                [item["message_id"] for item in context["conversation_history"]["messages"]],
+                ["M001", "M002"],
+            )
+            return {
+                **self.response(context["state"]),
+                "response_id": "A002",
+                "message_id": "M002",
+                "content": "可以沿着新的影响问题继续理解同一事件。",
+            }
+
+        result = run_turn(
+            self.ledger,
+            message_id="M002",
+            content="我想换个角度，看看这件事对我的现实选择造成了什么影响。",
+            pass_one=lambda _: {
+                "proposal": second_proposal,
+                "revisions": [second_revision],
+            },
+            pass_two=second_pass,
+            skill_root=ROOT,
+        )
+        self.assertTrue(result["pass_two_invoked"])
+        self.assertEqual(self.ledger.state()["active_reasoning_task"], "revisit_the_same_event_from_impact")
         self.assertEqual(self.ledger.validate(), [])
 
     def test_needs_one_question_terminates_without_pass_two(self) -> None:
@@ -183,6 +310,10 @@ class HostRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(events, ["pass_one"])
         self.assertFalse(result["pass_two_invoked"])
+        self.assertEqual(result["response"]["voice_profile"], "none")
+        self.assertEqual(result["response"]["expression_mode"], "none")
+        self.assertEqual(result["response"]["voice_asset_ids"], [])
+        self.assertEqual(result["response"]["voice_asset_hashes"], [])
         self.assertEqual(self.ledger.validate(), [])
 
     def test_rejected_load_plan_blocks_pass_two_and_response(self) -> None:

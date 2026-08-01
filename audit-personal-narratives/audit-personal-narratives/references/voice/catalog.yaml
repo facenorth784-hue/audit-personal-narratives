@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "derived_voice_catalog",
+  "status": "promoted_to_release_candidate",
+  "raw_content_included": false,
+  "source_identity_fields_included": false,
+  "permissions": {
+    "supply_language_style": true,
+    "supply_user_case_evidence": false,
+    "supply_unverified_facts": false,
+    "allow_author_imitation": false,
+    "allow_signature_phrase_reuse": false
+  },
+  "limits": {
+    "base_profiles_per_turn": 1,
+    "controlled_modes_per_turn": 1,
+    "combined_voice_soft_bytes": 16384
+  },
+  "base_profiles": [
+    {
+      "id": "voice.unified-base",
+      "version": "0.1.0",
+      "kind": "base_voice",
+      "path": "references/voice/base-voice.md",
+      "content_hash": "c60848c81703b154aa68c6e9186c8731d66da7a7fdcdf14d60ce0fcd05ae4c21",
+      "estimated_bytes": 5580,
+      "source_asset_ids": [
+        "asset.batch01.001", "asset.batch01.002", "asset.batch01.003",
+        "asset.batch01.004", "asset.batch01.005", "asset.batch01.006",
+        "asset.batch01.007", "asset.batch02.001", "asset.batch02.002",
+        "asset.batch02.003", "asset.batch02.004", "asset.batch02.005",
+        "asset.batch02.006", "asset.batch02.007", "asset.batch02.008",
+        "asset.batch02.009", "asset.batch02.010", "asset.batch02.011",
+        "asset.batch02.012"
+      ],
+      "permissions": {
+        "allow_internal_understanding": true,
+        "allow_paraphrase": true,
+        "allow_sentence_reuse": false,
+        "allow_paragraph_structure_reuse": false,
+        "allow_signature_phrase_reuse": false,
+        "allow_author_imitation": false,
+        "allow_source_case_transfer": false
+      }
+    }
+  ],
+  "controlled_modes": [
+    {
+      "id": "voice.controlled-modes",
+      "version": "0.1.0",
+      "kind": "controlled_expression_modes",
+      "path": "assets/controlled-expression-modes.md",
+      "content_hash": "257a1811be1615b9427ac3bd4f40be9f73be11db4a871a5305c10954b54d048e",
+      "estimated_bytes": 2872,
+      "mode_ids": [
+        "premise_reversal",
+        "structural_rights_audit",
+        "long_horizon_reframe",
+        "material_consequence_trace",
+        "method_proportionality_audit",
+        "encounter_restraint"
+      ],
+      "permissions": {
+        "allow_internal_understanding": true,
+        "allow_paraphrase": true,
+        "allow_sentence_reuse": false,
+        "allow_paragraph_structure_reuse": false,
+        "allow_author_imitation": false,
+        "allow_source_case_transfer": false
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and deterministically query the 0.3.3 tool Reference catalog."""
+"""Validate and deterministically query the 0.4.0 tool Reference catalog."""
 
 from __future__ import annotations
 

@@ -536,7 +536,32 @@ class ContractTests(unittest.TestCase):
         validate_records.validate_event_state(self.state, errors)
         self.assertEqual(errors, [])
 
-    def test_31_one_shot_request_does_not_unlock_synthesis(self) -> None:
+    def test_31_changed_reasoning_task_cannot_be_hidden_as_no_material_change(self) -> None:
+        self.state["interaction_stage"] = "ANALYZING"
+        self.state["information_sufficiency"] = "sufficient"
+        self.state["information_delta"] = {
+            "classification": "non_material",
+            "labels": ["NEW_REASONING_TASK"],
+            "affected_layers": [],
+            "reasoning_task_changed": True,
+        }
+        self.state["intake_decision"]["information_state"] = "NO_MATERIAL_CHANGE"
+        self.state["intake_decision"]["second_pass_required"] = False
+        self.state["interaction_pacing"] = {
+            "topic_map_maturity": "PARTIALLY_MAPPED",
+            "interaction_route": "HOLD",
+            "task_scope": "revisit the same material from a new angle",
+            "task_sufficiency": "bounded_sufficient",
+            "response_depth": "boundary_hold",
+            "explicit_one_shot_request": False,
+            "unresolved_dependencies": [],
+            "next_shared_focus": "the newly requested angle",
+        }
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("changed reasoning task" in error for error in errors))
+
+    def test_32_one_shot_request_does_not_unlock_synthesis(self) -> None:
         self.state["interaction_stage"] = "ANALYZING"
         self.state["information_sufficiency"] = "sufficient"
         self.state["intake_decision"]["information_state"] = "READY_FOR_ANALYSIS"
@@ -632,6 +657,90 @@ class ContractTests(unittest.TestCase):
         self.response["response_depth"] = "orientation"
         self.write_ledger()
         self.assert_ledger_error("differs from same-version interaction_pacing")
+
+    def test_41_continuation_mode_has_small_closed_vocabulary(self) -> None:
+        self.state["interaction_pacing"]["continuation_mode"] = "model_approval"
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("continuation_mode must be" in error for error in errors))
+
+    def test_42_open_focus_cannot_silently_use_none_continuation(self) -> None:
+        pacing = self.state["interaction_pacing"]
+        pacing["interaction_route"] = "ORIENT"
+        pacing["response_depth"] = "orientation"
+        pacing["next_shared_focus"] = "separate influence from reconciliation intent"
+        pacing["continuation_mode"] = "none"
+        errors: list[str] = []
+        validate_records.validate_event_state(self.state, errors)
+        self.assertTrue(any("open analytical focus" in error for error in errors))
+
+    def test_43_response_log_rejects_invalid_continuation_mode(self) -> None:
+        self.response["continuation_mode"] = "approval"
+        self.write_jsonl("responses.jsonl", [self.response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("invalid continuation_mode" in error for error in errors))
+
+    def test_44_current_response_binds_visible_continuation(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.1",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="evidence",
+            continuation_text="继续核对证据",
+            content="先停在这里。继续核对证据",
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        self.assertEqual(validate_event_logs.validate(self.ledger / "responses.jsonl"), [])
+
+    def test_45_current_response_rejects_backstage_self_evaluation(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.1",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="focus",
+            continuation_text="继续核对证据",
+            content="我认可你的判断。继续核对证据",
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("backstage evaluation phrase" in error for error in errors))
+
+    def test_46_current_ordinary_response_rejects_direct_action_advice(self) -> None:
+        response = copy.deepcopy(self.response)
+        response.update(
+            skill_version="0.5.1",
+            turn_id="turn-M001",
+            continuation_mode="focus_statement",
+            continuation_target="focus",
+            continuation_text="继续核对证据",
+            content="不建议你为了验证结论去试探对方。继续核对证据",
+        )
+        response["content_hash"] = content_hash(response["content"])
+        response["voice_profile"] = "none"
+        response["expression_mode"] = "none"
+        response["voice_load_policy"] = "none"
+        response["voice_asset_ids"] = []
+        response["voice_asset_hashes"] = []
+        response["voice_versions"] = {}
+        self.write_jsonl("responses.jsonl", [response])
+        errors = validate_event_logs.validate(self.ledger / "responses.jsonl")
+        self.assertTrue(any("direct action advice" in error for error in errors))
 
 
 if __name__ == "__main__":

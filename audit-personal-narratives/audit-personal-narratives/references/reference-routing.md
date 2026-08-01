@@ -47,8 +47,10 @@ The fixed core policy and state-model files may still be read for safety and led
 In `COLLECTING` / `NEEDS_ONE_QUESTION`, ask one high-value question from Soul
 Core and stop. No intake Reference or Asset is allowed.
 
-In `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`, use Soul Core and generic mirror
-rules only. Soul References and Asset content remain unavailable.
+In `STRUCTURED_MIRROR` / `READY_FOR_MIRROR`, PASS_ONE uses Soul Core and generic
+mirror rules only. After the local commit, PASS_TWO may load the derived base
+voice and `encounter_restraint`; task Soul References, tools and raw Assets remain
+unavailable.
 
 ## Routing Sequence
 
@@ -68,6 +70,13 @@ Only a `READY_FOR_ANALYSIS` / `ANALYZING` route lets the deterministic router
 read compact catalogs. The second pass receives one approved primary Soul
 Reference and at most two approved tool References. Selected raw Asset content
 is a separate, exceptional permission.
+
+The ordinary second pass also receives the promoted derived voice package: one
+unified base voice and at most one controlled expression mode. This is a
+separate lane from Soul and tool References. Intake, first-pass mirror,
+unchanged-material, and all safety states must not load it; the host attaches it
+only after the second-pass route is actually entered. Tool catalogs cannot
+request or supply voice packages.
 
 `READY_FOR_ANALYSIS` authorizes knowledge selection for the bounded current
 task; it does not require an exhaustive answer. A complex first contact can use
@@ -92,6 +101,16 @@ Soul Core alone; an analysis must remain bounded.
 
 If `information_delta.classification` is `non_material` and the reasoning task did not change, skip Catalog lookup, Reference expansion, and Asset loading. Preserve the prior routing record for auditability, but record the current turn's access as `none` rather than pretending cached knowledge was newly loaded.
 
+That shortcut applies only when the reasoning task is unchanged. A user may
+reopen the same conversation space with a different question even when no new
+fact was added; the local thread then remains open. For analytical tasks about
+indirect signals, accumulated evidence, independence, common causes, or
+competing motive explanations, the deterministic router should consider the
+approved `evidence-inference` tool Reference. If no approved Reference
+qualifies, record `catalog_access: metadata_only` with an explicit
+`no_qualifying_reference` rationale rather than pretending the catalog was not
+consulted.
+
 ## Reference Depth
 
 Load one primary Soul Reference and at most two task-tool References. Keep total Reference depth at two levels:
@@ -107,6 +126,10 @@ deduplicate repeated IDs. A tool Reference cannot override the primary Soul
 Reference's constraints or any core Skill rule. The eight promoted tool
 References derived from curated articles never promote those articles into the
 Soul layer.
+
+Voice loading is independent of this Reference depth: use one base profile and
+one mode bundle, keep their combined derived text within the voice catalog's
+soft limit, and record the selected IDs and hashes in `load_plan.voice`.
 
 ## Rule Shape
 

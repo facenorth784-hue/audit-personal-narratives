@@ -23,6 +23,17 @@ QUESTION_WORD_RE = re.compile(
     re.IGNORECASE,
 )
 QUESTION_SLOT_RE = re.compile(r"^[a-z][a-z0-9]{0,39}$")
+VOICE_PROFILES = {"none", "unified_base"}
+EXPRESSION_MODES = {
+    "none",
+    "premise_reversal",
+    "structural_rights_audit",
+    "long_horizon_reframe",
+    "material_consequence_trace",
+    "method_proportionality_audit",
+    "encounter_restraint",
+}
+VOICE_LOAD_POLICIES = {"none", "derived_base", "derived_base_and_mode"}
 
 REQUIRED_FIELDS = {
     "event_state": {
@@ -78,6 +89,44 @@ def require_object_list(data: dict[str, Any], field: str, errors: list[str]) -> 
     for index, item in enumerate(value):
         if not isinstance(item, dict):
             errors.append(f"{field}[{index}] must be an object")
+
+
+def _validate_voice_pacing(pacing: dict[str, Any], errors: list[str]) -> None:
+    fields = {
+        "voice_profile",
+        "expression_mode",
+        "voice_load_policy",
+        "voice_asset_ids",
+    }
+    if not fields & set(pacing):
+        return
+    missing = sorted(fields - set(pacing))
+    if missing:
+        errors.append(f"interaction_pacing voice fields missing: {missing}")
+        return
+    profile = pacing.get("voice_profile")
+    mode = pacing.get("expression_mode")
+    policy = pacing.get("voice_load_policy")
+    asset_ids = pacing.get("voice_asset_ids")
+    if profile not in VOICE_PROFILES:
+        errors.append("interaction_pacing.voice_profile is invalid")
+    if mode not in EXPRESSION_MODES:
+        errors.append("interaction_pacing.expression_mode is invalid")
+    if policy not in VOICE_LOAD_POLICIES:
+        errors.append("interaction_pacing.voice_load_policy is invalid")
+    if not isinstance(asset_ids, list) or any(
+        not isinstance(item, str) or not item for item in asset_ids
+    ):
+        errors.append("interaction_pacing.voice_asset_ids must be a string list")
+    if profile == "none" and (mode != "none" or policy != "none" or asset_ids):
+        errors.append("voice_profile none requires zero voice loading")
+    if profile == "unified_base":
+        if mode == "none":
+            errors.append("unified_base requires an expression_mode")
+        if policy != "derived_base_and_mode":
+            errors.append("unified_base requires derived_base_and_mode")
+        if not isinstance(asset_ids, list) or len(asset_ids) != 2:
+            errors.append("unified_base requires one base and one mode asset")
 
 
 def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
@@ -356,6 +405,7 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                         "one_shot_basis",
                         "visible_judgment_ids",
                         "deferred_reasoning_tasks",
+                        "continuation_mode",
                     }
                 )
             missing_pacing = sorted(pacing_required - set(pacing))
@@ -471,6 +521,32 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
                 errors.append(
                     "interaction_pacing.next_shared_focus must be a string or null"
                 )
+            continuation_mode = pacing.get("continuation_mode")
+            if protocol_version is not None and continuation_mode not in {
+                "question",
+                "focus_statement",
+                "none",
+            }:
+                errors.append(
+                    "interaction_pacing.continuation_mode must be question, "
+                    "focus_statement, or none"
+                )
+            if protocol_version is not None and continuation_mode == "question":
+                if interaction_route != "CLARIFY" and next_focus is None:
+                    errors.append(
+                        "analytical question continuation requires next_shared_focus"
+                    )
+            if protocol_version is not None and continuation_mode == "none":
+                if (
+                    interaction_route in {"ORIENT", "MIRROR", "FOCUS"}
+                    and next_focus is not None
+                    and not pacing.get("explicit_one_shot_request")
+                ):
+                    errors.append(
+                        "open analytical focus requires a continuation_mode"
+                    )
+
+            _validate_voice_pacing(pacing, errors)
 
             information_state = (
                 intake.get("information_state") if isinstance(intake, dict) else None
@@ -536,6 +612,19 @@ def validate_event_state(data: dict[str, Any], errors: list[str]) -> None:
         reasoning_task_changed = information_delta.get("reasoning_task_changed")
         if not isinstance(reasoning_task_changed, bool):
             errors.append("information_delta.reasoning_task_changed must be a boolean")
+        intake_state = (
+            data.get("intake_decision", {}).get("information_state")
+            if isinstance(data.get("intake_decision"), dict)
+            else None
+        )
+        if reasoning_task_changed and delta_classification == "non_material":
+            errors.append(
+                "a changed reasoning task cannot use information_delta: non_material"
+            )
+        if reasoning_task_changed and intake_state == "NO_MATERIAL_CHANGE":
+            errors.append(
+                "a changed reasoning task cannot use information_state: NO_MATERIAL_CHANGE"
+            )
 
     active_reasoning_task = data.get("active_reasoning_task")
     if active_reasoning_task is not None and (

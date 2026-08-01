@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Transactional local ledger primitives for the 0.3.3 Skill host contract.
+"""Transactional local ledger primitives for the 0.4.0 Skill host contract.
 
 This module deliberately does not call a model.  The host supplies PASS_ONE
 proposals and PASS_TWO responses; this code only enforces persistence,
@@ -339,23 +339,31 @@ class Ledger:
         turn_id: str | None = None,
         mode: str = "TOPIC_AUDIT",
         safety_sensitive: bool = False,
+        capture_mode: str = "verbatim_user_input",
+        source_artifact_id: str | None = None,
     ) -> dict[str, Any]:
         if not message_id or not isinstance(content, str):
             raise LedgerError("message_id and content are required")
+        turn_id = turn_id or message_id
         record = {
             "record_type": "user_message",
             "schema_version": "0.2",
             "event_id": self._event_id(),
             "message_id": message_id,
+            "skill_version": validate_event_logs.CURRENT_SKILL_VERSION,
             "mode": mode,
             "safety_sensitive": safety_sensitive,
+            "capture_mode": capture_mode,
             "content": content,
             "content_hash": hashlib.sha256(content.encode("utf-8")).hexdigest(),
         }
-        if turn_id is not None:
-            if not turn_id:
-                raise LedgerError("turn_id must be a non-empty string")
-            record["turn_id"] = turn_id
+        if source_artifact_id is not None:
+            if not source_artifact_id:
+                raise LedgerError("source_artifact_id must be a non-empty string")
+            record["source_artifact_id"] = source_artifact_id
+        if not turn_id:
+            raise LedgerError("turn_id must be a non-empty string")
+        record["turn_id"] = turn_id
         errors: list[str] = []
         validate_event_logs.validate_record(
             record, 1, errors, expected_type="user_message", seen_ids=set()
@@ -363,14 +371,13 @@ class Ledger:
         if errors:
             raise LedgerError("invalid user message: " + "; ".join(errors))
         with self._exclusive():
-            if turn_id is not None:
-                for existing in self._records("messages"):
-                    if existing.get("turn_id") != turn_id:
-                        continue
-                    if existing.get("message_id") != message_id:
-                        raise LedgerError(
-                            f"conflicting message_id for turn_id: {turn_id}"
-                        )
+            for existing in self._records("messages"):
+                if existing.get("turn_id") != turn_id:
+                    continue
+                if existing.get("message_id") != message_id:
+                    raise LedgerError(
+                        f"conflicting message_id for turn_id: {turn_id}"
+                    )
             self._append_durable("messages", record)
         return record
 

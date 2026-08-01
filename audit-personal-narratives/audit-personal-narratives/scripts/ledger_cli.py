@@ -58,6 +58,12 @@ def main() -> int:
     message_content.add_argument("--content-file", type=Path)
     append_message.add_argument("--mode", default="TOPIC_AUDIT")
     append_message.add_argument("--safety-sensitive", action="store_true")
+    append_message.add_argument(
+        "--capture-mode",
+        choices=("verbatim_user_input", "imported_transcript", "developer_synthetic", "summary_only"),
+        default="verbatim_user_input",
+    )
+    append_message.add_argument("--source-artifact-id")
 
     commit = subparsers.add_parser("commit-pass-one")
     commit.add_argument("ledger", type=Path)
@@ -108,6 +114,8 @@ def main() -> int:
                 _content(args),
                 mode=args.mode,
                 safety_sensitive=args.safety_sensitive,
+                capture_mode=args.capture_mode,
+                source_artifact_id=args.source_artifact_id,
             )
             print(json.dumps(record, ensure_ascii=False))
             return 0

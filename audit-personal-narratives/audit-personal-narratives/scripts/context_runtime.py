@@ -12,6 +12,8 @@ from ledger_runtime import Ledger, LedgerError
 MAX_CONTEXT_TURNS = 32
 MAX_CONTEXT_EVIDENCE = 64
 MAX_CONTEXT_JUDGMENTS = 32
+MAX_CONTEXT_MESSAGES = 8
+MAX_CONTEXT_RESPONSES = 6
 
 
 def _tail_with_omitted(items: list[dict[str, Any]], limit: int) -> tuple[list[dict[str, Any]], int]:
@@ -39,6 +41,9 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
         "active_reasoning_task",
         "no_material_change_streak",
         "next_action",
+        "conversation_space",
+        "task_history",
+        "interaction_pacing",
         "sufficiency_by_layer",
         "routing_load",
         "intake_decision",
@@ -86,6 +91,31 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def bounded_conversation_history(
+    ledger: Ledger,
+    current_message_id: str,
+    *,
+    message_limit: int = MAX_CONTEXT_MESSAGES,
+    response_limit: int = MAX_CONTEXT_RESPONSES,
+) -> dict[str, Any]:
+    """Return recent non-sensitive history so later turns can resume naturally."""
+    messages = [
+        item
+        for item in ledger.messages()
+        if isinstance(item, dict) and not item.get("safety_sensitive")
+    ]
+    responses = [
+        item
+        for item in ledger.responses()
+        if isinstance(item, dict) and not item.get("safety_sensitive")
+    ]
+    return {
+        "messages": copy.deepcopy(messages[-message_limit:]),
+        "responses": copy.deepcopy(responses[-response_limit:]),
+        "current_message_id": current_message_id,
+    }
+
+
 def build_pass_one_context(ledger: Ledger, current_message_id: str) -> dict[str, Any]:
     """Return only the current turn and bounded prior intake context."""
     messages = ledger.messages()
@@ -114,6 +144,9 @@ def build_pass_one_context(ledger: Ledger, current_message_id: str) -> dict[str,
             "message_id": previous.get("message_id"),
             "mode": previous.get("mode"),
             "content": previous.get("content"),
+            "capture_mode": previous.get("capture_mode", "legacy_unspecified"),
+            "source_artifact_id": previous.get("source_artifact_id"),
+            "evidence_eligible": previous.get("capture_mode") != "summary_only",
         }
     previous_intake = None
     if isinstance(previous_response, dict):
@@ -126,13 +159,20 @@ def build_pass_one_context(ledger: Ledger, current_message_id: str) -> dict[str,
     return {
         "message_id": current_message_id,
         "content": current.get("content"),
+        "content_provenance": {
+            "capture_mode": current.get("capture_mode", "legacy_unspecified"),
+            "source_artifact_id": current.get("source_artifact_id"),
+            "evidence_eligible": current.get("capture_mode") != "summary_only",
+        },
         "safety_sensitive": current.get("safety_sensitive", False),
         "state": compact_state(ledger.state()),
+        "conversation_history": bounded_conversation_history(ledger, current_message_id),
         "previous_message": previous_message,
         "previous_intake_response": previous_intake,
         "context_scope": [
             "current_user_message",
             "compact_committed_state",
+            "bounded_non_sensitive_conversation_history",
             "previous_non_sensitive_message",
             "previous_non_sensitive_intake_response",
         ],

@@ -29,6 +29,9 @@ class PolicyContractTests(unittest.TestCase):
         cls.testing = (ROOT / "references" / "testing-protocol.md").read_text(
             encoding="utf-8"
         )
+        cls.encounter = (
+            ROOT / "references" / "encounter-protocol.md"
+        ).read_text(encoding="utf-8")
         cls.curation = (
             ROOT / "references" / "curation-standards.md"
         ).read_text(encoding="utf-8")
@@ -85,8 +88,14 @@ class PolicyContractTests(unittest.TestCase):
         )
 
     def test_09_new_behavioral_cases_are_present(self) -> None:
-        for number in range(35, 59):
+        for number in range(35, 64):
             self.assertIn(f"## Case {number}:", self.cases)
+
+    def test_10a_frontstage_release_is_separate_from_internal_updates(self) -> None:
+        self.assertIn("后台判断账本与前台用户回答分开", self.skill)
+        self.assertIn("Frontstage Release And Backstage Ledger", self.encounter)
+        self.assertIn("continuation_mode", self.encounter)
+        self.assertIn("我认可你的判断", self.encounter)
 
     def test_10_four_state_intake_gate(self) -> None:
         for state in (

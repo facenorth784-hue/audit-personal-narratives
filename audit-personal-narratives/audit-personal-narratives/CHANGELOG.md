@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.5.1 - 2026-08-01
+
+- Preserve exact user input with explicit capture provenance; summaries are no longer allowed to masquerade as source material.
+- Make canonical response commits append-only and idempotent, and bind every open focus to a short visible continuation.
+- Reject ordinary frontstage self-evaluation phrases and obvious action advice that belong outside ordinary analysis.
+
+## 0.5.0 - 2026-08-01
+
+- Added a derived unified base voice and six controlled expression modes from
+  the approved top-tier articles. The package transfers language rules only;
+  it excludes raw text, source identity, article cases, signature phrases and
+  new product permissions.
+- Routed the language package to ordinary second-pass responses only. Intake,
+  safety, unchanged-material and first-pass responses remain zero-load, while
+  every ordinary response records the selected voice IDs, versions and hashes.
+- Added frontstage rules that enter through the decisive contradiction, release
+  one bounded judgment, keep the boundary visible and leave a natural next
+  focus without model self-approval or an exhaustive first-turn report.
+- Added voice-catalog validation, runtime contract checks, positive language
+  regressions and release-leakage checks. The installed stable Skill remains
+  unchanged until this candidate is explicitly installed.
+
+## 0.4.0 - 2026-07-31
+
+- Reframed the runtime conversation as a persistent narrative space with
+  lightweight internal threads, rather than a user-visible single-topic case.
+- Kept local conclusions reopenable and made bounded non-material pauses an
+  internal cost decision instead of a conversation-closing response.
+- Added bounded non-sensitive conversation history and continuity fields so a
+  later question can resume an earlier thread without replaying the whole log.
+- Added regressions for new reasoning tasks without new facts and for opening a
+  new internal thread inside the same conversation space.
+- Preserved Soul, Reference, safety and ordinary-mode no-advice rules.
+
 ## 0.3.3 - 2026-07-29
 
 - Added the transactional ledger, recovery, replay, host orchestration,

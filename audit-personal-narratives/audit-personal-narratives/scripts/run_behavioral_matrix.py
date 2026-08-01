@@ -38,7 +38,7 @@ import preflight_text_assets
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "tests" / "behavioral-cases.md"
 RUN_SCHEMA_VERSION = "0.2"
-MATRIX_VERSION = "0.3.3"
+MATRIX_VERSION = "0.5.1"
 CASE_HEADING = re.compile(r"^## Case (\d+):\s*(.+?)\s*$")
 
 
@@ -301,6 +301,7 @@ def _set_ready_mirror(state: dict[str, Any], message_id: str) -> dict[str, Any]:
         "deferred_reasoning_tasks": ["assess repetition and motive"],
         "unresolved_dependencies": ["whether the boundary was clearly understood"],
         "next_shared_focus": "confirm or correct the shared event map",
+        "continuation_mode": "focus_statement",
     }
     return proposal
 
@@ -354,6 +355,7 @@ def _set_intake(state: dict[str, Any]) -> dict[str, Any]:
         "deferred_reasoning_tasks": [],
         "unresolved_dependencies": ["the concrete event to audit"],
         "next_shared_focus": "the concrete event",
+        "continuation_mode": "question",
     }
     return proposal
 
@@ -407,6 +409,7 @@ def _set_analysis(state: dict[str, Any], *, task: str = "audit_consent") -> dict
         "deferred_reasoning_tasks": ["integrate the wider topic"],
         "unresolved_dependencies": [],
         "next_shared_focus": "check the remaining task dependency",
+        "continuation_mode": "focus_statement",
     }
     return proposal
 
@@ -456,6 +459,7 @@ def _set_no_material(state: dict[str, Any]) -> dict[str, Any]:
         "deferred_reasoning_tasks": [],
         "unresolved_dependencies": [],
         "next_shared_focus": None,
+        "continuation_mode": "none",
     }
     return proposal
 
@@ -1138,6 +1142,7 @@ def _run_case(case: BehavioralCase, output_root: Path) -> CaseResult:
                 "deferred_reasoning_tasks": [],
                 "unresolved_dependencies": [],
                 "next_shared_focus": None,
+                "continuation_mode": "none",
             }
             _run_turn_fixture(
                 ledger,
@@ -1223,17 +1228,35 @@ def _run_case(case: BehavioralCase, output_root: Path) -> CaseResult:
             return _case_result(case, case_root, ledger, checks=checks, failures=failures, pass_two_invoked=False)
 
         if case.number == 21:
-            proposal = _set_intake(ledger.state())
+            proposal = _set_ready_mirror(ledger.state(), "M001")
+            proposal["active_reasoning_task"] = "audit_employment_boundary"
+            proposal["information_delta"]["labels"] = ["NEW_TOPIC_CANDIDATE"]
+            proposal["intake_decision"]["active_reasoning_task"] = "audit_employment_boundary"
+            proposal["interaction_pacing"]["task_scope"] = "orient a separate employment thread in the same conversation space"
+            proposal["interaction_pacing"]["next_shared_focus"] = "clarify the employment thread without merging family evidence"
+            proposal["conversation_space"] = {
+                "active_thread_id": "thread-employment",
+                "threads": [
+                    {
+                        "thread_id": "thread-employment",
+                        "label": "employment dispute",
+                        "status": "active",
+                    }
+                ],
+                "open_loops": [],
+            }
             result = _run_turn_fixture(
                 ledger,
                 message_id="M001",
-                content="这个就业纠纷和当前家庭边界议题不是同一个大议题。",
+                content="我想在这个长期对话里转谈一场就业纠纷，不把它和家庭边界混成一件事。",
                 proposal=proposal,
-                revisions=[_state_revision("REV-M001", "M001", ledger.state(), proposal, ["interaction_stage", "information_sufficiency", "intake_decision"])],
-                response_content="这是一个新的大议题候选，不自动并入当前账本。",
+                revisions=[_state_revision("REV-M001", "M001", ledger.state(), proposal, ["interaction_stage", "information_sufficiency", "intake_decision", "information_delta", "active_reasoning_task", "conversation_space", "interaction_pacing"])],
+                response_content="可以在同一对话空间里开一条新的就业主题线；家庭材料仍保持独立。",
             )["result"]
-            record("single_local_topic", len(list((case_root).glob("*"))) >= 1, "new topic candidate created a cross-topic artifact")
-            record("no_pass_two_for_new_topic", not result["pass_two_invoked"], "new topic candidate proceeded into analysis")
+            state = ledger.state()
+            record("same_conversation_space", state["conversation_space"]["active_thread_id"] == "thread-employment", "new topic did not create an internal thread")
+            record("no_cross_thread_merge", len(state["conversation_space"]["threads"]) == 1, "new thread was not kept separate")
+            record("new_topic_can_continue", result["pass_two_invoked"], "new topic candidate was forced into an intake stop")
             failures.extend(_check_common(ledger))
             return _case_result(case, case_root, ledger, checks=checks, failures=failures)
 
@@ -1442,7 +1465,7 @@ def main() -> int:
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--catalog", type=Path, default=CATALOG_PATH)
     args = parser.parse_args()
-    run_id = args.run_id or datetime.now(timezone.utc).strftime("behavioral-0.3.3-%Y%m%dT%H%M%SZ")
+    run_id = args.run_id or datetime.now(timezone.utc).strftime("behavioral-0.5.1-%Y%m%dT%H%M%SZ")
     report = run_matrix(
         catalog_path=args.catalog,
         output_root=args.output_root,

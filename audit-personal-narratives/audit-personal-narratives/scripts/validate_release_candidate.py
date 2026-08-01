@@ -10,6 +10,7 @@ from pathlib import Path
 
 import validate_soul_catalog
 import validate_tool_catalog
+import validate_voice_catalog
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,7 @@ def validate() -> list[str]:
 
     errors.extend(validate_soul_catalog.validate())
     errors.extend(validate_tool_catalog.validate())
+    errors.extend(validate_voice_catalog.validate())
     asset_path = ROOT / "assets" / "catalogs" / "soul-assets.yaml"
     try:
         assets = json.loads(asset_path.read_text(encoding="utf-8"))
@@ -70,6 +72,24 @@ def validate() -> list[str]:
             errors.append("curated tool articles must not supply Soul rules")
         if permissions.get("supply_language_style") is not False:
             errors.append("curated tool articles must not supply language style")
+
+    voice_catalog_path = ROOT / "references" / "voice" / "catalog.yaml"
+    try:
+        voice_catalog = json.loads(voice_catalog_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"invalid derived voice catalog: {exc}")
+    else:
+        if voice_catalog.get("raw_content_included") is not False:
+            errors.append("derived voice catalog must exclude raw article content")
+        if voice_catalog.get("source_identity_fields_included") is not False:
+            errors.append("derived voice catalog must exclude source identity fields")
+        voice_permissions = voice_catalog.get("permissions", {})
+        if voice_permissions.get("supply_language_style") is not True:
+            errors.append("derived voice catalog must supply language style")
+        if voice_permissions.get("allow_author_imitation") is not False:
+            errors.append("derived voice catalog must forbid author imitation")
+        if voice_permissions.get("allow_signature_phrase_reuse") is not False:
+            errors.append("derived voice catalog must forbid signature phrase reuse")
 
     for path in ROOT.rglob("*"):
         if not path.is_file():

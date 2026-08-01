@@ -3,6 +3,7 @@
   "version": "0.3.0",
   "kind": "tool_reference",
   "tasks": ["audit_evidence", "separate_observation_and_inference", "compare_competing_explanations", "audit_prediction", "audit_claim_source"],
+  "task_aliases": ["audit_indirect_evidence", "analyze_relationship_signals", "assess_relationship_intent", "evaluate_emotional_inference"],
   "requirements": ["concrete_claim_or_interpretation", "identified_evidence_question"],
   "exclusions": ["immediate_safety", "medical_diagnosis", "legal_advice", "public_affairs_analysis"],
   "estimated_bytes": 16000,

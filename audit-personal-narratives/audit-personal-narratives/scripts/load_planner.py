@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 from pathlib import Path
 from typing import Any, Iterable
 
 import validate_soul_catalog
 import validate_tool_catalog
+import validate_voice_catalog
 from schema import SHA256_RE, SKILL_VERSION
 from structured_data import load_mapping
 
@@ -18,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOUL_CATALOG = ROOT / "references" / "soul" / "catalog.yaml"
 TOOL_CATALOG = ROOT / "references" / "tools" / "catalog.yaml"
 SOUL_ASSETS = ROOT / "assets" / "catalogs" / "soul-assets.yaml"
+VOICE_CATALOG = ROOT / "references" / "voice" / "catalog.yaml"
 SAFETY_LOCKED = {
     "safety_check_pending",
     "active",
@@ -43,8 +46,9 @@ def _route_matches(
     requirements: set[str],
     exclusions: set[str],
 ) -> bool:
+    route_tasks = set(route.get("tasks", [])) | set(route.get("task_aliases", []))
     return (
-        task in route.get("tasks", [])
+        task in route_tasks
         and set(route.get("requirements", [])).issubset(requirements)
         and not (set(route.get("exclusions", [])) & exclusions)
     )
@@ -121,6 +125,123 @@ def _asset_records(
     return records, errors
 
 
+def _empty_voice_plan(reason: str) -> dict[str, Any]:
+    return {
+        "profile": "none",
+        "expression_mode": "none",
+        "load_policy": "none",
+        "records": [],
+        "asset_ids": [],
+        "estimated_bytes": 0,
+        "reason": reason,
+        "errors": [],
+    }
+
+
+def _voice_record(skill_root: Path, entry: dict[str, Any], *, role: str) -> dict[str, Any]:
+    path = _safe_relative(skill_root, skill_root / entry["path"])
+    content = path.read_text(encoding="utf-8")
+    content_bytes = content.encode("utf-8")
+    digest = hashlib.sha256(content_bytes).hexdigest()
+    if digest != entry.get("content_hash"):
+        raise ValueError(f"voice asset hash mismatch: {entry.get('id')}")
+    return {
+        "id": entry["id"],
+        "version": entry["version"],
+        "kind": entry["kind"],
+        "role": role,
+        "path": str(path.relative_to(skill_root)),
+        "bytes": len(content_bytes),
+        "sha256": digest,
+        "content": content,
+    }
+
+
+def _build_voice_plan(state: dict[str, Any], *, skill_root: Path) -> dict[str, Any]:
+    """Load only the derived voice package for an ordinary second pass."""
+    intake = state.get("intake_decision", {})
+    information_state = intake.get("information_state")
+    stage = state.get("interaction_stage")
+    safety_state = state.get("safety_state")
+    if safety_state in SAFETY_LOCKED:
+        return _empty_voice_plan("safety_lock_disables_voice_loading")
+    if information_state in {"NEEDS_ONE_QUESTION", "NO_MATERIAL_CHANGE"} or stage == "COLLECTING":
+        return _empty_voice_plan("intake_or_unchanged_route_disables_voice_loading")
+    if information_state == "READY_FOR_MIRROR" or stage == "STRUCTURED_MIRROR":
+        default_mode = "encounter_restraint"
+    elif information_state == "READY_FOR_ANALYSIS" and stage == "ANALYZING":
+        default_mode = "encounter_restraint"
+    else:
+        return _empty_voice_plan("voice_loading_requires_a_second_pass_route")
+
+    pacing = state.get("interaction_pacing", {})
+    requested_profile = pacing.get("voice_profile")
+    requested_mode = pacing.get("expression_mode")
+    if requested_profile not in {None, "none", "unified_base"}:
+        return {
+            **_empty_voice_plan("invalid_voice_profile"),
+            "errors": [f"invalid interaction_pacing.voice_profile: {requested_profile!r}"],
+        }
+    if requested_mode not in {None, "none", default_mode,
+                              "premise_reversal", "structural_rights_audit",
+                              "long_horizon_reframe", "material_consequence_trace",
+                              "method_proportionality_audit", "encounter_restraint"}:
+        return {
+            **_empty_voice_plan("invalid_expression_mode"),
+            "errors": [f"invalid interaction_pacing.expression_mode: {requested_mode!r}"],
+        }
+    mode_id = default_mode if requested_mode in {None, "none"} else requested_mode
+    try:
+        catalog = json.loads(VOICE_CATALOG.read_text(encoding="utf-8"))
+        if validate_voice_catalog.validate(VOICE_CATALOG):
+            return {
+                **_empty_voice_plan("voice_catalog_validation_failed"),
+                "errors": validate_voice_catalog.validate(VOICE_CATALOG),
+            }
+        base_entry = catalog["base_profiles"][0]
+        mode_entry = catalog["controlled_modes"][0]
+        records = [
+            _voice_record(skill_root, base_entry, role="base_voice"),
+            _voice_record(skill_root, mode_entry, role="controlled_expression_modes"),
+        ]
+    except (OSError, KeyError, TypeError, json.JSONDecodeError, ValueError) as exc:
+        return {
+            **_empty_voice_plan("voice_catalog_load_failed"),
+            "errors": [str(exc)],
+        }
+    estimated_bytes = sum(item["bytes"] for item in records)
+    limit = int(catalog["limits"]["combined_voice_soft_bytes"])
+    errors: list[str] = []
+    if estimated_bytes > limit:
+        errors.append("loaded voice package exceeds combined voice soft byte limit")
+    return {
+        "profile": "unified_base",
+        "expression_mode": mode_id,
+        "load_policy": "derived_base_and_mode",
+        "records": records,
+        "asset_ids": [base_entry["id"], mode_entry["id"]],
+        "estimated_bytes": estimated_bytes,
+        "reason": "promoted_derived_voice_package",
+        "errors": errors,
+    }
+
+
+def _attach_voice_plan(base: dict[str, Any], state: dict[str, Any], *, skill_root: Path) -> None:
+    voice = _build_voice_plan(state, skill_root=skill_root)
+    base["voice"] = voice
+    base["voice_versions"] = {
+        item["id"]: item["version"] for item in voice.get("records", [])
+    }
+    base["voice_asset_hashes"] = [
+        item["sha256"] for item in voice.get("records", [])
+        if isinstance(item.get("sha256"), str)
+    ]
+    base["estimated_input_bytes"] += int(voice.get("estimated_bytes", 0))
+    base["errors"].extend(voice.get("errors", []))
+    if voice.get("errors"):
+        base["allowed"] = False
+
+
 def build_load_plan(
     state: dict[str, Any],
     *,
@@ -152,6 +273,9 @@ def build_load_plan(
         "assets": [],
         "reference_versions": {},
         "asset_hashes": [],
+        "voice": _empty_voice_plan("voice_plan_not_evaluated"),
+        "voice_versions": {},
+        "voice_asset_hashes": [],
         "omitted": [],
         "errors": [],
     }
@@ -159,15 +283,19 @@ def build_load_plan(
     if safety_state in SAFETY_LOCKED:
         base["reason"] = "safety_lock_disables_catalog_reference_and_asset_loading"
         base["omitted"].append("all knowledge and Asset content")
+        _attach_voice_plan(base, state, skill_root=skill_root)
         return base
     if information_state == "NEEDS_ONE_QUESTION" or stage == "COLLECTING":
         base["reason"] = "intake_gate_requires_zero_knowledge_load"
+        _attach_voice_plan(base, state, skill_root=skill_root)
         return base
     if information_state == "READY_FOR_MIRROR" or stage == "STRUCTURED_MIRROR":
         base["reason"] = "structured_mirror_uses_core_rules_only"
+        _attach_voice_plan(base, state, skill_root=skill_root)
         return base
     if information_state == "NO_MATERIAL_CHANGE":
         base["reason"] = "unchanged_material_skips_knowledge_reload"
+        _attach_voice_plan(base, state, skill_root=skill_root)
         return base
     if information_state != "READY_FOR_ANALYSIS" or stage != "ANALYZING":
         base["allowed"] = False
@@ -261,6 +389,7 @@ def build_load_plan(
     base["asset_load_policy"] = asset_policy if assets else "none"
     base["estimated_input_bytes"] = sum(item["bytes"] for item in reference_records)
     base["reason"] = "deterministic_exact_match" if reference_records else "no_qualifying_reference"
+    _attach_voice_plan(base, state, skill_root=skill_root)
     if base["errors"]:
         base["allowed"] = False
     return base

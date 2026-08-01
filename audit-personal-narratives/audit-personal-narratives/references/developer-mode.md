@@ -55,6 +55,12 @@ When one message mixes topic material and product feedback, segment it and route
 
 In Developer Mode, expose concise diagnostics rather than private chain-of-thought: current mode and Skill version, input classification, information delta, affected judgment layers, safety state, routing/load decision, and candidate status. Keep ordinary user responses at `diagnostic_visibility: standard`.
 
+When reviewing an ordinary answer, diagnose frontstage release separately from
+backstage reasoning. Record whether internal judgment updates leaked into
+approval or process language, whether the answer released more than the route
+allowed, and whether a non-action `next_shared_focus` was handed back. Do not
+turn these observations into a stable rule change in the same exploration turn.
+
 Accept explicit natural-language transitions such as:
 
 ```text
@@ -72,7 +78,7 @@ When intent is ambiguous, ask whether the statement belongs to the current topic
 
 1. Select or create one topic dossier.
 2. Record the exploration objective and current Skill version.
-3. Run one major-topic exploration without changing stable rules mid-session.
+3. Run one conversation-space exploration without changing stable rules mid-session.
 4. Capture topic state, interaction experience, and system diagnosis separately.
 5. End or pause the topic exploration before beginning product review.
 6. Generate a retrospective package.
@@ -93,6 +99,7 @@ Include:
 - interaction experience observations;
 - system successes and failures;
 - mode and routing issues;
+- frontstage release, backstage leakage, and continuation quality;
 - candidate insights and counterexamples;
 - proposed product changes;
 - candidate tests;

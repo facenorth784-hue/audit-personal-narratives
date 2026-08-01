@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -32,6 +33,23 @@ def commit(log_path: Path, metadata_path: Path, content_path: Path) -> str:
     record = build_record(metadata_path, content_path)
     encoded = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
     existing = log_path.read_text(encoding="utf-8") if log_path.exists() else ""
+    # A visible response may be retried after a transport failure. The same
+    # response identity is therefore idempotent, while a conflicting retry is
+    # rejected instead of silently creating a second canonical answer.
+    if existing:
+        for line_number, line in enumerate(existing.splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                prior = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"existing response log line {line_number} is invalid JSON") from exc
+            if isinstance(prior, dict) and prior.get("response_id") == record.get("response_id"):
+                if prior != record:
+                    raise ValueError(
+                        f"conflicting duplicate response record: {record.get('response_id')}"
+                    )
+                return str(record["content"])
     candidate = existing
     if candidate and not candidate.endswith("\n"):
         candidate += "\n"
@@ -53,7 +71,10 @@ def commit(log_path: Path, metadata_path: Path, content_path: Path) -> str:
         raise ValueError("invalid canonical response: " + "; ".join(errors))
 
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    log_path.write_text(candidate, encoding="utf-8")
+    with log_path.open("ab") as handle:
+        handle.write((encoded + "\n").encode("utf-8"))
+        handle.flush()
+        os.fsync(handle.fileno())
     return str(record["content"])
 
 

@@ -8,7 +8,7 @@ import hashlib
 from pathlib import Path
 from typing import Any, Callable
 
-from context_runtime import build_pass_one_context
+from context_runtime import bounded_conversation_history, build_pass_one_context
 from ledger_runtime import Ledger, LedgerError
 from load_planner import build_load_plan
 from schema import SKILL_VERSION
@@ -50,6 +50,7 @@ def _canonicalize_response(
     state: dict[str, Any],
     *,
     information_state: str,
+    load_plan: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Bind the exact visible response to the committed pacing decision."""
     result = copy.deepcopy(response)
@@ -65,6 +66,51 @@ def _canonicalize_response(
         raise HostExecutionError("committed interaction_pacing must bind route and depth")
     result["interaction_route"] = route
     result["response_depth"] = depth
+    continuation_mode = pacing.get("continuation_mode", "none")
+    result["continuation_mode"] = continuation_mode
+    focus = pacing.get("next_shared_focus")
+    if information_state == "NEEDS_ONE_QUESTION" and not isinstance(focus, str):
+        focus = result.get("single_question")
+    if continuation_mode != "none":
+        if not isinstance(focus, str) or not focus.strip():
+            raise HostExecutionError(
+                "an open continuation requires interaction_pacing.next_shared_focus"
+            )
+        continuation_text = result.get("continuation_text")
+        if not isinstance(continuation_text, str) or not continuation_text.strip():
+            if information_state == "NEEDS_ONE_QUESTION" and isinstance(
+                result.get("single_question"), str
+            ):
+                continuation_text = result["single_question"]
+            else:
+                continuation_text = f"可以继续核对：{focus}"
+        continuation_text = continuation_text.strip()
+        if continuation_text not in content:
+            content = content.rstrip() + "\n\n" + continuation_text
+            result["content"] = content
+        result["continuation_text"] = continuation_text
+        target = result.get("continuation_target") or "focus"
+        result["continuation_target"] = target
+    else:
+        result["continuation_text"] = None
+        result["continuation_target"] = None
+    voice = load_plan.get("voice") if isinstance(load_plan, dict) else None
+    if isinstance(voice, dict) and voice.get("load_policy") != "none":
+        result["voice_profile"] = voice.get("profile")
+        result["expression_mode"] = voice.get("expression_mode")
+        result["voice_load_policy"] = voice.get("load_policy")
+        result["voice_asset_ids"] = copy.deepcopy(voice.get("asset_ids", []))
+        result["voice_asset_hashes"] = copy.deepcopy(
+            load_plan.get("voice_asset_hashes", [])
+        )
+        result["voice_versions"] = copy.deepcopy(load_plan.get("voice_versions", {}))
+    else:
+        result["voice_profile"] = pacing.get("voice_profile", "none")
+        result["expression_mode"] = pacing.get("expression_mode", "none")
+        result["voice_load_policy"] = pacing.get("voice_load_policy", "none")
+        result["voice_asset_ids"] = copy.deepcopy(pacing.get("voice_asset_ids", []))
+        result["voice_asset_hashes"] = []
+        result["voice_versions"] = {}
     result["skill_version"] = SKILL_VERSION
     result["content_hash"] = hashlib.sha256(content.encode("utf-8")).hexdigest()
     result["canonical_response"] = True
@@ -89,6 +135,8 @@ def run_turn(
     pass_two: PassTwo | None = None,
     mode: str = "TOPIC_AUDIT",
     safety_sensitive: bool = False,
+    capture_mode: str = "verbatim_user_input",
+    source_artifact_id: str | None = None,
     skill_root: Path | None = None,
 ) -> dict[str, Any]:
     """Execute one host turn and return committed state plus replay metadata.
@@ -139,6 +187,8 @@ def run_turn(
         turn_id=turn_id,
         mode=mode,
         safety_sensitive=safety_sensitive,
+        capture_mode=capture_mode,
+        source_artifact_id=source_artifact_id,
     )
     first_context = build_pass_one_context(ledger, message_id)
     first_result = pass_one(first_context)
@@ -197,6 +247,7 @@ def run_turn(
         "message_id": message_id,
         "content": content,
         "state": copy.deepcopy(committed),
+        "conversation_history": bounded_conversation_history(ledger, message_id),
         "load_plan": copy.deepcopy(plan),
     }
     response = pass_two(second_context)
@@ -208,6 +259,7 @@ def run_turn(
         response,
         committed,
         information_state=information_state,
+        load_plan=plan,
     )
     response["turn_id"] = turn_id
     ledger.append_response(response)
